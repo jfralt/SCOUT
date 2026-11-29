@@ -6,6 +6,15 @@ import { getSessionUser } from "@/modules/auth/utils/session";
 export const metadata: Metadata = {
   title: "SCOUT - Platform Pendamping Pendanaan UKM via SCF",
   description: "SCOUT mendampingi UKM mempersiapkan penggalangan dana melalui Securities Crowdfunding (SCF) sesuai regulasi OJK.",
+  icons: {
+    icon: [
+      { url: "/icon.png", type: "image/png" },
+      { url: "/favicon.ico" }
+    ],
+    apple: [
+      { url: "/apple-icon.png", type: "image/png" }
+    ]
+  }
 };
 
 export default async function RootLayout({
