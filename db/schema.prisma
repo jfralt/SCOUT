@@ -29,6 +29,7 @@ model User {
   businessProfile      BusinessProfile?
   documents            Document[]
   consents             Consent[]
+  assessments          Assessment[]
 
   @@map("users")
 }
@@ -159,6 +160,44 @@ model Platform {
 
   businessProfiles     BusinessProfile[]
   documentRequirements DocumentRequirement[]
+  assessments          Assessment[]
 
   @@map("platforms")
+}
+
+// ==========================================
+// Domain Fitur: AI Document Assessment (US-06 / US-32)
+// ==========================================
+
+model Assessment {
+  id             String             @id @default(uuid())
+  userId         String             @map("user_id")
+  platformId     String?            @map("platform_id")
+  status         String             @default("selesai") // berjalan, selesai, gagal
+  skor           Int                @default(0)
+  kategori       String             @default("siap") // siap, hampir_siap, belum_siap
+  statusTinjauan String             @default("belum_ditinjau") @map("status_tinjauan")
+  dibuatPada     DateTime           @default(now()) @map("dibuat_pada")
+  selesaiPada    DateTime?          @map("selesai_pada")
+
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform       Platform?          @relation(fields: [platformId], references: [id])
+  details        AssessmentDetail[]
+
+  @@map("assessments")
+}
+
+model AssessmentDetail {
+  id            String     @id @default(uuid())
+  assessmentId  String     @map("assessment_id")
+  documentId    String?    @map("document_id")
+  namaKategori  String     @map("nama_kategori") // Profil Usaha, Legalitas Usaha, Rencana Usaha, Laporan Keuangan
+  skorDokumen   Int        @default(0) @map("skor_dokumen")
+  statusDokumen String     @default("sesuai") @map("status_dokumen") // sesuai, perlu_diperbaiki
+  temuan        String?
+  saran         String?
+
+  assessment    Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@map("assessment_details")
 }
