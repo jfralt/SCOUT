@@ -144,14 +144,30 @@ export function getDatabase(): DatabaseSync {
   db.exec(`
     CREATE TABLE IF NOT EXISTS document_requirements (
       id TEXT PRIMARY KEY,
+      platform_id TEXT,
       kode TEXT UNIQUE NOT NULL,
       nama TEXT NOT NULL,
       kategori TEXT NOT NULL,
       deskripsi TEXT NOT NULL,
       wajib INTEGER DEFAULT 1,
-      urutan INTEGER DEFAULT 0
+      urutan INTEGER DEFAULT 0,
+      aktif INTEGER DEFAULT 1
     );
   `);
+
+  // Migrasi aman untuk document_requirements
+  try {
+    const drInfo = db.prepare("PRAGMA table_info(document_requirements)").all() as Array<{ name: string }>;
+    const drCols = drInfo.map((c) => c.name);
+    if (!drCols.includes("platform_id")) {
+      db.exec("ALTER TABLE document_requirements ADD COLUMN platform_id TEXT");
+    }
+    if (!drCols.includes("aktif")) {
+      db.exec("ALTER TABLE document_requirements ADD COLUMN aktif INTEGER DEFAULT 1");
+    }
+  } catch (err) {
+    console.error("Migration notice for document_requirements:", err);
+  }
 
   // Inisialisasi tabel documents (US-04)
   db.exec(`
@@ -181,10 +197,26 @@ export function getDatabase(): DatabaseSync {
       jenis TEXT NOT NULL,
       disetujui INTEGER DEFAULT 0,
       tanggal DATETIME DEFAULT CURRENT_TIMESTAMP,
+      versi_kebijakan TEXT DEFAULT '1.0',
+      status TEXT DEFAULT 'disetujui',
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
     CREATE INDEX IF NOT EXISTS idx_consents_user_jenis ON consents(user_id, jenis);
   `);
+
+  // Migrasi aman untuk consents US-17
+  try {
+    const consentInfo = db.prepare("PRAGMA table_info(consents)").all() as Array<{ name: string }>;
+    const consentCols = consentInfo.map((c) => c.name);
+    if (!consentCols.includes("versi_kebijakan")) {
+      db.exec("ALTER TABLE consents ADD COLUMN versi_kebijakan TEXT DEFAULT '1.0'");
+    }
+    if (!consentCols.includes("status")) {
+      db.exec("ALTER TABLE consents ADD COLUMN status TEXT DEFAULT 'disetujui'");
+    }
+  } catch (err) {
+    console.error("Migration notice for consents:", err);
+  }
 
   // Inisialisasi tabel platforms (US-05 / US-35)
   db.exec(`
@@ -291,11 +323,74 @@ function seedDefaultRequirementsAndPlatforms(db: DatabaseSync): void {
       {
         id: "req-prospektus",
         kode: "DOC-PROSPEKTUS",
-        nama: "Profil Perusahaan & Rencana Bisnis (Prospektus)",
-        kategori: "Operasional",
+        nama: "Profil Usaha & Rencana Bisnis",
+        kategori: "Prospektus",
         deskripsi: "Dokumen proposal penawaran, model bisnis, analisis pasar, proyeksi keuangan, serta rencana penggunaan dana SCF.",
         wajib: 1,
+        urutan: 1,
+      },
+      {
+        id: "req-akta-sk",
+        kode: "DOC-AKTA-SK",
+        nama: "Dokumen Legalitas (NPWP, NIB, & Akta Pendirian)",
+        kategori: "Legalitas",
+        deskripsi: "Akta pendirian perseroan terbatas beserta seluruh akta perubahan anggaran dasar, SK Kemenkumham, NPWP, dan NIB berbasis risiko.",
+        wajib: 1,
+        urutan: 2,
+      },
+      {
+        id: "req-neraca-lr",
+        kode: "DOC-KEU-NERACA",
+        nama: "Laporan Keuangan 2 Tahun Terakhir",
+        kategori: "Keuangan",
+        deskripsi: "Laporan keuangan komprehensif neraca saldo dan laba rugi minimal 1-2 tahun buku terakhir yang siap diperiksa/diaudit.",
+        wajib: 1,
+        urutan: 3,
+      },
+      {
+        id: "req-rencana-dana",
+        kode: "DOC-RENCANA-DANA",
+        nama: "Rencana Penggunaan Dana SCF",
+        kategori: "Prospektus",
+        deskripsi: "Rincian alokasi penggunaan dana hasil penawaran efek (belanja modal, modal kerja, ekspansi usaha).",
+        wajib: 1,
+        urutan: 4,
+      },
+      {
+        id: "req-rekening-bank",
+        kode: "DOC-MUTASI-BANK",
+        nama: "Rekening Bank (Mutasi Rekening 3 Bulan Terakhir)",
+        kategori: "Keuangan",
+        deskripsi: "Rekening koran bank operasional usaha minimal 3 bulan terakhir untuk validasi solvabilitas dan arus kas harian.",
+        wajib: 0,
+        urutan: 5,
+      },
+      {
+        id: "req-dok-pendukung",
+        kode: "DOC-PENDUKUNG-LAIN",
+        nama: "Dokumen Pendukung Lainnya",
+        kategori: "Operasional",
+        deskripsi: "Surat perjanjian kerja sama, sertifikasi halal/BPOM, HAKI, atau kontrak pemasok/pembeli jika ada.",
+        wajib: 0,
         urutan: 6,
+      },
+      {
+        id: "req-skdu",
+        kode: "DOC-SKDU-DOMISILI",
+        nama: "Surat Keterangan Domisili Usaha (SKDU)",
+        kategori: "Legalitas",
+        deskripsi: "Surat domisili usaha atau izin lokasi operasional tempat usaha yang sah dan masih berlaku.",
+        wajib: 1,
+        urutan: 7,
+      },
+      {
+        id: "req-arus-kas",
+        kode: "DOC-KEU-ARUSKAS",
+        nama: "Laporan Arus Kas Usaha (Januari–Oktober)",
+        kategori: "Keuangan",
+        deskripsi: "Laporan arus kas bulanan beserta mutasi rekening koran operasional 3-6 bulan terakhir.",
+        wajib: 1,
+        urutan: 8,
       },
     ];
 
@@ -305,6 +400,44 @@ function seedDefaultRequirementsAndPlatforms(db: DatabaseSync): void {
     `);
 
     for (const r of defaultReqs) {
+      insertReq.run(r.id, r.kode, r.nama, r.kategori, r.deskripsi, r.wajib, r.urutan);
+    }
+  } else {
+    // Pastikan persyaratan tambahan masuk jika belum ada
+    const insertReq = db.prepare(`
+      INSERT OR IGNORE INTO document_requirements (id, kode, nama, kategori, deskripsi, wajib, urutan)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `);
+    const extraReqs = [
+      {
+        id: "req-rencana-dana",
+        kode: "DOC-RENCANA-DANA",
+        nama: "Rencana Penggunaan Dana SCF",
+        kategori: "Prospektus",
+        deskripsi: "Rincian alokasi penggunaan dana hasil penawaran efek (belanja modal, modal kerja, ekspansi usaha).",
+        wajib: 1,
+        urutan: 4,
+      },
+      {
+        id: "req-rekening-bank",
+        kode: "DOC-MUTASI-BANK",
+        nama: "Rekening Bank (Mutasi Rekening 3 Bulan Terakhir)",
+        kategori: "Keuangan",
+        deskripsi: "Rekening koran bank operasional usaha minimal 3 bulan terakhir untuk validasi solvabilitas dan arus kas harian.",
+        wajib: 0,
+        urutan: 5,
+      },
+      {
+        id: "req-dok-pendukung",
+        kode: "DOC-PENDUKUNG-LAIN",
+        nama: "Dokumen Pendukung Lainnya",
+        kategori: "Operasional",
+        deskripsi: "Surat perjanjian kerja sama, sertifikasi halal/BPOM, HAKI, atau kontrak pemasok/pembeli jika ada.",
+        wajib: 0,
+        urutan: 6,
+      },
+    ];
+    for (const r of extraReqs) {
       insertReq.run(r.id, r.kode, r.nama, r.kategori, r.deskripsi, r.wajib, r.urutan);
     }
   }
@@ -326,6 +459,23 @@ function seedDefaultRequirementsAndPlatforms(db: DatabaseSync): void {
       tahapan_proses: "Tahap 1: Pendaftaran profil & initial screening (3 hari kerja)\nTahap 2: Legal, financial, & operational due diligence (2 minggu)\nTahap 3: Listing penawaran umum efek kepada pemodal (maksimal 45 hari)\nTahap 4: Penutupan penawaran, distribusi dana, dan pelaporan berkala",
       keunggulan: "Basis investor ritel terbesar di sektor F&B dan waralaba nasional.",
       diperbarui_pada: "15 Nov 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-bca",
+      nama: "BCA SCF",
+      fokus_sektor: "F&B, Rantai Pasok, Ritel, Jasa",
+      badan_hukum_diterima: "PT, CV",
+      dana_minimum: 500000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SAHAM, SUKUK, OBLIGASI",
+      estimasi_biaya: 20000000,
+      deskripsi: "Mendukung pertumbuhan bisnis UKM melalui pembiayaan rantai pasok dan sindikasi perbankan terpercaya.",
+      profil_singkat: "BCA SCF merupakan inisiatif urun dana efek terintegrasi ekosistem keuangan BCA untuk percepatan akses modal kerja pelaku usaha produktif dan rantai pasok nasional.",
+      persyaratan_umum: "1. Profil usaha terverifikasi dan aktif beroperasi\n2. Dokumen legalitas (NPWP, NIB, akta pendirian)\n3. Laporan keuangan minimal 2 tahun terakhir\n4. Rencana penggunaan dana SCF yang jelas",
+      tahapan_proses: "Tahap 1: Penelaahan kelayakan usaha awal\nTahap 2: Verifikasi scoring risiko kredit & perbankan\nTahap 3: Publikasi penawaran efek di portal kurasi\nTahap 4: Pencairan dana hasil urun dana",
+      keunggulan: "Jaringan ekosistem perbankan terbesar dengan reputasi keamanan finansial tertinggi.",
+      diperbarui_pada: "24 Nov 2026",
       aktif: 1,
     },
     {
@@ -408,6 +558,31 @@ function seedDefaultRequirementsAndPlatforms(db: DatabaseSync): void {
       );
     }
   } else {
+    // Pastikan seluruh platform default masuk (termasuk BCA SCF jika belum ada)
+    const insertPlat = db.prepare(`
+      INSERT OR IGNORE INTO platforms (id, nama, fokus_sektor, badan_hukum_diterima, dana_minimum, dana_maksimum, jenis_efek_didukung, estimasi_biaya, deskripsi, profil_singkat, persyaratan_umum, tahapan_proses, keunggulan, diperbarui_pada, aktif)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    for (const p of defaultPlatforms) {
+      insertPlat.run(
+        p.id,
+        p.nama,
+        p.fokus_sektor,
+        p.badan_hukum_diterima,
+        p.dana_minimum,
+        p.dana_maksimum,
+        p.jenis_efek_didukung,
+        p.estimasi_biaya,
+        p.deskripsi,
+        p.profil_singkat,
+        p.persyaratan_umum,
+        p.tahapan_proses,
+        p.keunggulan,
+        p.diperbarui_pada,
+        p.aktif
+      );
+    }
+
     // Pastikan data detail US-35 terisi jika sebelumnya belum ada
     const updatePlat = db.prepare(`
       UPDATE platforms SET
@@ -742,23 +917,66 @@ export function getUserConsent(userId: string, jenis: string = "pemrosesan_data_
   return Boolean(row && row.disetujui === 1);
 }
 
-export function saveUserConsent(userId: string, jenis: string = "pemrosesan_data_pribadi", disetujui: boolean = true): void {
+export function getUserConsentRecord(userId: string, jenis: string = "pemrosesan_data_pribadi"): ConsentRecord | null {
   const db = getDatabase();
-  const existing = db.prepare("SELECT id FROM consents WHERE user_id = ? AND jenis = ?").get(userId, jenis) as { id: string } | undefined;
+  const row = db.prepare("SELECT * FROM consents WHERE user_id = ? AND jenis = ?").get(userId, jenis) as ConsentRecord | undefined;
+  return row || null;
+}
+
+export function saveUserConsent(
+  userId: string,
+  jenis: string = "pemrosesan_data_pribadi",
+  disetujui: boolean = true,
+  versiKebijakan: string = "1.0",
+  status: string = "disetujui"
+): ConsentRecord {
+  const db = getDatabase();
+  const existing = db.prepare("SELECT * FROM consents WHERE user_id = ? AND jenis = ?").get(userId, jenis) as ConsentRecord | undefined;
   const now = new Date().toISOString();
 
   if (existing) {
-    db.prepare("UPDATE consents SET disetujui = ?, tanggal = ? WHERE id = ?").run(disetujui ? 1 : 0, now, existing.id);
+    db.prepare(`
+      UPDATE consents 
+      SET disetujui = ?, tanggal = ?, versi_kebijakan = ?, status = ?
+      WHERE id = ?
+    `).run(disetujui ? 1 : 0, now, versiKebijakan, status, existing.id);
+
+    return {
+      ...existing,
+      disetujui: disetujui ? 1 : 0,
+      tanggal: now,
+      versi_kebijakan: versiKebijakan,
+      status,
+    };
   } else {
     const id = crypto.randomUUID();
-    db.prepare("INSERT INTO consents (id, user_id, jenis, disetujui, tanggal) VALUES (?, ?, ?, ?, ?)").run(
+    db.prepare(`
+      INSERT INTO consents (id, user_id, jenis, disetujui, tanggal, versi_kebijakan, status) 
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(
       id,
       userId,
       jenis,
       disetujui ? 1 : 0,
-      now
+      now,
+      versiKebijakan,
+      status
     );
+
+    return {
+      id,
+      user_id: userId,
+      jenis,
+      disetujui: disetujui ? 1 : 0,
+      tanggal: now,
+      versi_kebijakan: versiKebijakan,
+      status,
+    };
   }
+}
+
+export function revokeUserConsent(userId: string, jenis: string = "pemrosesan_data_pribadi"): ConsentRecord {
+  return saveUserConsent(userId, jenis, false, "1.0", "dicabut");
 }
 
 // ==========================================
@@ -767,8 +985,21 @@ export function saveUserConsent(userId: string, jenis: string = "pemrosesan_data
 
 export function getAllDocumentRequirements(): DocumentRequirementRecord[] {
   const db = getDatabase();
-  const rows = db.prepare("SELECT * FROM document_requirements ORDER BY urutan ASC").all() as DocumentRequirementRecord[];
+  const rows = db.prepare("SELECT * FROM document_requirements WHERE aktif = 1 ORDER BY urutan ASC").all() as DocumentRequirementRecord[];
   return rows;
+}
+
+export function getPlatformDocumentRequirements(platformId?: string | null): DocumentRequirementRecord[] {
+  const db = getDatabase();
+  if (platformId) {
+    const rows = db.prepare(`
+      SELECT * FROM document_requirements 
+      WHERE (platform_id = ? OR platform_id IS NULL) AND aktif = 1 
+      ORDER BY urutan ASC
+    `).all(platformId) as DocumentRequirementRecord[];
+    if (rows.length > 0) return rows;
+  }
+  return getAllDocumentRequirements();
 }
 
 export function getUserDocuments(userId: string): DocumentRecord[] {

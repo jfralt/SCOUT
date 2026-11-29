@@ -19,6 +19,10 @@ export { default as DocumentModal } from "./components/DocumentModal";
 export { default as MatchmakingView } from "./components/MatchmakingView";
 export { default as PlatformDetailView } from "./components/PlatformDetailView";
 
+// US-03 & US-17 Components
+export { default as ChecklistDocumentView } from "./components/ChecklistDocumentView";
+export { default as PrivacyConsentView } from "./components/PrivacyConsentView";
+
 // Terms Components
 export { default as DisclaimerBanner } from "./components/DisclaimerBanner";
 export { default as TermsContent } from "./components/TermsContent";

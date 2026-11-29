@@ -82,15 +82,18 @@ model BusinessProfile {
 // ==========================================
 
 model DocumentRequirement {
-  id        String     @id @default(uuid())
-  kode      String     @unique
-  nama      String
-  kategori  String     // Legalitas, Keuangan, Operasional
-  deskripsi String
-  wajib     Boolean    @default(true)
-  urutan    Int        @default(0)
+  id         String     @id @default(uuid())
+  platformId String?    @map("platform_id")
+  kode       String     @unique
+  nama       String
+  kategori   String     // Legalitas, Keuangan, Operasional, Prospektus
+  deskripsi  String
+  wajib      Boolean    @default(true)
+  urutan     Int        @default(0)
+  aktif      Boolean    @default(true)
 
-  documents Document[]
+  platform   Platform?  @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  documents  Document[]
 
   @@map("document_requirements")
 }
@@ -119,13 +122,15 @@ model Document {
 // ==========================================
 
 model Consent {
-  id        String   @id @default(uuid())
-  userId    String   @map("user_id")
-  jenis     String   // pemrosesan_data_pribadi
-  disetujui Boolean  @default(false)
-  tanggal   DateTime @default(now())
+  id             String   @id @default(uuid())
+  userId         String   @map("user_id")
+  jenis          String   // pemrosesan_data_pribadi
+  disetujui      Boolean  @default(false)
+  tanggal        DateTime @default(now())
+  versiKebijakan String?  @default("1.0") @map("versi_kebijakan")
+  status         String?  @default("disetujui") // disetujui, dicabut
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("consents")
 }
@@ -152,7 +157,8 @@ model Platform {
   diperbaruiPada     DateTime          @default(now()) @updatedAt @map("diperbarui_pada")
   dibuatPada         DateTime          @default(now()) @map("dibuat_pada")
 
-  businessProfiles   BusinessProfile[]
+  businessProfiles     BusinessProfile[]
+  documentRequirements DocumentRequirement[]
 
   @@map("platforms")
 }

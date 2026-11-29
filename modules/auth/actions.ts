@@ -19,6 +19,8 @@ import {
   saveBusinessProfile,
   getUserConsent,
   saveUserConsent,
+  revokeUserConsent,
+  getUserConsentRecord,
   getAllDocumentRequirements,
   getUserDocuments,
   getUserDocumentByRequirement,
@@ -376,15 +378,142 @@ export async function saveBusinessProfileAction(
 /**
  * Server Action: Berikan Persetujuan Kebijakan Privasi (US-17 / US-04 AC2)
  */
-export async function giveConsentAction(jenis: string = "pemrosesan_data_pribadi"): Promise<{ success: boolean; message?: string }> {
+export async function giveConsentAction(
+  jenis: string = "pemrosesan_data_pribadi",
+  versiKebijakan: string = "1.0"
+): Promise<{ success: boolean; message?: string }> {
   const user = await getSessionUser();
   if (!user) {
     return { success: false, message: "Sesi Anda telah berakhir. Silakan login kembali." };
   }
 
-  saveUserConsent(user.id, jenis, true);
+  saveUserConsent(user.id, jenis, true, versiKebijakan, "disetujui");
   revalidatePath("/dashboard");
+  revalidatePath("/privacy-consent");
+  revalidatePath("/checklist");
   return { success: true, message: "Persetujuan kebijakan privasi berhasil disimpan." };
+}
+
+/**
+ * Server Action: Cabut Persetujuan Pemrosesan Data Pribadi (US-17 K9 / K10)
+ */
+export async function revokeConsentAction(
+  jenis: string = "pemrosesan_data_pribadi"
+): Promise<{ success: boolean; message: string }> {
+  const user = await getSessionUser();
+  if (!user) {
+    return { success: false, message: "Sesi Anda telah berakhir. Silakan login kembali." };
+  }
+
+  revokeUserConsent(user.id, jenis);
+  revalidatePath("/dashboard");
+  revalidatePath("/privacy-consent");
+  revalidatePath("/checklist");
+
+  return {
+    success: true,
+    message: "Persetujuan pemrosesan data pribadi telah dicabut.",
+  };
+}
+
+/**
+ * Server Action: Ambil Status Persetujuan Privasi Pengguna (US-17)
+ */
+export async function getMyPrivacyConsentStatusAction(): Promise<{
+  hasConsent: boolean;
+  consentRecord: any;
+}> {
+  const user = await getSessionUser();
+  if (!user) {
+    return { hasConsent: false, consentRecord: null };
+  }
+
+  const { getUserConsentRecord, getUserConsent } = await import("./utils/db");
+  const hasConsent = getUserConsent(user.id, "pemrosesan_data_pribadi");
+  const consentRecord = getUserConsentRecord(user.id, "pemrosesan_data_pribadi");
+
+  return {
+    hasConsent,
+    consentRecord,
+  };
+}
+
+/**
+ * Server Action: Ambil Data Checklist Dokumen per Penyelenggara (US-03)
+ */
+export async function getChecklistDokumenAction(specifiedPlatformId?: string): Promise<{
+  isProfileComplete: boolean;
+  platform: any | null;
+  targetPlatformId: string | null;
+  requirements: any[];
+  matchedPlatforms: any[];
+}> {
+  const user = await getSessionUser();
+  if (!user) {
+    return {
+      isProfileComplete: false,
+      platform: null,
+      targetPlatformId: null,
+      requirements: [],
+      matchedPlatforms: [],
+    };
+  }
+
+  const {
+    getBusinessProfileByUserId,
+    getAllPlatforms,
+    getPlatformById,
+    calculatePlatformMatchmaking,
+    getPlatformDocumentRequirements,
+    getUserDocuments,
+  } = await import("./utils/db");
+
+  const profile = getBusinessProfileByUserId(user.id);
+  const isProfileComplete = Boolean(
+    profile &&
+    profile.badan_hukum &&
+    profile.sektor &&
+    profile.kebutuhan_dana > 0 &&
+    profile.kondisi_dokumen &&
+    !profile.status_draf
+  );
+
+  const matchedPlatforms = calculatePlatformMatchmaking(profile);
+  const activePlatformId = specifiedPlatformId || profile?.platform_tujuan_id || (matchedPlatforms.length > 0 ? matchedPlatforms[0].id : "plat-bca");
+  const platform = getPlatformById(activePlatformId) || (matchedPlatforms.length > 0 ? matchedPlatforms[0] : null);
+
+  const requirements = getPlatformDocumentRequirements(activePlatformId);
+  const userDocs = getUserDocuments(user.id);
+  const userDocMap = new Map(userDocs.map((d) => [d.requirement_id, d]));
+
+  const enrichedReqs = requirements.map((req) => {
+    const doc = userDocMap.get(req.id);
+    let status = "Belum Diunggah";
+    if (doc) {
+      if (doc.status === "valid" || doc.status === "lengkap") {
+        status = "Diterima";
+      } else if (doc.status === "perlu_revisi") {
+        status = "Perlu Perbaikan";
+      } else {
+        status = "Menunggu Tinjauan";
+      }
+    }
+    return {
+      ...req,
+      docId: doc?.id || null,
+      docStatus: status,
+      namaFile: doc?.nama_file || null,
+      diperbaruiPada: doc?.diperbarui_pada || null,
+    };
+  });
+
+  return {
+    isProfileComplete,
+    platform,
+    targetPlatformId: activePlatformId,
+    requirements: enrichedReqs,
+    matchedPlatforms,
+  };
 }
 
 /**

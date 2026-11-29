@@ -72,12 +72,14 @@ export interface ProfileActionResult {
 
 export interface DocumentRequirementRecord {
   id: string;
+  platform_id?: string | null;
   kode: string;
   nama: string;
-  kategori: "Legalitas" | "Keuangan" | "Operasional" | string;
+  kategori: "Legalitas" | "Keuangan" | "Operasional" | "Prospektus" | string;
   deskripsi: string;
   wajib: number | boolean;
   urutan: number;
+  aktif?: number | boolean;
 }
 
 export interface DocumentRecord {
@@ -109,6 +111,8 @@ export interface ConsentRecord {
   jenis: string;
   disetujui: number | boolean;
   tanggal: string;
+  versi_kebijakan?: string;
+  status?: string;
 }
 
 export interface PlatformRecord {
