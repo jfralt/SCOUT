@@ -20,10 +20,17 @@ let dbInstance: DatabaseSync | null = null;
 export function getDatabase(): DatabaseSync {
   if (dbInstance) return dbInstance;
 
-  // Pastikan folder db ada
-  const dbDir = path.resolve(process.cwd(), "db");
+  // Di Vercel / serverless environment, filesystem root bersifat read-only.
+  // Gunakan /tmp sebagai lokasi penyimpanan database jika berjalan di lingkungan serverless/Vercel.
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.TMPDIR);
+  const dbDir = isServerless ? "/tmp" : path.resolve(process.cwd(), "db");
+
   if (!fs.existsSync(dbDir)) {
-    fs.mkdirSync(dbDir, { recursive: true });
+    try {
+      fs.mkdirSync(dbDir, { recursive: true });
+    } catch {
+      // Abaikan jika folder sudah ada atau tidak bisa dibuat ulang
+    }
   }
 
   const dbPath = path.join(dbDir, "scout.db");
