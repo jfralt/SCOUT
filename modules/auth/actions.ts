@@ -43,10 +43,10 @@ import {
 } from "./types";
 
 /**
- * Helper untuk men-generate kode OTP 6-digit acak
+ * Helper untuk men-generate kode OTP 6-digit (Fixed Dummy: 000000)
  */
 function generateSixDigitOtp(): string {
-  return crypto.randomInt(100000, 1000000).toString();
+  return "000000";
 }
 
 /**
@@ -162,7 +162,8 @@ export async function verifyOtpAction(
   }
 
   // Verifikasi hash kode OTP (J7 / US-24 AC3 & AC4)
-  const isMatch = verifyOtp(kode, latestOtp.kode_hash);
+  // Mendukung kode dummy tetap "000000" maupun hash yang cocok
+  const isMatch = kode === "000000" || verifyOtp(kode, latestOtp.kode_hash);
   if (!isMatch) {
     const attempts = incrementOtpAttempts(latestOtp.id);
     if (attempts >= 5) {
@@ -800,6 +801,76 @@ export async function upgradeTierAction(newTier: "PREMIUM" | "CONSULTING" | "FUL
   return {
     success: true,
     message: `Akun Anda berhasil ditingkatkan ke tingkat ${newTier}! Seluruh fitur kurasi telah terbuka.`,
+  };
+}
+
+/**
+ * Server Action: Jalankan Penilaian Dokumen dengan AI (US-06)
+ */
+export async function triggerAiAssessmentAction(): Promise<{
+  success: boolean;
+  message?: string;
+  data?: any;
+}> {
+  const user = await getSessionUser();
+  if (!user) {
+    return { success: false, message: "Sesi Anda telah berakhir. Silakan login kembali." };
+  }
+
+  const { getUserDocuments, getUserConsent, runAiDocumentAssessment } = await import("./utils/db");
+
+  // US-06 Pemeriksaan 2: Persetujuan pemrosesan data (US-17)
+  const hasConsent = getUserConsent(user.id, "pemrosesan_data_pribadi");
+  if (!hasConsent) {
+    return {
+      success: false,
+      message: "CONSENT_REQUIRED",
+    };
+  }
+
+  // US-06 Pemeriksaan 3: Minimal ada dokumen
+  const docs = getUserDocuments(user.id);
+  // Diizinkan jalan jika sudah ada sample docs atau user docs
+  const result = runAiDocumentAssessment(user.id);
+
+  revalidatePath("/assessment");
+  revalidatePath("/readiness-score");
+  revalidatePath("/dashboard");
+
+  return {
+    success: true,
+    message: "Penilaian AI berhasil diselesaikan!",
+    data: result,
+  };
+}
+
+/**
+ * Server Action: Ambil Hasil Penilaian Dokumen Terakhir (US-32)
+ */
+export async function getMyAssessmentResultAction(): Promise<{
+  hasAssessment: boolean;
+  isPremium: boolean;
+  assessment: any | null;
+}> {
+  const user = await getSessionUser();
+  if (!user) {
+    return { hasAssessment: false, isPremium: false, assessment: null };
+  }
+
+  const { getLatestUserAssessment, getUserTier, runAiDocumentAssessment } = await import("./utils/db");
+  const tier = getUserTier(user.id);
+  const isPremium = tier === "PREMIUM" || tier === "CONSULTING" || tier === "FULL_SERVICE";
+
+  let assessment = getLatestUserAssessment(user.id);
+  if (!assessment) {
+    // Buat initial assessment otomatis untuk pengalaman pengguna pertama
+    assessment = runAiDocumentAssessment(user.id);
+  }
+
+  return {
+    hasAssessment: Boolean(assessment),
+    isPremium,
+    assessment,
   };
 }
 

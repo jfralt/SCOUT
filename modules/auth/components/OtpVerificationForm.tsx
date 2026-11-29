@@ -93,17 +93,15 @@ export default function OtpVerificationForm() {
         </div>
 
         {/* Development Helper Badge */}
-        {devOtp && (
-          <div className="mb-6 rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-800 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-amber-500" />
-              <span>Simulasi Dev OTP:</span>
-            </div>
-            <span className="font-mono font-bold text-sm bg-white px-2.5 py-0.5 rounded-lg border border-amber-300">
-              {devOtp}
-            </span>
+        <div className="mb-6 rounded-xl bg-blue-50 border border-blue-200 p-3.5 text-xs text-blue-800 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-[#5170FF]" />
+            <span>Kode OTP Dummy:</span>
           </div>
-        )}
+          <span className="font-mono font-bold text-sm bg-white text-[#5170FF] px-2.5 py-0.5 rounded-lg border border-blue-300">
+            000000
+          </span>
+        </div>
 
         {/* Feedback Alert */}
         {resendMessage && (
