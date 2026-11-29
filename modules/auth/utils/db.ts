@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import fs from "node:fs";
+import os from "node:os";
 import crypto from "node:crypto";
 import type {
   UserRecord,
@@ -21,19 +22,32 @@ export function getDatabase(): DatabaseSync {
   if (dbInstance) return dbInstance;
 
   // Di Vercel / serverless environment, filesystem root bersifat read-only.
-  // Gunakan /tmp sebagai lokasi penyimpanan database jika berjalan di lingkungan serverless/Vercel.
-  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.TMPDIR);
-  const dbDir = isServerless ? "/tmp" : path.resolve(process.cwd(), "db");
+  // Salin file database template yang sudah ter-bundling di db/scout.db ke folder os.tmpdir()
+  // agar dapat dibaca dan ditulis secara aman di lingkungan serverless tanpa melempar error EROFS atau file missing.
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  let dbPath = path.resolve(process.cwd(), "db", "scout.db");
 
-  if (!fs.existsSync(dbDir)) {
-    try {
+  if (isServerless) {
+    const tmpDir = os.tmpdir() || "/tmp";
+    const tmpDbPath = path.join(tmpDir, "scout.db");
+    
+    if (!fs.existsSync(tmpDbPath)) {
+      try {
+        if (fs.existsSync(dbPath)) {
+          fs.copyFileSync(dbPath, tmpDbPath);
+        }
+      } catch (copyErr) {
+        console.warn("Notice: could not copy existing scout.db to tmp:", copyErr);
+      }
+    }
+    dbPath = tmpDbPath;
+  } else {
+    const dbDir = path.resolve(process.cwd(), "db");
+    if (!fs.existsSync(dbDir)) {
       fs.mkdirSync(dbDir, { recursive: true });
-    } catch {
-      // Abaikan jika folder sudah ada atau tidak bisa dibuat ulang
     }
   }
 
-  const dbPath = path.join(dbDir, "scout.db");
   const db = new DatabaseSync(dbPath);
 
   // Inisialisasi tabel users jika belum ada
