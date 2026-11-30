@@ -32,7 +32,7 @@ const TESTIMONIALS = [
 
 export default function Testimonials() {
   return (
-    <section id="testimoni" className="py-20 px-4 sm:px-6 lg:px-8 bg-white border-t border-slate-100 scroll-mt-16">
+    <section id="testimoni" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent via-slate-50/60 to-transparent border-t border-slate-200/60 scroll-mt-16">
       <div className="mx-auto max-w-7xl">
         
         {/* Header */}

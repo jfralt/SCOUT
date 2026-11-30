@@ -40,9 +40,9 @@ export default function ContactSection() {
               Punya pertanyaan mengenai regulasi POJK No. 57, kesiapan akta PT, atau audit laporan keuangan? Tim kurasi SCOUT siap memberikan asistensi terarah.
             </p>
 
-            {/* 3D Visual Illustration (Persis Desain Halaman 2 PDF) */}
+            {/* 3D Visual Illustration Spesifik Konsultasi & Helpdesk */}
             <div className="py-2 flex justify-center lg:justify-start">
-              <Visual3DComposition variant="hero" className="max-w-[340px]" />
+              <Visual3DComposition variant="contact" className="max-w-[340px]" />
             </div>
 
             {/* Direct Channel Cards */}
