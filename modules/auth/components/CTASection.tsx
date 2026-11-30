@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Visual3DComposition from "./Visual3DComposition";
 
 export default function CTASection() {
   const scrollToDiagnosa = () => {
@@ -62,40 +63,13 @@ export default function CTASection() {
               </div>
             </div>
 
-            {/* Right Column: Visual Showcase Badge */}
+            {/* Right Column: 3D Visual Artwork (Persis Desain Halaman 1 & 3 PDF) */}
             <div className="lg:col-span-5 flex justify-center">
-              <div className="w-full max-w-sm rounded-3xl bg-white p-6 sm:p-7 border border-slate-200/90 shadow-lg space-y-4 text-left">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#5170FF] flex items-center justify-center font-bold text-xs">
-                      SC
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-900">Garansi Kesiapan Pra-Kurasi</h4>
-                      <p className="text-[10px] text-slate-400">POJK No. 57 Terakreditasi</p>
-                    </div>
-                  </div>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                </div>
-
-                <div className="space-y-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                    <span className="text-slate-600 font-medium">Batas Emisi UKM</span>
-                    <span className="font-bold text-slate-900">Rp 10.000.000.000</span>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                    <span className="text-slate-600 font-medium">Pilihan Efek</span>
-                    <span className="font-bold text-[#5170FF]">Saham & Sukuk</span>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                    <span className="text-slate-600 font-medium">Mitra Platform</span>
-                    <span className="font-bold text-emerald-600">30+ Penyelenggara OJK</span>
-                  </div>
-                </div>
-
-                <div className="pt-2 text-center">
-                  <span className="text-[11px] font-semibold text-slate-400">
-                    Gratis • Tanpa Komitmen Awal • 100% Data Aman
+              <div className="w-full max-w-md flex flex-col items-center">
+                <Visual3DComposition variant="hero" className="w-full max-h-72" />
+                <div className="mt-2 text-center">
+                  <span className="text-[11px] font-semibold text-slate-500 bg-white/80 px-3 py-1 rounded-full border border-slate-200">
+                    Gratis • Tanpa Komitmen Awal • 100% Data Terenkripsi
                   </span>
                 </div>
               </div>

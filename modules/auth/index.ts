@@ -40,6 +40,7 @@ export { default as FAQ } from "./components/FAQ";
 export { default as ContactSection } from "./components/ContactSection";
 export { default as CTASection } from "./components/CTASection";
 export { default as MovingBackground } from "./components/MovingBackground";
+export { default as Visual3DComposition } from "./components/Visual3DComposition";
 
 // Utilities
 export * from "./utils/calculator";

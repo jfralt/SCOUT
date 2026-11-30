@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Visual3DComposition from "./Visual3DComposition";
 
 const FEATURES = [
   {
@@ -136,7 +137,15 @@ export default function Features() {
                       </span>
                     </div>
 
-                    <div className="py-6">
+                    {/* 3D Visual Illustration Graphic */}
+                    <div className="pt-2 pb-1 flex justify-center">
+                      <Visual3DComposition
+                        variant={feat.visual.type as "tracking" | "assessment" | "matchmaking"}
+                        className="w-full max-h-56"
+                      />
+                    </div>
+
+                    <div className="py-4">
                       <div className="flex items-baseline justify-between">
                         <div>
                           <p className="text-xs text-slate-400 font-semibold uppercase">Metrik Hasil</p>

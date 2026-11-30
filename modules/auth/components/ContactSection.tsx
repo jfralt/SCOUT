@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Visual3DComposition from "./Visual3DComposition";
 
 export default function ContactSection() {
   const [submitted, setSubmitted] = useState(false);
@@ -38,6 +39,11 @@ export default function ContactSection() {
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               Punya pertanyaan mengenai regulasi POJK No. 57, kesiapan akta PT, atau audit laporan keuangan? Tim kurasi SCOUT siap memberikan asistensi terarah.
             </p>
+
+            {/* 3D Visual Illustration (Persis Desain Halaman 2 PDF) */}
+            <div className="py-2 flex justify-center lg:justify-start">
+              <Visual3DComposition variant="hero" className="max-w-[340px]" />
+            </div>
 
             {/* Direct Channel Cards */}
             <div className="pt-4 space-y-3 max-w-md mx-auto lg:mx-0">

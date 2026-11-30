@@ -55,7 +55,22 @@ export default function MovingBackground() {
         }}
       />
 
-      {/* 5. Ambient Vignette Glow */}
+      {/* 5. Floating 3D Geometric Capsule Accents (Inspired by PDF) */}
+      <div
+        className="absolute top-1/3 left-10 w-24 h-48 rounded-full bg-gradient-to-b from-[#5170FF]/25 to-blue-200/10 border border-[#5170FF]/30 animate-float-slow opacity-60 backdrop-blur-xs hidden lg:block"
+        style={{
+          transform: `translate(${mousePos.x * 0.4}px, ${mousePos.y * 0.4}px) rotate(-15deg)`,
+        }}
+      />
+
+      <div
+        className="absolute top-2/3 right-12 w-28 h-56 rounded-full bg-gradient-to-b from-amber-400/20 to-amber-200/5 border border-amber-300/25 animate-float-reverse opacity-50 backdrop-blur-xs hidden lg:block"
+        style={{
+          transform: `translate(${mousePos.x * -0.3}px, ${mousePos.y * -0.3}px) rotate(15deg)`,
+        }}
+      />
+
+      {/* 6. Ambient Vignette Glow */}
       <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-white/60" />
     </div>
   );
