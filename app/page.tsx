@@ -15,7 +15,7 @@ export default async function Home() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-transparent text-white selection:bg-white selection:text-[#5170FF] font-sans antialiased">
+    <div className="flex min-h-screen flex-col bg-transparent text-slate-900 selection:bg-[#5170FF] selection:text-white font-sans antialiased">
       <Navbar user={null} />
       <main className="flex-1">
         <LandingPage />

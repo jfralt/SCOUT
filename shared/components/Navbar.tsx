@@ -26,7 +26,7 @@ export default function Navbar({ user }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/20 bg-[#5170FF]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         
         {/* Brand Logo Resmi SCOUT */}
@@ -34,53 +34,51 @@ export default function Navbar({ user }: NavbarProps) {
           href="/"
           className="flex items-center gap-3 cursor-pointer group"
         >
-          <div className="p-1 rounded-xl bg-white shadow-xs">
-            <img
-              src="/logo.png"
-              alt="SCOUT Logo"
-              className="h-7 w-auto object-contain transition-transform group-hover:scale-105"
-            />
-          </div>
-          <span className="hidden sm:inline-block border-l border-white/30 pl-3 text-[10px] font-bold text-white tracking-wider uppercase">
+          <img
+            src="/logo.png"
+            alt="SCOUT Logo"
+            className="h-8 w-auto object-contain transition-transform group-hover:scale-105"
+          />
+          <span className="hidden sm:inline-block border-l border-slate-200 pl-3 text-[10px] font-semibold text-slate-500 tracking-wider uppercase">
             SCF Accelerator
           </span>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-6 text-xs sm:text-sm font-bold text-white/90">
+        <nav className="hidden md:flex items-center gap-6 text-xs sm:text-sm font-semibold text-slate-700">
           <button
             onClick={() => scrollToSection("fitur")}
-            className="hover:text-white transition-colors cursor-pointer"
+            className="hover:text-[#5170FF] transition-colors cursor-pointer"
           >
             Pilar Fitur
           </button>
           <button
             onClick={() => scrollToSection("diagnosa")}
-            className="hover:text-white transition-colors cursor-pointer"
+            className="hover:text-[#5170FF] transition-colors cursor-pointer"
           >
             Kalkulator Diagnosa
           </button>
           <button
             onClick={() => scrollToSection("cara-kerja")}
-            className="hover:text-white transition-colors cursor-pointer"
+            className="hover:text-[#5170FF] transition-colors cursor-pointer"
           >
             Cara Kerja
           </button>
           <button
             onClick={() => scrollToSection("pricing")}
-            className="hover:text-white transition-colors cursor-pointer"
+            className="hover:text-[#5170FF] transition-colors cursor-pointer"
           >
             Paket Layanan
           </button>
           <button
             onClick={() => scrollToSection("faq")}
-            className="hover:text-white transition-colors cursor-pointer"
+            className="hover:text-[#5170FF] transition-colors cursor-pointer"
           >
             FAQ
           </button>
           <button
             onClick={() => scrollToSection("kontak")}
-            className="hover:text-white transition-colors cursor-pointer"
+            className="hover:text-[#5170FF] transition-colors cursor-pointer"
           >
             Kontak
           </button>
@@ -90,14 +88,14 @@ export default function Navbar({ user }: NavbarProps) {
         <div className="flex items-center gap-3">
           {user ? (
             <div className="flex items-center gap-3">
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/20 border border-white/30 text-xs text-white">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                <span className="font-bold max-w-[120px] truncate">{user.nama || user.name}</span>
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="font-bold text-slate-900 max-w-[120px] truncate">{user.nama || user.name}</span>
               </div>
               <form action={logoutAction}>
                 <button
                   type="submit"
-                  className="rounded-xl border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-bold text-white hover:bg-white/20 transition cursor-pointer"
+                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-rose-600 transition cursor-pointer"
                 >
                   Keluar
                 </button>
@@ -107,13 +105,13 @@ export default function Navbar({ user }: NavbarProps) {
             <div className="flex items-center gap-2.5">
               <Link
                 href="/login"
-                className="hidden sm:inline-flex items-center justify-center rounded-xl px-4 py-2 text-xs font-bold text-white hover:bg-white/15 transition cursor-pointer"
+                className="hidden sm:inline-flex items-center justify-center rounded-xl px-4 py-2 text-xs font-bold text-slate-700 hover:text-[#5170FF] transition cursor-pointer"
               >
                 Masuk
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-[#5170FF] px-4 py-2.5 text-xs font-black shadow-md shadow-blue-900/40 transition hover:bg-slate-100 hover:scale-[1.02] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#5170FF] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#3d57e8] hover:scale-[1.02] cursor-pointer"
               >
                 <span>Daftar Gratis</span>
                 <svg
@@ -125,8 +123,7 @@ export default function Navbar({ user }: NavbarProps) {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
+                  <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </Link>
             </div>

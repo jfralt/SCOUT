@@ -37,13 +37,13 @@ export default function Testimonials() {
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1 text-xs font-bold text-white mb-3 shadow-2xs backdrop-blur-xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/90 px-3.5 py-1 text-xs font-bold text-[#5170FF] mb-3 shadow-xs">
             Studi Kasus & Keberhasilan
           </div>
-          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-            Dipercaya Pelaku UKM Menembus <span className="text-amber-300">Pasar Modal SCF</span>
+          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
+            Dipercaya Pelaku UKM Menembus <span className="text-[#5170FF]">Pasar Modal SCF</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-white/80">
+          <p className="mt-3 text-sm sm:text-base text-slate-600">
             Kisah nyata para pendiri usaha yang berhasil menstandarisasi berkas bisnis mereka untuk meraih pendanaan publik.
           </p>
         </div>

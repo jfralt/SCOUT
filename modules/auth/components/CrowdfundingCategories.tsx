@@ -94,14 +94,14 @@ export default function CrowdfundingCategories() {
       <div className="mx-auto max-w-7xl">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 backdrop-blur-xs px-4 py-1.5 text-xs font-bold text-white mb-3 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/90 backdrop-blur-xs px-4 py-1.5 text-xs font-bold text-[#5170FF] mb-3 shadow-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#5170FF]" />
             Sektor Unggulan Securities Crowdfunding
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-            Kategori Industri UKM <span className="text-amber-300">Paling Diminati Investor</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
+            Kategori Industri UKM <span className="text-[#5170FF]">Paling Diminati Investor</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-white/80">
+          <p className="mt-3 text-sm sm:text-base text-slate-600">
             Penyelenggara SCF terdaftar OJK membuka peluang pendanaan untuk berbagai industri riil dengan plafon emisi hingga Rp 10 Miliar.
           </p>
         </div>

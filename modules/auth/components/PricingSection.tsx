@@ -83,10 +83,10 @@ export default function PricingSection() {
             <span className="w-1.5 h-1.5 rounded-full bg-[#5170FF]" />
             Paket Pendampingan Fleksibel
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-            Transparan, Terukur & Sesuai <span className="text-amber-300">Kebutuhan UKM</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
+            Transparan, Terukur & Sesuai <span className="text-[#5170FF]">Kebutuhan UKM</span>
           </h2>
-          <p className="mt-4 text-sm sm:text-base text-white/80">
+          <p className="mt-4 text-sm sm:text-base text-slate-600">
             Pilih paket yang paling tepat untuk mendampingi bisnis Anda hingga siap menerbitkan saham atau sukuk di platform SCF.
           </p>
 

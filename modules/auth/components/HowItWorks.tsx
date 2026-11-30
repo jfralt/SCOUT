@@ -44,14 +44,14 @@ export default function HowItWorks() {
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-xs font-bold text-white mb-3 shadow-xs backdrop-blur-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/90 px-4 py-1.5 text-xs font-bold text-[#5170FF] mb-3 shadow-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#5170FF]" />
             Empat Tahap Layanan Terstruktur
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-            Empat Langkah Menuju <span className="text-amber-300">Kelolosan Kurasi SCF</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
+            Empat Langkah Menuju <span className="text-[#5170FF]">Kelolosan Kurasi SCF</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-white/80">
+          <p className="mt-3 text-sm sm:text-base text-slate-600">
             Proses pendampingan terstruktur: PREPARE, ASSESS, MATCH, dan ONBOARD untuk mengakselerasi penerbitan efek UKM.
           </p>
         </div>

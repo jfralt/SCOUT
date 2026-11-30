@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import MovingBackground from "./MovingBackground";
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -7,9 +8,10 @@ interface AuthLayoutProps {
 
 export default function AuthLayout({ children }: AuthLayoutProps) {
   return (
-    <div className="min-h-screen bg-[#F4F7FB] flex flex-col justify-between selection:bg-[#5170FF]/20 selection:text-[#5170FF]">
+    <div className="relative min-h-screen flex flex-col justify-between selection:bg-[#5170FF] selection:text-white font-sans antialiased">
+      <MovingBackground />
       {/* Top Header */}
-      <header className="w-full px-6 py-6 sm:px-12 flex items-center justify-between">
+      <header className="w-full px-6 py-5 sm:px-12 flex items-center justify-between border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-40">
         <Link href="/" className="inline-flex items-center gap-2 group">
           <img
             src="/logo.png"
@@ -19,14 +21,14 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         </Link>
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 hover:text-[#5170FF] transition-colors"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#5170FF] transition-colors"
         >
           <svg
-            className="w-4 h-4 text-slate-600"
+            className="w-4 h-4 text-slate-500"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
-            strokeWidth={1.75}
+            strokeWidth={2}
           >
             <path
               strokeLinecap="round"
