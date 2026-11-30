@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 interface BottomNavProps {
   user?: {
@@ -15,7 +15,6 @@ interface BottomNavProps {
 
 export default function BottomNav({ user }: BottomNavProps) {
   const pathname = usePathname();
-  const router = useRouter();
 
   const handleMenuClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     // N3: Jika mengetuk menu yang sedang aktif, gulir kembali ke atas tanpa memuat ulang

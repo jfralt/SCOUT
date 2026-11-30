@@ -35,7 +35,9 @@ export { default as ScfAssessmentCalculator } from "./components/ScfAssessmentCa
 export { default as DashboardPreview } from "./components/DashboardPreview";
 export { default as HowItWorks } from "./components/HowItWorks";
 export { default as Testimonials } from "./components/Testimonials";
+export { default as PricingSection } from "./components/PricingSection";
 export { default as FAQ } from "./components/FAQ";
+export { default as ContactSection } from "./components/ContactSection";
 export { default as CTASection } from "./components/CTASection";
 
 // Utilities

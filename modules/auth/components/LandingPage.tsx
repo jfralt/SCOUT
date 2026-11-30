@@ -5,7 +5,9 @@ import ScfAssessmentCalculator from "./ScfAssessmentCalculator";
 import DashboardPreview from "./DashboardPreview";
 import HowItWorks from "./HowItWorks";
 import Testimonials from "./Testimonials";
+import PricingSection from "./PricingSection";
 import FAQ from "./FAQ";
+import ContactSection from "./ContactSection";
 import CTASection from "./CTASection";
 
 export default function LandingPage() {
@@ -17,7 +19,9 @@ export default function LandingPage() {
       <DashboardPreview />
       <HowItWorks />
       <Testimonials />
+      <PricingSection />
       <FAQ />
+      <ContactSection />
       <CTASection />
     </>
   );

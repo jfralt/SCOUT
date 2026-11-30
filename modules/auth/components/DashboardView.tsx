@@ -27,7 +27,6 @@ export default function DashboardView({
   user,
   profile,
   aggregatedDocs: initialDocs,
-  matchmaking,
   metrics: initialMetrics,
   hasConsent: initialConsent,
 }: Props) {

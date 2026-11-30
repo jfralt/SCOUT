@@ -18,21 +18,17 @@ export default function OtpVerificationForm() {
 
   const [isResending, startResendTransition] = useTransition();
   const [resendMessage, setResendMessage] = useState<string | null>(null);
-  const [devOtp, setDevOtp] = useState<string | null>(null);
   const [countdown, setCountdown] = useState<number>(0);
 
   useEffect(() => {
     if (state?.success && state.data?.redirectTo) {
       router.push(state.data.redirectTo);
     }
-    if (state?.data?.otpDebug) {
-      setDevOtp(state.data.otpDebug);
-    }
   }, [state, router]);
 
   useEffect(() => {
     if (countdown > 0) {
-      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+      const timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
       return () => clearTimeout(timer);
     }
   }, [countdown]);
@@ -44,9 +40,6 @@ export default function OtpVerificationForm() {
       if (result.success) {
         setResendMessage("Kode OTP baru berhasil dikirim!");
         setCountdown(60); // 60 detik countdown
-        if (result.data?.otpDebug) {
-          setDevOtp(result.data.otpDebug);
-        }
       } else {
         setResendMessage(result.message || "Gagal mengirim ulang kode OTP.");
       }

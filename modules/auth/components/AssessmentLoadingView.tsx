@@ -176,7 +176,7 @@ export default function AssessmentLoadingView() {
                 </div>
 
                 <div className="mt-5 space-y-1">
-                  <div className="text-base font-extrabold text-[#0D2063]">Sedang Menganalisis...</div>
+                  <div className="text-base font-extrabold text-[#0D2063]">Sedang Menganalisis ({progress}%)...</div>
                   <div className="text-xs text-slate-500">Proses ini hanya membutuhkan beberapa saat</div>
                   <div className="text-[11px] text-[#5170FF] font-semibold pt-1">{statusText}</div>
                 </div>

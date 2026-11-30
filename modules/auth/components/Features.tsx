@@ -1,41 +1,62 @@
+"use client";
+
 import React from "react";
+import Link from "next/link";
 
 const FEATURES = [
   {
+    badge: "DOCUMENT TRACKING",
     pilarNumber: "01",
-    title: "Document Tracking",
-    tagline: "Dasbor Pemantauan Siklus Hidup Berkas Terpusat",
-    desc: "Kelola seluruh dokumen persyaratan SCF dalam satu dasbor terpadu. Pantau kelengkapan berkas legalitas, keuangan, perizinan, dan prospektus secara transparan dan terstruktur.",
-    highlights: [
-      "Indikator visual kelengkapan per kategori berkas",
-      "Label status bertingkat: Lengkap, Butuh Revisi, Belum Diunggah",
-      "Manajemen versi arsip (versioning) tanpa risiko dokumen tertukar",
-      "Pengingat berkas kedaluwarsa (SPT, mutasi rekening, perizinan)",
-    ],
+    title: "Dasbor Pemantauan Siklus Hidup Berkas Terpusat",
+    desc: "Kelola seluruh dokumen persyaratan SCF dalam satu dasbor terpadu. Pantau kelengkapan berkas legalitas, keuangan, perizinan OSS RBA, dan prospektus secara transparan tanpa risiko tertukar.",
+    cta: "Kelola Berkas Usaha",
+    ctaLink: "/checklist",
+    visual: {
+      type: "tracking",
+      score: "100%",
+      label: "Berkas Pokok Terunggah",
+      items: [
+        { name: "Akta Pendirian PT & SK Kemenkumham", ok: true },
+        { name: "NIB Berbasis Risiko (OSS RBA)", ok: true },
+        { name: "Laporan Arus Kas & Neraca 2 Tahun", ok: true },
+      ],
+    },
   },
   {
+    badge: "AI ASSESSMENT",
     pilarNumber: "02",
-    title: "Document Assessment",
-    tagline: "Diagnosa Kelayakan Berkas & SCF Readiness Score",
-    desc: "Mesin diagnosa pintar yang mengevaluasi kepatuhan berkas terhadap standar kurasi OJK (POJK No. 57/POJK.04/2020) dan menghasilkan skor kelayakan objektif 0–100.",
-    highlights: [
-      "SCF Readiness Score (0-100) berbasis algoritma kurasi platform",
-      "Checklist kepatuhan regulasi mutlak badan hukum PT",
-      "Rekomendasi tindakan korektif per berkas sebelum pengajuan",
-      "Panduan restrukturisasi laporan keuangan standar SAK EMKM",
-    ],
+    title: "Diagnosa Kelayakan Otomatis & SCF Readiness Score",
+    desc: "Mesin diagnosa pintar yang mengevaluasi kepatuhan berkas terhadap regulasi OJK (POJK No. 57/POJK.04/2020) dan menerbitkan skor kelayakan objektif 0–100 disertai catatan korektif konkret.",
+    cta: "Cek Readiness Score",
+    ctaLink: "/assessment",
+    visual: {
+      type: "assessment",
+      score: "88/100",
+      label: "Status: Siap Kurasi",
+      items: [
+        { name: "Format Laporan SAK EMKM", ok: true },
+        { name: "Rasio Utang terhadap Ekuitas (DER)", ok: true },
+        { name: "Rencana Penggunaan Dana Emisi", ok: true },
+      ],
+    },
   },
   {
+    badge: "PLATFORM MATCHMAKING",
     pilarNumber: "03",
-    title: "Platform Matchmaking",
-    tagline: "Pencocokan Cerdas dengan Penyelenggara SCF Mitra",
-    desc: "Algoritma pencocokan yang menghubungkan profil usaha Anda dengan platform penyelenggara SCF berizin OJK yang paling relevan dengan model bisnis dan kebutuhan permodalan Anda.",
-    highlights: [
-      "Pencocokan instrumen: Saham Ekuitas vs Sukuk / Efek Utang",
-      "Kesesuaian sektor industri (F&B, Ritel, Manufaktur, Jasa)",
-      "Katalog profil 30+ penyelenggara SCF berizin OJK",
-      "Persentase kecocokan (match rate) dan riwayat sukses proyek",
-    ],
+    title: "Pencocokan Cerdas dengan Penyelenggara SCF Mitra",
+    desc: "Algoritma pencocokan 4 kriteria yang membandingkan sektor bisnis, plafon dana, bentuk badan hukum, dan instrumen efek (saham atau sukuk) dengan katalog platform SCF berizin OJK.",
+    cta: "Lihat Rekomendasi Platform",
+    ctaLink: "/matchmaking",
+    visual: {
+      type: "matchmaking",
+      score: "95% Match",
+      label: "Santara, Bizhare, Shafiq",
+      items: [
+        { name: "Sesuai Plafon Kebutuhan Dana", ok: true },
+        { name: "Kesesuaian Sektor Industri Riil", ok: true },
+        { name: "Instrumen Efek Saham / Sukuk", ok: true },
+      ],
+    },
   },
 ];
 
@@ -45,65 +66,103 @@ export default function Features() {
       <div className="mx-auto max-w-7xl">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#5170FF]/20 bg-[#5170FF]/5 px-3.5 py-1 text-xs font-semibold text-[#5170FF] mb-3">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#5170FF]" />
-            Tiga Pilar Utama SCOUT
+        <div className="text-center max-w-3xl mx-auto mb-20">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/70 px-4 py-1.5 text-xs font-semibold text-[#5170FF] mb-3 shadow-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#5170FF]" />
+            Tiga Solusi Inti SCOUT
           </div>
-          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-black">
-            Solusi Menyeluruh Persiapan <span className="text-[#5170FF]">Kurasi SCF</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
+            Teknologi Modern Mempersiapkan <span className="text-[#5170FF]">Penerbitan Efek</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-slate-600">
-            Dirancang khusus untuk memandu pengurus UKM melewati proses kurasi due diligence yang rumit menjadi langkah-langkah persiapan yang terukur.
+          <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
+            Dirancang khusus untuk memandu pelaku UKM melewati kurasi due diligence yang rumit menjadi langkah-langkah persiapan yang transparan dan terukur.
           </p>
         </div>
 
-        {/* Feature Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {FEATURES.map((feat) => (
-            <div
-              key={feat.pilarNumber}
-              className="rounded-2xl border border-slate-200/90 bg-white p-7 sm:p-8 shadow-xs hover:shadow-md hover:border-[#5170FF]/30 transition-all duration-200 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <span className="text-3xl font-black text-slate-200">
-                    {feat.pilarNumber}
-                  </span>
-                  <span className="h-2 w-2 rounded-full bg-[#5170FF]" />
+        {/* Alternating Feature Rows (Persis Desain Halaman 1 PDF) */}
+        <div className="space-y-16 lg:space-y-24">
+          {FEATURES.map((feat, idx) => {
+            const isReversed = idx % 2 === 1;
+            return (
+              <div
+                key={feat.pilarNumber}
+                className={`grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center ${
+                  isReversed ? "lg:flex-row-reverse" : ""
+                }`}
+              >
+                {/* Text Content */}
+                <div className={`lg:col-span-6 ${isReversed ? "lg:order-2" : "lg:order-1"}`}>
+                  <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#5170FF] bg-blue-50 px-3 py-1 rounded-full mb-4">
+                    {feat.badge}
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 leading-tight">
+                    {feat.title}
+                  </h3>
+                  <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
+                    {feat.desc}
+                  </p>
+                  
+                  <div className="mt-6 pt-6 border-t border-slate-100 space-y-2.5">
+                    {feat.visual.items.map((item, i) => (
+                      <div key={i} className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 font-medium">
+                        <span className="w-5 h-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
+                        <span>{item.name}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-8">
+                    <Link
+                      href={feat.ctaLink}
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-xs sm:text-sm font-bold text-slate-800 shadow-xs hover:border-[#5170FF] hover:text-[#5170FF] hover:bg-blue-50/20 transition-all cursor-pointer"
+                    >
+                      <span>{feat.cta}</span>
+                      <span>→</span>
+                    </Link>
+                  </div>
                 </div>
 
-                <h3 className="text-xl font-bold text-black mb-1">
-                  {feat.title}
-                </h3>
-                <p className="text-xs font-semibold text-[#5170FF] mb-4">
-                  {feat.tagline}
-                </p>
-                <p className="text-sm text-slate-600 leading-relaxed mb-6 font-normal">
-                  {feat.desc}
-                </p>
-
-                <div className="space-y-2.5 pt-5 border-t border-slate-100">
-                  {feat.highlights.map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
-                      <span className="text-[#5170FF] font-bold mt-0.5">•</span>
-                      <span>{item}</span>
+                {/* Visual Card Representation */}
+                <div className={`lg:col-span-6 ${isReversed ? "lg:order-1" : "lg:order-2"}`}>
+                  <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 p-6 sm:p-8 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-all duration-300">
+                    <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-3 h-3 rounded-full bg-rose-400" />
+                        <span className="w-3 h-3 rounded-full bg-amber-400" />
+                        <span className="w-3 h-3 rounded-full bg-emerald-400" />
+                      </div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Pilar #{feat.pilarNumber}
+                      </span>
                     </div>
-                  ))}
-                </div>
-              </div>
 
-              <div className="mt-8 pt-4">
-                <a
-                  href="#diagnosa"
-                  className="text-xs font-bold text-[#5170FF] hover:underline inline-flex items-center gap-1.5"
-                >
-                  <span>Eksplorasi Fitur</span>
-                  <span>&rarr;</span>
-                </a>
+                    <div className="py-6">
+                      <div className="flex items-baseline justify-between">
+                        <div>
+                          <p className="text-xs text-slate-400 font-semibold uppercase">Metrik Hasil</p>
+                          <p className="text-3xl sm:text-4xl font-black text-slate-900 mt-1">{feat.visual.score}</p>
+                        </div>
+                        <span className="rounded-xl bg-blue-50 border border-blue-100 px-3 py-1 text-xs font-bold text-[#5170FF]">
+                          {feat.visual.label}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2.5 pt-4 border-t border-slate-100">
+                      {feat.visual.items.map((item, idx) => (
+                        <div key={idx} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs">
+                          <span className="text-slate-600 font-medium">{item.name}</span>
+                          <span className="font-bold text-emerald-600">Valid</span>
+                        </div>
+                      ))}
+                    </div>
+
+                  </div>
+                </div>
+
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
       </div>

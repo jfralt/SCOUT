@@ -21,7 +21,6 @@ export default function PlatformDetailView({
   platform,
   isPremium,
   isCurrentlySelected: initialSelected,
-  user,
 }: Props) {
   const router = useRouter();
   const [isCurrentlySelected, setIsCurrentlySelected] = useState(initialSelected);

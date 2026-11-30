@@ -2,24 +2,24 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { UserProfile } from "../types";
-import { upgradeTierAction } from "../actions";
+
+export interface AssessmentDetailItem {
+  id: string;
+  namaKategori: string;
+  skorDokumen: number;
+  statusDokumen: "Sesuai" | "Perlu Diperbaiki";
+  temuan?: string | null;
+  saran?: string | null;
+}
 
 interface ReadinessScoreViewProps {
-  user: UserProfile;
-  isPremium: boolean;
+  user?: UserProfile;
+  isPremium?: boolean;
   assessment: {
     skor: number;
     kategori: string;
-    details: Array<{
-      id: string;
-      namaKategori: string;
-      skorDokumen: number;
-      statusDokumen: "Sesuai" | "Perlu Diperbaiki";
-      temuan?: string | null;
-      saran?: string | null;
-    }>;
+    details: AssessmentDetailItem[];
     needsRevisionDoc?: {
       namaKategori: string;
       keterangan: string;
@@ -29,23 +29,9 @@ interface ReadinessScoreViewProps {
 }
 
 export default function ReadinessScoreView({
-  user,
-  isPremium,
   assessment,
 }: ReadinessScoreViewProps) {
-  const router = useRouter();
-  const [selectedDetail, setSelectedDetail] = useState<any | null>(null);
-  const [isUpgrading, setIsUpgrading] = useState(false);
-
-  const handleUpgrade = async () => {
-    setIsUpgrading(true);
-    try {
-      await upgradeTierAction("PREMIUM");
-      router.refresh();
-    } finally {
-      setIsUpgrading(false);
-    }
-  };
+  const [selectedDetail, setSelectedDetail] = useState<AssessmentDetailItem | null>(null);
 
   return (
     <div className="min-h-screen bg-[#F0F4FA] flex flex-col justify-between font-sans text-slate-800">

@@ -14,6 +14,7 @@ import type {
   DocumentWithRequirement,
   MatchmakingPlatformResult,
   DashboardMetric,
+  AssessmentResultData,
 } from "../types/index";
 
 let dbInstance: DatabaseSync | null = null;
@@ -1108,7 +1109,6 @@ export function saveUserDocument(
  * sesuai tampilan mockup agar representatif saat ditinjau pertama kali.
  */
 export function getAggregatedUserDocuments(userId: string): DocumentWithRequirement[] {
-  const db = getDatabase();
   const requirements = getAllDocumentRequirements();
   let userDocs = getUserDocuments(userId);
 
@@ -1456,7 +1456,7 @@ export function upgradeUserTier(userId: string, newTier: string): void {
 // Aktivitas Terbaru (US-16 / Mockup Dashboard)
 // ==========================================
 
-export function getRecentActivities(userId: string): Array<{
+export function getRecentActivities(): Array<{
   id: string;
   judul: string;
   tanggal: string;
@@ -1488,29 +1488,24 @@ export function getRecentActivities(userId: string): Array<{
 // AI Document Assessment Operations (US-06 / US-32)
 // ==========================================
 
-export interface AssessmentResultData {
+interface RawAssessmentRow {
   id: string;
-  userId: string;
-  platformId?: string | null;
+  user_id: string;
+  platform_id?: string | null;
   status: string;
   skor: number;
-  kategori: "Siap Mendaftar" | "Butuh Perbaikan" | "Belum Siap";
-  statusTinjauan: string;
-  dibuatPada: string;
-  selesaiPada: string;
-  details: Array<{
-    id: string;
-    namaKategori: string;
-    skorDokumen: number;
-    statusDokumen: "Sesuai" | "Perlu Diperbaiki";
-    temuan?: string | null;
-    saran?: string | null;
-  }>;
-  needsRevisionDoc?: {
-    namaKategori: string;
-    keterangan: string;
-    rekomendasiAi: string;
-  } | null;
+  dibuat_pada: string;
+  status_tinjauan?: string;
+  selesai_pada?: string;
+}
+
+interface RawAssessmentDetailRow {
+  id: string;
+  nama_kategori: string;
+  skor_dokumen: number;
+  status_dokumen: string;
+  temuan?: string | null;
+  saran?: string | null;
 }
 
 export function getLatestUserAssessment(userId: string): AssessmentResultData | null {
@@ -1520,7 +1515,7 @@ export function getLatestUserAssessment(userId: string): AssessmentResultData | 
     WHERE user_id = ? AND status = 'selesai' 
     ORDER BY dibuat_pada DESC 
     LIMIT 1
-  `).get(userId) as any;
+  `).get(userId) as RawAssessmentRow | undefined;
 
   if (!assessment) return null;
 
@@ -1528,16 +1523,16 @@ export function getLatestUserAssessment(userId: string): AssessmentResultData | 
     SELECT * FROM assessment_details 
     WHERE assessment_id = ? 
     ORDER BY skor_dokumen ASC
-  `).all(assessment.id) as any[];
+  `).all(assessment.id) as RawAssessmentDetailRow[];
 
   const formattedDetails = details.map((d) => ({
     id: d.id,
     namaKategori: d.nama_kategori,
     skorDokumen: d.skor_dokumen,
-    statusDokumen: d.status_dokumen === "sesuai" ? "Sesuai" : "Perlu Diperbaiki",
+    statusDokumen: (d.status_dokumen === "sesuai" ? "Sesuai" : "Perlu Diperbaiki") as "Sesuai" | "Perlu Diperbaiki",
     temuan: d.temuan,
     saran: d.saran,
-  })) as any[];
+  }));
 
   const revDoc = formattedDetails.find((d) => d.statusDokumen === "Perlu Diperbaiki");
 
@@ -1548,9 +1543,9 @@ export function getLatestUserAssessment(userId: string): AssessmentResultData | 
     status: assessment.status,
     skor: assessment.skor,
     kategori: assessment.skor >= 80 ? "Siap Mendaftar" : assessment.skor >= 60 ? "Siap Mendaftar" : "Belum Siap",
-    statusTinjauan: assessment.status_tinjauan,
+    statusTinjauan: assessment.status_tinjauan || "Siap Mendaftar",
     dibuatPada: assessment.dibuat_pada,
-    selesaiPada: assessment.selesai_pada,
+    selesaiPada: assessment.selesai_pada || assessment.dibuat_pada,
     details: formattedDetails,
     needsRevisionDoc: revDoc ? {
       namaKategori: revDoc.namaKategori,

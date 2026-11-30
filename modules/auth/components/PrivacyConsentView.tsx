@@ -18,7 +18,6 @@ interface PrivacyConsentViewProps {
 }
 
 export default function PrivacyConsentView({
-  user,
   initialConsent,
   consentRecord,
 }: PrivacyConsentViewProps) {

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useActionState, useEffect } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { saveBusinessProfileAction } from "../actions";
 import { BusinessProfileRecord, ProfileActionResult } from "../types";
@@ -41,13 +40,11 @@ export default function BusinessProfileWizard({ initialData }: Props) {
   );
 
   useEffect(() => {
-    if (state?.success) {
-      if (state.data?.isDraft) {
-        // Tetap di step saat ini dengan pesan draf
-      } else {
-        // Pindah ke step 3 (Konfirmasi Tersimpan)
+    if (state?.success && !state.data?.isDraft) {
+      const timer = setTimeout(() => {
         setCurrentStep(3);
-      }
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [state]);
 

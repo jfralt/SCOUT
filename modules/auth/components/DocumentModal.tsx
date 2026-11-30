@@ -2,7 +2,7 @@
 
 import React, { useState, useTransition, useRef } from "react";
 import { uploadDocumentAction, giveConsentAction } from "../actions";
-import { DocumentWithRequirement, DocumentActionResult } from "../types";
+import { DocumentWithRequirement } from "../types";
 
 interface DocumentModalProps {
   document: DocumentWithRequirement | null;

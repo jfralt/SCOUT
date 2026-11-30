@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { UserProfile, BusinessProfileRecord, MatchmakingPlatformResult } from "../types";
 
 interface Props {
@@ -18,8 +17,7 @@ export default function MatchmakingView({
   profile,
   matchmaking,
 }: Props) {
-  const router = useRouter();
-  const [isProcessing, setIsProcessing] = useState<boolean>(true);
+  const [isProcessing, setIsProcessing] = useState<boolean>(isProfileComplete);
 
   // W-KC.3: Tampilkan animasi pemrosesan kecocokan sebentar sebelum hasil W-KC.4
   useEffect(() => {
@@ -28,8 +26,6 @@ export default function MatchmakingView({
         setIsProcessing(false);
       }, 700);
       return () => clearTimeout(timer);
-    } else {
-      setIsProcessing(false);
     }
   }, [isProfileComplete]);
 

@@ -37,7 +37,7 @@ export interface AuthActionResult {
     email?: string;
     redirectTo?: string;
     otpDebug?: string;
-    [key: string]: any;
+    [key: string]: unknown;
   };
 }
 
@@ -156,7 +156,7 @@ export interface DocumentActionResult {
   success: boolean;
   message?: string;
   errors?: Record<string, string[]>;
-  data?: any;
+  data?: Record<string, unknown> | null;
 }
 
 export type SektorUsaha =
@@ -240,4 +240,29 @@ export interface DashboardMetric {
   platformCocokCount: number;
   topMatchRate: number;
   estimasiWaktuSiap: string;
+}
+
+export interface AssessmentResultData {
+  id: string;
+  userId: string;
+  platformId?: string | null;
+  status: string;
+  skor: number;
+  kategori: "Siap Mendaftar" | "Butuh Perbaikan" | "Belum Siap";
+  statusTinjauan: string;
+  dibuatPada: string;
+  selesaiPada: string;
+  details: Array<{
+    id: string;
+    namaKategori: string;
+    skorDokumen: number;
+    statusDokumen: "Sesuai" | "Perlu Diperbaiki";
+    temuan?: string | null;
+    saran?: string | null;
+  }>;
+  needsRevisionDoc?: {
+    namaKategori: string;
+    keterangan: string;
+    rekomendasiAi: string;
+  } | null;
 }

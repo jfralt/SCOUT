@@ -4,28 +4,27 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { selectPlatformAction } from "../actions";
-import { UserProfile } from "../types";
+import { UserProfile, PlatformRecord, DocumentWithRequirement, MatchmakingPlatformResult } from "../types";
 
 interface ChecklistDocumentViewProps {
   user: UserProfile;
   isProfileComplete: boolean;
-  platform: any | null;
-  targetPlatformId: string | null;
-  requirements: any[];
-  matchedPlatforms: any[];
+  platform: PlatformRecord | null;
+  targetPlatformId?: string | null;
+  requirements: DocumentWithRequirement[];
+  matchedPlatforms: MatchmakingPlatformResult[];
 }
 
 export default function ChecklistDocumentView({
   user,
   isProfileComplete,
   platform,
-  targetPlatformId,
   requirements,
   matchedPlatforms,
 }: ChecklistDocumentViewProps) {
   const router = useRouter();
   const [showPlatformSelector, setShowPlatformSelector] = useState(false);
-  const [selectedDocForDetail, setSelectedDocForDetail] = useState<any | null>(null);
+  const [selectedDocForDetail, setSelectedDocForDetail] = useState<DocumentWithRequirement | null>(null);
   const [isChangingPlatform, setIsChangingPlatform] = useState(false);
 
   // Jika profil belum lengkap (US-03 AC4 / C3)
@@ -229,10 +228,11 @@ export default function ChecklistDocumentView({
               <div className="flex items-center gap-2 self-end sm:self-center">
                 <button
                   type="button"
+                  disabled={isChangingPlatform}
                   onClick={() => setShowPlatformSelector(!showPlatformSelector)}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
                 >
-                  Ganti Penyelenggara
+                  {isChangingPlatform ? "Menyimpan..." : "Ganti Penyelenggara"}
                 </button>
                 {platform?.id && (
                   <Link
@@ -439,7 +439,7 @@ export default function ChecklistDocumentView({
               <div>
                 <div className="font-semibold text-slate-500 uppercase tracking-wider text-[10px]">Status</div>
                 <div className="text-sm font-bold text-slate-800 mt-1">
-                  {selectedDocForDetail.docStatus || "Belum Diunggah"}
+                  {selectedDocForDetail.statusKurasi || "Belum Diunggah"}
                 </div>
               </div>
 

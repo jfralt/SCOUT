@@ -1,6 +1,5 @@
 "use server";
 
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
@@ -13,20 +12,13 @@ import {
   createEmailOtp,
   getLatestOtpForUser,
   markOtpAsUsed,
-  incrementOtpAttempts,
-  invalidateOtp,
   getBusinessProfileByUserId,
   saveBusinessProfile,
   getUserConsent,
   saveUserConsent,
   revokeUserConsent,
-  getUserConsentRecord,
-  getAllDocumentRequirements,
-  getUserDocuments,
-  getUserDocumentByRequirement,
   saveUserDocument,
   getAggregatedUserDocuments,
-  getAllPlatforms,
   calculatePlatformMatchmaking,
   computeDashboardMetrics,
 } from "./utils/db";
@@ -40,6 +32,9 @@ import {
   DocumentWithRequirement,
   MatchmakingPlatformResult,
   DashboardMetric,
+  ConsentRecord,
+  PlatformRecord,
+  AssessmentResultData,
 } from "./types";
 
 /**
@@ -405,7 +400,7 @@ export async function revokeConsentAction(
  */
 export async function getMyPrivacyConsentStatusAction(): Promise<{
   hasConsent: boolean;
-  consentRecord: any;
+  consentRecord: ConsentRecord | null;
 }> {
   const user = await getSessionUser();
   if (!user) {
@@ -427,10 +422,10 @@ export async function getMyPrivacyConsentStatusAction(): Promise<{
  */
 export async function getChecklistDokumenAction(specifiedPlatformId?: string): Promise<{
   isProfileComplete: boolean;
-  platform: any | null;
+  platform: PlatformRecord | null;
   targetPlatformId: string | null;
-  requirements: any[];
-  matchedPlatforms: any[];
+  requirements: DocumentWithRequirement[];
+  matchedPlatforms: MatchmakingPlatformResult[];
 }> {
   const user = await getSessionUser();
   if (!user) {
@@ -445,7 +440,6 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
 
   const {
     getBusinessProfileByUserId,
-    getAllPlatforms,
     getPlatformById,
     calculatePlatformMatchmaking,
     getPlatformDocumentRequirements,
@@ -464,30 +458,31 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
 
   const matchedPlatforms = calculatePlatformMatchmaking(profile);
   const activePlatformId = specifiedPlatformId || profile?.platform_tujuan_id || (matchedPlatforms.length > 0 ? matchedPlatforms[0].id : "plat-bca");
-  const platform = getPlatformById(activePlatformId) || (matchedPlatforms.length > 0 ? matchedPlatforms[0] : null);
+  const platform = getPlatformById(activePlatformId) || null;
 
   const requirements = getPlatformDocumentRequirements(activePlatformId);
   const userDocs = getUserDocuments(user.id);
   const userDocMap = new Map(userDocs.map((d) => [d.requirement_id, d]));
 
-  const enrichedReqs = requirements.map((req) => {
+  const enrichedReqs: DocumentWithRequirement[] = requirements.map((req) => {
     const doc = userDocMap.get(req.id);
-    let status = "Belum Diunggah";
+    let statusKurasi: "Lengkap & Valid" | "Perlu Revisi" | "Belum Diunggah" = "Belum Diunggah";
     if (doc) {
       if (doc.status === "valid" || doc.status === "lengkap") {
-        status = "Diterima";
+        statusKurasi = "Lengkap & Valid";
       } else if (doc.status === "perlu_revisi") {
-        status = "Perlu Perbaikan";
-      } else {
-        status = "Menunggu Tinjauan";
+        statusKurasi = "Perlu Revisi";
       }
     }
     return {
       ...req,
-      docId: doc?.id || null,
-      docStatus: status,
-      namaFile: doc?.nama_file || null,
-      diperbaruiPada: doc?.diperbarui_pada || null,
+      documentId: doc?.id,
+      uploaded: Boolean(doc),
+      namaFile: doc?.nama_file,
+      ukuranKb: doc?.ukuran_kb,
+      statusKurasi,
+      terakhirDiperbaharui: doc?.diperbarui_pada,
+      catatanTindakan: doc?.catatan || undefined,
     };
   });
 
@@ -602,7 +597,7 @@ export async function uploadDocumentAction(
     return {
       success: true,
       message: `Dokumen "${fileName}" berhasil diunggah!`,
-      data: doc,
+      data: doc as unknown as Record<string, unknown>,
     };
   } catch (error) {
     console.error("Error saving uploaded file:", error);
@@ -702,7 +697,7 @@ export async function getMyMatchmakingAction(): Promise<{
  * Server Action: Ambil detail penyelenggara SCF (US-35 / US-08)
  */
 export async function getPlatformDetailAction(platformId: string): Promise<{
-  platform: any;
+  platform: PlatformRecord | Partial<PlatformRecord>;
   isPremium: boolean;
   isCurrentlySelected: boolean;
 } | null> {
@@ -793,14 +788,14 @@ export async function upgradeTierAction(newTier: "PREMIUM" | "CONSULTING" | "FUL
 export async function triggerAiAssessmentAction(): Promise<{
   success: boolean;
   message?: string;
-  data?: any;
+  data?: AssessmentResultData | null;
 }> {
   const user = await getSessionUser();
   if (!user) {
     return { success: false, message: "Sesi Anda telah berakhir. Silakan login kembali." };
   }
 
-  const { getUserDocuments, getUserConsent, runAiDocumentAssessment } = await import("./utils/db");
+  const { getUserConsent, runAiDocumentAssessment } = await import("./utils/db");
 
   // US-06 Pemeriksaan 2: Persetujuan pemrosesan data (US-17)
   const hasConsent = getUserConsent(user.id, "pemrosesan_data_pribadi");
@@ -811,8 +806,6 @@ export async function triggerAiAssessmentAction(): Promise<{
     };
   }
 
-  // US-06 Pemeriksaan 3: Minimal ada dokumen
-  const docs = getUserDocuments(user.id);
   // Diizinkan jalan jika sudah ada sample docs atau user docs
   const result = runAiDocumentAssessment(user.id);
 
@@ -833,7 +826,7 @@ export async function triggerAiAssessmentAction(): Promise<{
 export async function getMyAssessmentResultAction(): Promise<{
   hasAssessment: boolean;
   isPremium: boolean;
-  assessment: any | null;
+  assessment: AssessmentResultData | null;
 }> {
   const user = await getSessionUser();
   if (!user) {

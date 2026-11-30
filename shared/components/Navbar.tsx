@@ -45,7 +45,7 @@ export default function Navbar({ user }: NavbarProps) {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
+        <nav className="hidden md:flex items-center gap-6 text-xs sm:text-sm font-semibold text-slate-600">
           <button
             onClick={() => scrollToSection("fitur")}
             className="hover:text-[#5170FF] transition-colors cursor-pointer"
@@ -59,22 +59,28 @@ export default function Navbar({ user }: NavbarProps) {
             Kalkulator Diagnosa
           </button>
           <button
-            onClick={() => scrollToSection("dashboard")}
-            className="hover:text-[#5170FF] transition-colors cursor-pointer"
-          >
-            Dasbor Demo
-          </button>
-          <button
             onClick={() => scrollToSection("cara-kerja")}
             className="hover:text-[#5170FF] transition-colors cursor-pointer"
           >
             Cara Kerja
           </button>
           <button
+            onClick={() => scrollToSection("pricing")}
+            className="hover:text-[#5170FF] transition-colors cursor-pointer"
+          >
+            Paket Layanan
+          </button>
+          <button
             onClick={() => scrollToSection("faq")}
             className="hover:text-[#5170FF] transition-colors cursor-pointer"
           >
             FAQ
+          </button>
+          <button
+            onClick={() => scrollToSection("kontak")}
+            className="hover:text-[#5170FF] transition-colors cursor-pointer"
+          >
+            Kontak
           </button>
         </nav>
 
@@ -158,22 +164,28 @@ export default function Navbar({ user }: NavbarProps) {
             Kalkulator Diagnosa
           </button>
           <button
-            onClick={() => scrollToSection("dashboard")}
-            className="block w-full text-left py-2 text-sm font-semibold text-slate-700 hover:text-[#5170FF]"
-          >
-            Dasbor Demo
-          </button>
-          <button
             onClick={() => scrollToSection("cara-kerja")}
             className="block w-full text-left py-2 text-sm font-semibold text-slate-700 hover:text-[#5170FF]"
           >
             Cara Kerja
           </button>
           <button
+            onClick={() => scrollToSection("pricing")}
+            className="block w-full text-left py-2 text-sm font-semibold text-slate-700 hover:text-[#5170FF]"
+          >
+            Paket Layanan
+          </button>
+          <button
             onClick={() => scrollToSection("faq")}
             className="block w-full text-left py-2 text-sm font-semibold text-slate-700 hover:text-[#5170FF]"
           >
             FAQ
+          </button>
+          <button
+            onClick={() => scrollToSection("kontak")}
+            className="block w-full text-left py-2 text-sm font-semibold text-slate-700 hover:text-[#5170FF]"
+          >
+            Kontak
           </button>
 
           <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
