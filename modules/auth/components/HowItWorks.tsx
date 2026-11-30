@@ -39,19 +39,19 @@ export default function HowItWorks() {
   ];
 
   return (
-    <section id="cara-kerja" className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50/70 border-t border-slate-100 scroll-mt-16">
+    <section id="cara-kerja" className="py-20 px-4 sm:px-6 lg:px-8 bg-transparent scroll-mt-16">
       <div className="mx-auto max-w-7xl">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-1.5 text-xs font-semibold text-[#5170FF] mb-3 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#5170FF]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-xs font-bold text-white mb-3 shadow-xs backdrop-blur-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             Empat Tahap Layanan Terstruktur
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
-            Empat Langkah Menuju <span className="text-[#5170FF]">Kelolosan Kurasi SCF</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
+            Empat Langkah Menuju <span className="text-amber-300">Kelolosan Kurasi SCF</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-slate-600">
+          <p className="mt-3 text-sm sm:text-base text-white/80">
             Proses pendampingan terstruktur: PREPARE, ASSESS, MATCH, dan ONBOARD untuk mengakselerasi penerbitan efek UKM.
           </p>
         </div>

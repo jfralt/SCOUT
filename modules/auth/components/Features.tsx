@@ -68,14 +68,14 @@ export default function Features() {
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-20">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/70 px-4 py-1.5 text-xs font-semibold text-[#5170FF] mb-3 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#5170FF]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-xs font-bold text-white mb-3 shadow-xs backdrop-blur-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             Tiga Solusi Inti SCOUT
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
-            Teknologi Modern Mempersiapkan <span className="text-[#5170FF]">Penerbitan Efek</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
+            Teknologi Modern Mempersiapkan <span className="text-amber-300">Penerbitan Efek</span>
           </h2>
-          <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-white/80 leading-relaxed">
             Dirancang khusus untuk memandu pelaku UKM melewati kurasi due diligence yang rumit menjadi langkah-langkah persiapan yang transparan dan terukur.
           </p>
         </div>
@@ -93,20 +93,20 @@ export default function Features() {
               >
                 {/* Text Content */}
                 <div className={`lg:col-span-6 ${isReversed ? "lg:order-2" : "lg:order-1"}`}>
-                  <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#5170FF] bg-blue-50 px-3 py-1 rounded-full mb-4">
+                  <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#5170FF] bg-white px-3.5 py-1 rounded-full mb-4 shadow-sm">
                     {feat.badge}
                   </div>
-                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 leading-tight">
+                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-tight">
                     {feat.title}
                   </h3>
-                  <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
+                  <p className="mt-4 text-sm sm:text-base text-white/85 leading-relaxed font-normal">
                     {feat.desc}
                   </p>
                   
-                  <div className="mt-6 pt-6 border-t border-slate-100 space-y-2.5">
+                  <div className="mt-6 pt-6 border-t border-white/20 space-y-2.5">
                     {feat.visual.items.map((item, i) => (
-                      <div key={i} className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 font-medium">
-                        <span className="w-5 h-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
+                      <div key={i} className="flex items-center gap-2.5 text-xs sm:text-sm text-white font-medium">
+                        <span className="w-5 h-5 rounded-full bg-white text-[#5170FF] flex items-center justify-center text-xs font-black shadow-xs">✓</span>
                         <span>{item.name}</span>
                       </div>
                     ))}
@@ -115,7 +115,7 @@ export default function Features() {
                   <div className="mt-8">
                     <Link
                       href={feat.ctaLink}
-                      className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-xs sm:text-sm font-bold text-slate-800 shadow-xs hover:border-[#5170FF] hover:text-[#5170FF] hover:bg-blue-50/20 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white text-[#5170FF] px-6 py-3 text-xs sm:text-sm font-black shadow-md hover:bg-slate-100 transition-all cursor-pointer"
                     >
                       <span>{feat.cta}</span>
                       <span>→</span>

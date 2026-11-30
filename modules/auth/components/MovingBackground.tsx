@@ -3,20 +3,17 @@
 import React, { useEffect, useState } from "react";
 
 /**
- * MovingBackground Profesional SCOUT
- * Sesuai Identitas Brand SCOUT:
- * - Primary Blue: #5170FF
- * - Deep Obsidian Black: #000000 / #0B0F19 / #0F172A
- * - Pure & Crisp White: #FFFFFF / #F8FAFC
- * - Subtle Slate Shading: #E2E8F0
- * Menghilangkan kesan putih polos melalui ambient depth mesh gradient dan floating interactive accents.
+ * MovingBackground Resmi Tema Biru SCOUT
+ * - Warna Utama: Biru SCOUT (#5170FF / #3D5AE8 / #2B45C4)
+ * - Kontras & Aksen: Pure White (#FFFFFF) & Obsidian Dark (#0B0F19 / #000000)
+ * - Menghadirkan atmosfer visual khas fintech premium dengan gradasi biru yang kaya,
+ *   dinamis, dan elegan tanpa membuat teks sulit terbaca.
  */
 export default function MovingBackground() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      // Subtle parallax offset (-20px to +20px)
       const x = (e.clientX / window.innerWidth - 0.5) * 35;
       const y = (e.clientY / window.innerHeight - 0.5) * 35;
       setMousePos({ x, y });
@@ -27,95 +24,107 @@ export default function MovingBackground() {
   }, []);
 
   return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10 bg-[#F8FAFC]">
-      {/* 1. Base Multi-Stop Gradient (Menghilangkan Putih Polos, Menggunakan Tone Lembut SCOUT) */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#F0F4FF] via-[#FFFFFF] to-[#EFF3FC]" />
+    <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10 bg-[#3556EB]">
+      {/* 1. Base Rich SCOUT Blue Gradient (#5170FF) */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#5170FF] via-[#3E5DEB] to-[#2B45C4]" />
 
-      {/* 2. Structured Blueprint Dot Matrix (Refined & Crisp) */}
+      {/* 2. Ambient Soft Glow Orbs untuk Kedalaman & Dimensi 3D */}
+      {/* Orb Atas Kiri: Light Radiant Blue */}
       <div
-        className="absolute inset-0 animate-grid-drift opacity-[0.05]"
+        className="absolute -top-32 -left-32 w-[650px] sm:w-[850px] h-[650px] sm:h-[850px] rounded-full animate-blob-1 mix-blend-screen opacity-40 filter blur-[90px] sm:blur-[140px] transition-transform duration-700 ease-out"
         style={{
-          backgroundImage: "radial-gradient(#5170FF 1.5px, transparent 1.5px)",
-          backgroundSize: "36px 36px",
-        }}
-      />
-
-      {/* 3. Primary SCOUT Blue Ambient Mesh Orb (#5170FF - Top Left) */}
-      <div
-        className="absolute -top-40 -left-40 w-[650px] sm:w-[800px] h-[650px] sm:h-[800px] rounded-full animate-blob-1 mix-blend-multiply opacity-30 filter blur-[100px] sm:blur-[140px] transition-transform duration-700 ease-out"
-        style={{
-          background: "radial-gradient(circle, #5170FF 0%, #3B82F6 45%, #6366F1 80%, transparent 100%)",
+          background: "radial-gradient(circle, #7D9BFF 0%, #5170FF 50%, transparent 80%)",
           transform: `translate(${mousePos.x * 0.8}px, ${mousePos.y * 0.8}px)`,
         }}
       />
 
-      {/* 4. Elegant Dark Obsidian Glow Orb (Bottom Right - Menambah Kontras & Bobot Finansial) */}
+      {/* Orb Tengah Kanan: Cyan Sky Accent */}
       <div
-        className="absolute -bottom-48 -right-48 w-[600px] sm:w-[750px] h-[600px] sm:h-[750px] rounded-full animate-blob-2 mix-blend-multiply opacity-[0.14] filter blur-[120px] sm:blur-[160px] transition-transform duration-1000 ease-out"
+        className="absolute top-1/3 -right-32 w-[550px] sm:w-[700px] h-[550px] sm:h-[700px] rounded-full animate-blob-2 mix-blend-screen opacity-35 filter blur-[100px] sm:blur-[150px] transition-transform duration-1000 ease-out"
         style={{
-          background: "radial-gradient(circle, #0F172A 0%, #1E293B 55%, transparent 100%)",
+          background: "radial-gradient(circle, #60A5FA 0%, #38BDF8 40%, transparent 80%)",
           transform: `translate(${mousePos.x * -0.6}px, ${mousePos.y * -0.6}px)`,
         }}
       />
 
-      {/* 5. Sky/Cyan Soft Light Accent (Center Middle) */}
+      {/* Orb Bawah: Deep Obsidian Navy Glow */}
       <div
-        className="absolute top-1/3 right-1/4 w-[450px] sm:w-[550px] h-[450px] sm:h-[550px] rounded-full animate-blob-3 mix-blend-multiply opacity-20 filter blur-[90px] sm:blur-[130px] transition-transform duration-1000 ease-out"
+        className="absolute -bottom-40 left-1/4 w-[650px] sm:w-[850px] h-[650px] sm:h-[850px] rounded-full animate-blob-3 mix-blend-multiply opacity-50 filter blur-[110px] sm:blur-[160px] transition-transform duration-1000 ease-out"
         style={{
-          background: "radial-gradient(circle, #60A5FA 0%, #93C5FD 50%, transparent 100%)",
+          background: "radial-gradient(circle, #0F172A 0%, #1E293B 55%, transparent 85%)",
           transform: `translate(${mousePos.x * 0.5}px, ${mousePos.y * 0.5}px)`,
         }}
       />
 
-      {/* 6. Geometric 3D Floating Accents (Strict SCOUT Palette: Blue, Black, White) */}
-      {/* Frosted Blue 3D Capsule (Kiri Atas) */}
+      {/* 3. Crisp White Dot Blueprint Matrix Grid */}
       <div
-        className="absolute top-28 left-8 w-20 h-44 rounded-full bg-gradient-to-b from-[#5170FF]/20 via-blue-200/10 to-transparent border border-[#5170FF]/30 animate-float-slow opacity-60 backdrop-blur-xs shadow-lg shadow-blue-500/10 hidden lg:block"
+        className="absolute inset-0 animate-grid-drift opacity-[0.09]"
+        style={{
+          backgroundImage: "radial-gradient(#FFFFFF 1.5px, transparent 1.5px)",
+          backgroundSize: "36px 36px",
+        }}
+      />
+
+      {/* 4. Floating 3D Geometric Elements (Contrast White & Obsidian) */}
+      {/* Kapsul Kaca Putih Frost (Kiri Atas) */}
+      <div
+        className="absolute top-28 left-8 w-20 h-44 rounded-full bg-gradient-to-b from-white/25 via-white/10 to-transparent border border-white/35 animate-float-slow opacity-75 backdrop-blur-xs shadow-xl shadow-blue-900/30 hidden lg:block"
         style={{
           transform: `translate(${mousePos.x * 0.35}px, ${mousePos.y * 0.35}px) rotate(-16deg)`,
         }}
       >
-        <div className="absolute top-3 left-3 w-3 h-14 rounded-full bg-white/50 blur-[1px]" />
+        <div className="absolute top-3 left-3 w-3 h-14 rounded-full bg-white/60 blur-[1px]" />
       </div>
 
-      {/* Glossy Obsidian Dark Capsule (Kanan Bawah) */}
+      {/* Kapsul Obsidian Hitam Solid (Kanan Bawah) */}
       <div
-        className="absolute top-2/3 right-12 w-20 h-44 rounded-full bg-gradient-to-b from-[#0F172A]/20 via-[#1E293B]/10 to-transparent border border-slate-700/25 animate-float-reverse opacity-50 backdrop-blur-xs shadow-lg shadow-slate-900/10 hidden lg:block"
+        className="absolute top-2/3 right-12 w-20 h-44 rounded-full bg-gradient-to-b from-[#0B0F19] to-[#1E293B] border border-blue-400/30 animate-float-reverse opacity-70 backdrop-blur-xs shadow-2xl shadow-black/40 hidden lg:block"
         style={{
           transform: `translate(${mousePos.x * -0.3}px, ${mousePos.y * -0.3}px) rotate(14deg)`,
         }}
       >
-        <div className="absolute top-3 left-3 w-3 h-14 rounded-full bg-white/30 blur-[1px]" />
+        <div className="absolute top-3 left-3 w-3 h-14 rounded-full bg-white/20 blur-[1px]" />
       </div>
 
-      {/* Clean White Floating Badge Disc (Tengah Kiri) */}
+      {/* White Badge Disc Terverifikasi (Tengah Kiri) */}
       <div
-        className="absolute top-1/2 left-16 w-16 h-16 rounded-2xl bg-white/70 border border-slate-200/80 shadow-md shadow-blue-500/5 animate-float-slow hidden xl:flex items-center justify-center"
+        className="absolute top-1/2 left-14 w-16 h-16 rounded-2xl bg-white/90 border border-white shadow-xl shadow-blue-900/40 animate-float-slow hidden xl:flex items-center justify-center"
         style={{
           transform: `translate(${mousePos.x * 0.25}px, ${mousePos.y * 0.25}px)`,
         }}
       >
-        <div className="w-6 h-6 rounded-lg bg-[#5170FF]/15 border border-[#5170FF]/30 flex items-center justify-center text-[#5170FF] font-black text-xs">
+        <div className="w-8 h-8 rounded-xl bg-[#5170FF] flex items-center justify-center text-white font-black text-sm">
           ✓
         </div>
       </div>
 
-      {/* Floating Plus & Dots Micro-accents (Blue / Slate) */}
+      {/* Floating Micro-accents (+) Warna Putih Halus */}
       <div
-        className="absolute top-1/5 right-1/3 text-[#5170FF]/30 font-black text-2xl select-none animate-float-slow hidden md:block"
+        className="absolute top-1/5 right-1/3 text-white/40 font-black text-2xl select-none animate-float-slow hidden md:block"
         style={{ transform: `translate(${mousePos.x * 0.2}px, ${mousePos.y * 0.2}px)` }}
       >
         +
       </div>
       <div
-        className="absolute top-3/4 left-1/4 text-slate-400/40 font-black text-xl select-none animate-float-reverse hidden md:block"
+        className="absolute top-3/4 left-1/4 text-white/30 font-black text-xl select-none animate-float-reverse hidden md:block"
         style={{ transform: `translate(${mousePos.x * -0.2}px, ${mousePos.y * -0.2}px)` }}
       >
         +
       </div>
 
-      {/* 7. Bottom Linear Gradient Horizon */}
-      <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-slate-100/60 to-transparent" />
+      {/* 5. Flowing Ambient Wave Curves (White Translucent) */}
+      <div className="absolute bottom-0 inset-x-0 h-48 opacity-[0.08] overflow-hidden pointer-events-none">
+        <svg
+          viewBox="0 0 1440 320"
+          className="w-[200%] h-full animate-wave fill-white"
+          preserveAspectRatio="none"
+        >
+          <path d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,165.3C960,149,1056,171,1152,186.7C1248,203,1344,213,1392,218.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z" />
+        </svg>
+      </div>
+
+      {/* 6. Subtle Vignette Depth */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/10" />
     </div>
   );
 }

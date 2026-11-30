@@ -38,13 +38,13 @@ export default function FAQ() {
 
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-semibold text-slate-700 mb-3 shadow-2xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1 text-xs font-bold text-white mb-3 shadow-2xs backdrop-blur-xs">
             Tanya Jawab & Edukasi
           </div>
-          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-black">
-            Pertanyaan yang Sering <span className="text-[#5170FF]">Diajukan</span>
+          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+            Pertanyaan yang Sering <span className="text-amber-300">Diajukan</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-slate-600">
+          <p className="mt-3 text-sm sm:text-base text-white/80">
             Pahami regulasi POJK 57/2020, batas kewenangan pendampingan, dan kesiapan berkas UKM Anda.
           </p>
         </div>

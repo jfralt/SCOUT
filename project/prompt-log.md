@@ -229,5 +229,23 @@ Mengimplementasikan seluruh fitur aplikasi SCOUT berdasarkan semua dokumentasi d
 - Menyesuaikan section background di Testimonials dan Pricing agar menyatu mulus dengan MovingBackground.
 - `npm run build` dan `npm run lint` lulus 100% tanpa error.
 
+---
+
+## Entri 11. Penerapan Tema Latar Belakang Biru SCOUT & Harmonisasi Kontras
+
+**Tanggal:** 30 November 2026
+
+**Prompt:**
+- Mengganti warna background secara keseluruhan menjadi warna Biru SCOUT (`#5170FF`).
+- Menyesuaikan elemen-elemen dan teks yang bertabrakan dengan palet Putih, Hitam, atau Gradasi SCOUT agar kontras, tegas, dan mudah dibaca.
+
+**Hasil:**
+- Mengubah [MovingBackground.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/MovingBackground.tsx) menjadi gradasi biru SCOUT (`#5170FF` -> `#3E5DEB` -> `#2B45C4`) dengan dot matrix putih, floating elements putih frost & obsidian hitam.
+- Menyesuaikan [Navbar.tsx](file:///c:/Users/ASUS/SCOUT/shared/components/Navbar.tsx) dengan glassmorphism biru SCOUT, logo berkontras tinggi di card putih, teks navigasi putih tebal, dan tombol CTA putih kontras.
+- Menyesuaikan [Footer.tsx](file:///c:/Users/ASUS/SCOUT/shared/components/Footer.tsx) dengan latar biru navy gelap (`#1E308F`) dan tipografi putih bersih.
+- Menyelaraskan seluruh judul headline di `Hero.tsx`, `Features.tsx`, `CrowdfundingCategories.tsx`, `HowItWorks.tsx`, `Testimonials.tsx`, `PricingSection.tsx`, dan `FAQ.tsx` menjadi warna putih terang dengan aksen amber gold.
+- `npm run build` dan `npm run lint` lulus 100% tanpa error.
+
+
 
 

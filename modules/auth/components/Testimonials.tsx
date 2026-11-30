@@ -32,18 +32,18 @@ const TESTIMONIALS = [
 
 export default function Testimonials() {
   return (
-    <section id="testimoni" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent via-slate-50/60 to-transparent border-t border-slate-200/60 scroll-mt-16">
+    <section id="testimoni" className="py-20 px-4 sm:px-6 lg:px-8 bg-transparent scroll-mt-16">
       <div className="mx-auto max-w-7xl">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-semibold text-slate-700 mb-3 shadow-2xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1 text-xs font-bold text-white mb-3 shadow-2xs backdrop-blur-xs">
             Studi Kasus & Keberhasilan
           </div>
-          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-black">
-            Dipercaya Pelaku UKM Menembus <span className="text-[#5170FF]">Pasar Modal SCF</span>
+          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+            Dipercaya Pelaku UKM Menembus <span className="text-amber-300">Pasar Modal SCF</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-slate-600">
+          <p className="mt-3 text-sm sm:text-base text-white/80">
             Kisah nyata para pendiri usaha yang berhasil menstandarisasi berkas bisnis mereka untuk meraih pendanaan publik.
           </p>
         </div>
