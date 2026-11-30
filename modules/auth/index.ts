@@ -39,6 +39,7 @@ export { default as PricingSection } from "./components/PricingSection";
 export { default as FAQ } from "./components/FAQ";
 export { default as ContactSection } from "./components/ContactSection";
 export { default as CTASection } from "./components/CTASection";
+export { default as MovingBackground } from "./components/MovingBackground";
 
 // Utilities
 export * from "./utils/calculator";

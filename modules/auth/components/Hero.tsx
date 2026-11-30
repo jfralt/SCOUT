@@ -22,7 +22,7 @@ export default function Hero() {
   ];
 
   return (
-    <section id="hero" className="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28 bg-white text-black">
+    <section id="hero" className="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28 bg-transparent text-black">
       {/* Background Soft Glow Accents */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[450px] bg-gradient-to-b from-[#5170FF]/5 via-blue-50/20 to-transparent pointer-events-none -z-10" />
       <div className="absolute -top-32 -right-32 w-96 h-96 bg-[#5170FF]/10 rounded-full blur-3xl pointer-events-none -z-10" />

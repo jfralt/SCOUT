@@ -12,7 +12,7 @@ export default function CTASection() {
   };
 
   return (
-    <section id="cta-section" className="py-20 px-4 sm:px-6 lg:px-8 bg-white border-t border-slate-100">
+    <section id="cta-section" className="py-20 px-4 sm:px-6 lg:px-8 bg-transparent border-t border-slate-100">
       <div className="mx-auto max-w-6xl">
         <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-white via-blue-50/20 to-indigo-50/30 p-8 sm:p-14 shadow-xl shadow-slate-200/50">
           

@@ -9,10 +9,12 @@ import PricingSection from "./PricingSection";
 import FAQ from "./FAQ";
 import ContactSection from "./ContactSection";
 import CTASection from "./CTASection";
+import MovingBackground from "./MovingBackground";
 
 export default function LandingPage() {
   return (
-    <>
+    <div className="relative">
+      <MovingBackground />
       <Hero />
       <Features />
       <ScfAssessmentCalculator />
@@ -23,6 +25,6 @@ export default function LandingPage() {
       <FAQ />
       <ContactSection />
       <CTASection />
-    </>
+    </div>
   );
 }

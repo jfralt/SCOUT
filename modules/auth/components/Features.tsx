@@ -62,7 +62,7 @@ const FEATURES = [
 
 export default function Features() {
   return (
-    <section id="fitur" className="py-20 px-4 sm:px-6 lg:px-8 bg-white scroll-mt-16">
+    <section id="fitur" className="py-20 px-4 sm:px-6 lg:px-8 bg-transparent scroll-mt-16">
       <div className="mx-auto max-w-7xl">
         
         {/* Section Header */}
