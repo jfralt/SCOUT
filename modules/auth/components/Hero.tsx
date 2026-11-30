@@ -6,7 +6,7 @@ import Visual3DComposition from "./Visual3DComposition";
 
 export default function Hero() {
   const [activeTab, setActiveTab] = useState<"saham" | "sukuk">("saham");
-  const [viewMode, setViewMode] = useState<"visual3d" | "simulator">("visual3d");
+  const [viewMode, setViewMode] = useState<"visual3d" | "growth" | "simulator">("visual3d");
   const [targetDana, setTargetDana] = useState<number>(2500000000); // 2.5 M default
 
   const scrollToSection = (id: string) => {
@@ -100,35 +100,53 @@ export default function Hero() {
           {/* Right Column: Visual SaaS 3D & Simulator Preview */}
           <div className="lg:col-span-5 relative flex flex-col items-center">
             
-            {/* View Mode Switcher */}
+            {/* View Mode Switcher (Givingly & Lando Style) */}
             <div className="mb-4 inline-flex items-center bg-white/90 backdrop-blur-md p-1 rounded-2xl border border-slate-200 shadow-sm z-20">
               <button
                 type="button"
                 onClick={() => setViewMode("visual3d")}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                   viewMode === "visual3d" ? "bg-[#5170FF] text-white shadow-xs" : "text-slate-600 hover:text-black"
                 }`}
               >
-                Visual 3D Preview
+                3D Ekosistem
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("growth")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  viewMode === "growth" ? "bg-[#5170FF] text-white shadow-xs" : "text-slate-600 hover:text-black"
+                }`}
+              >
+                Pertumbuhan UKM
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("simulator")}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                   viewMode === "simulator" ? "bg-[#5170FF] text-white shadow-xs" : "text-slate-600 hover:text-black"
                 }`}
               >
-                Simulasi Interaktif
+                Simulasi Dana
               </button>
             </div>
 
-            {/* 1. Visual 3D Mode (Inspired by Page 1 & 2 of PDF) */}
-            {viewMode === "visual3d" ? (
+            {/* 1. Visual 3D Hero Mode */}
+            {viewMode === "visual3d" && (
               <div className="w-full flex justify-center">
                 <Visual3DComposition variant="hero" />
               </div>
-            ) : (
-              /* 2. Interactive Simulator Mode */
+            )}
+
+            {/* 2. Visual 3D UKM Growth Mode */}
+            {viewMode === "growth" && (
+              <div className="w-full flex justify-center">
+                <Visual3DComposition variant="growth" />
+              </div>
+            )}
+
+            {/* 3. Interactive Simulator Mode */}
+            {viewMode === "simulator" && (
               <div className="w-full max-w-md rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-all duration-300">
                 
                 {/* Card Header & Switcher */}

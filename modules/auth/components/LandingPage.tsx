@@ -1,7 +1,9 @@
 import React from "react";
 import Hero from "./Hero";
 import Features from "./Features";
+import CrowdfundingCategories from "./CrowdfundingCategories";
 import ScfAssessmentCalculator from "./ScfAssessmentCalculator";
+import FeaturedCampaignsPreview from "./FeaturedCampaignsPreview";
 import DashboardPreview from "./DashboardPreview";
 import HowItWorks from "./HowItWorks";
 import Testimonials from "./Testimonials";
@@ -16,7 +18,9 @@ export default function LandingPage() {
     <div className="relative">
       <MovingBackground />
       <Hero />
+      <CrowdfundingCategories />
       <Features />
+      <FeaturedCampaignsPreview />
       <ScfAssessmentCalculator />
       <DashboardPreview />
       <HowItWorks />

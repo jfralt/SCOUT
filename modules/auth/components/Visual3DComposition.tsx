@@ -3,7 +3,7 @@
 import React from "react";
 
 interface Props {
-  variant?: "hero" | "tracking" | "assessment" | "matchmaking" | "contact";
+  variant?: "hero" | "tracking" | "assessment" | "matchmaking" | "contact" | "growth" | "network";
   className?: string;
 }
 
@@ -314,6 +314,119 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
             <rect width="115" height="32" rx="16" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
             <circle cx="16" cy="16" r="4" fill="#10B981" />
             <text x="26" y="20" fontSize="9" fontWeight="bold" fill="#0F172A">Saham Ekuitas PT</text>
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  // Variant for UKM Growth & Die-Cut Sticker Style (Inspirasi Givingly & Lando)
+  if (variant === "growth") {
+    return (
+      <div className={`relative flex items-center justify-center select-none ${className}`}>
+        <div className="absolute -inset-4 bg-gradient-to-tr from-emerald-400/20 via-blue-400/15 to-[#5170FF]/25 rounded-3xl blur-2xl -z-10" />
+        <svg viewBox="0 0 420 320" className="w-full max-w-[420px] h-auto drop-shadow-xl animate-float-slow" fill="none">
+          {/* Background Die-Cut Sticker Card */}
+          <rect x="20" y="20" width="380" height="280" rx="32" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="2" filter="drop-shadow(0 15px 25px rgba(15, 23, 42, 0.08))" />
+          
+          {/* Header Tag */}
+          <rect x="45" y="45" width="130" height="28" rx="14" fill="#EEF2FF" />
+          <circle cx="60" cy="59" r="5" fill="#5170FF" />
+          <text x="72" y="63" fontSize="11" fontWeight="bold" fill="#4338CA">UKM SCF EMISSION</text>
+
+          {/* Growth Bar Chart 3D Cylinders */}
+          {/* Bar 1: Seed */}
+          <rect x="60" y="190" width="36" height="70" rx="18" fill="url(#lightBlueCapsule)" />
+          <text x="78" y="275" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#64748B">Tahun 1</text>
+          
+          {/* Bar 2: Growth */}
+          <rect x="120" y="140" width="36" height="120" rx="18" fill="url(#amberCapsule)" />
+          <text x="138" y="275" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#64748B">Tahun 2</text>
+
+          {/* Bar 3: SCF Scaled */}
+          <rect x="180" y="90" width="40" height="170" rx="20" fill="url(#blueCapsule)" />
+          <text x="200" y="275" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#5170FF">SCF Target</text>
+
+          {/* 3D Floating Token / Coin (Givingly / Crowdfunding Style) */}
+          <g transform="translate(250, 70)" className="animate-float-reverse">
+            <circle cx="55" cy="55" r="45" fill="#10B981" stroke="#FFFFFF" strokeWidth="4" />
+            <circle cx="55" cy="55" r="36" fill="#059669" />
+            <text x="55" y="52" textAnchor="middle" fontSize="18" fontWeight="900" fill="#FFFFFF">Rp</text>
+            <text x="55" y="68" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#A7F3D0">10 M</text>
+            {/* Sparkles */}
+            <circle cx="20" cy="20" r="3" fill="#FBBF24" />
+            <circle cx="95" cy="25" r="4" fill="#60A5FA" />
+          </g>
+
+          {/* Floating Progress Pill (Givingly & Akcel Style) */}
+          <g transform="translate(240, 195)" className="animate-float-slow">
+            <rect width="145" height="65" rx="18" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.5" />
+            <text x="14" y="24" fontSize="10" fontWeight="bold" fill="#64748B">Terkumpul (Raised)</text>
+            <text x="14" y="42" fontSize="14" fontWeight="900" fill="#0F172A">Rp 8.500.000.000</text>
+            {/* Progress Bar */}
+            <rect x="14" y="48" width="118" height="6" rx="3" fill="#E2E8F0" />
+            <rect x="14" y="48" width="100" height="6" rx="3" fill="#10B981" />
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  // Variant for SCF Indonesia Network Map (Inspirasi Akcel "Projects Around The World")
+  if (variant === "network") {
+    return (
+      <div className={`relative flex items-center justify-center select-none ${className}`}>
+        <div className="absolute -inset-4 bg-gradient-to-tr from-[#5170FF]/20 via-sky-400/15 to-indigo-600/20 rounded-3xl blur-2xl -z-10" />
+        <svg viewBox="0 0 460 300" className="w-full max-w-[460px] h-auto drop-shadow-xl" fill="none">
+          {/* Subtle Grid and Network lines */}
+          <rect x="10" y="10" width="440" height="280" rx="28" fill="#0F172A" stroke="#1E293B" strokeWidth="2" />
+          <circle cx="230" cy="150" r="120" stroke="#334155" strokeWidth="1" strokeDasharray="4 6" opacity="0.5" />
+          <circle cx="230" cy="150" r="70" stroke="#5170FF" strokeWidth="1" strokeDasharray="3 4" opacity="0.6" />
+
+          {/* Central Hub SCOUT Core */}
+          <circle cx="230" cy="150" r="28" fill="url(#blueCapsule)" filter="drop-shadow(0 0 16px #5170FF)" />
+          <text x="230" y="148" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">SCOUT</text>
+          <text x="230" y="159" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#BFDBFE">HUB</text>
+
+          {/* Regional SCF Nodes (Jakarta, Surabaya, Bandung, Medan, Bali) */}
+          {/* Node 1: Jakarta */}
+          <g transform="translate(140, 110)" className="animate-float-slow">
+            <line x1="0" y1="0" x2="90" y2="40" stroke="#60A5FA" strokeWidth="2" strokeDasharray="3 3" />
+            <circle cx="0" cy="0" r="8" fill="#38BDF8" />
+            <circle cx="0" cy="0" r="16" stroke="#38BDF8" strokeWidth="1.5" className="animate-ping opacity-30" />
+            <rect x="-35" y="-30" width="70" height="20" rx="10" fill="#1E293B" stroke="#334155" />
+            <text x="0" y="-17" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#F8FAFC">DKI Jakarta</text>
+          </g>
+
+          {/* Node 2: Surabaya */}
+          <g transform="translate(320, 170)" className="animate-float-reverse">
+            <line x1="0" y1="0" x2="-90" y2="-20" stroke="#34D399" strokeWidth="2" strokeDasharray="3 3" />
+            <circle cx="0" cy="0" r="8" fill="#10B981" />
+            <rect x="-35" y="-30" width="70" height="20" rx="10" fill="#1E293B" stroke="#334155" />
+            <text x="0" y="-17" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#F8FAFC">Surabaya</text>
+          </g>
+
+          {/* Node 3: Bandung */}
+          <g transform="translate(180, 220)" className="animate-float-slow">
+            <line x1="0" y1="0" x2="50" y2="-70" stroke="#FBBF24" strokeWidth="2" strokeDasharray="3 3" />
+            <circle cx="0" cy="0" r="7" fill="#F59E0B" />
+            <rect x="-30" y="-28" width="60" height="18" rx="9" fill="#1E293B" stroke="#334155" />
+            <text x="0" y="-16" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#F8FAFC">Bandung</text>
+          </g>
+
+          {/* Node 4: Medan */}
+          <g transform="translate(90, 60)" className="animate-float-reverse">
+            <line x1="0" y1="0" x2="140" y2="90" stroke="#818CF8" strokeWidth="1.5" strokeDasharray="3 3" />
+            <circle cx="0" cy="0" r="6" fill="#818CF8" />
+            <rect x="-25" y="-26" width="50" height="18" rx="9" fill="#1E293B" stroke="#334155" />
+            <text x="0" y="-14" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#F8FAFC">Medan</text>
+          </g>
+
+          {/* Top Live Stats Badge */}
+          <g transform="translate(260, 30)" className="animate-float-slow">
+            <rect width="170" height="34" rx="17" fill="#1E293B" stroke="#5170FF" strokeWidth="1" />
+            <circle cx="16" cy="17" r="4" fill="#10B981" className="animate-pulse" />
+            <text x="28" y="21" fontSize="10" fontWeight="bold" fill="#FFFFFF">2.400+ UKM Siap Kurasi</text>
           </g>
         </svg>
       </div>

@@ -184,3 +184,23 @@ Mengimplementasikan seluruh fitur aplikasi SCOUT berdasarkan semua dokumentasi d
 - Memperbaiki semua error TypeScript, ESLint, dan duplikasi tag di Hero.
 - Hasil build Next.js Turbopack sukses 100% dan telah di-push ke GitHub `origin/main` untuk proses auto-deployment Vercel.
 
+---
+
+## Entri 9. Peremajaan UI Berdasarkan Referensi Givingly & Akcel Crowdfunding
+
+**Tanggal:** 30 November 2026
+
+**Prompt:**
+- Memperkaya variasi visual 3D dan ornamen interaktif.
+- Mengubah background agar tidak putih polos: menambahkan multi-layer moving mesh gradients, ambient SVG waves, floating rings, dan die-cut elements selaras identitas SCOUT.
+- Menambahkan section kategori industri interaktif dan showcase pipeline kampanye crowdfunding dengan progress bar dan skor kelayakan.
+
+**Hasil:**
+- Memperkaya [MovingBackground.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/MovingBackground.tsx) dengan gradasi multi-layer, ambient wave curves, floating donut rings, dan parallax responsif.
+- Menambahkan 2 varian 3D baru di [Visual3DComposition.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/Visual3DComposition.tsx): `growth` (silinder pertumbuhan UKM & koin Rp 10M) dan `network` (peta hub SCF nusantara).
+- Membuat komponen [CrowdfundingCategories.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/CrowdfundingCategories.tsx) dengan pill selector 6 sektor industri dan metrik pendanaan.
+- Membuat komponen [FeaturedCampaignsPreview.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/FeaturedCampaignsPreview.tsx) dengan kartu pipeline UKM nyata, target raised vs goal, dan status kesiapan SCF.
+- Mengintegrasikan view switcher 3D di Hero (`3D Ekosistem`, `Pertumbuhan UKM`, `Simulasi Dana`).
+- `npm run build` dan `npm run lint` lolos 100% tanpa error.
+
+
