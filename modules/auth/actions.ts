@@ -438,62 +438,67 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
     };
   }
 
-  const {
-    getBusinessProfileByUserId,
-    getPlatformById,
-    calculatePlatformMatchmaking,
-    getPlatformDocumentRequirements,
-    getUserDocuments,
-  } = await import("./utils/db");
+  try {
+    const {
+      getBusinessProfileByUserId,
+      getPlatformById,
+      calculatePlatformMatchmaking,
+      getPlatformDocumentRequirements,
+      getUserDocuments,
+    } = await import("./utils/db");
 
-  let profile = null;
-  try { profile = getBusinessProfileByUserId(user.id); } catch {}
-  const isProfileComplete = Boolean(
-    profile &&
-    profile.badan_hukum &&
-    profile.sektor &&
-    profile.kebutuhan_dana > 0 &&
-    profile.kondisi_dokumen &&
-    !profile.status_draf
-  );
+    let profile = null;
+    try { profile = getBusinessProfileByUserId(user.id); } catch {}
+    const isProfileComplete = Boolean(
+      profile &&
+      profile.badan_hukum &&
+      profile.sektor &&
+      profile.kebutuhan_dana > 0 &&
+      profile.kondisi_dokumen &&
+      !profile.status_draf
+    );
 
-  const matchedPlatforms = calculatePlatformMatchmaking(profile);
-  const activePlatformId = specifiedPlatformId || profile?.platform_tujuan_id || (matchedPlatforms.length > 0 ? matchedPlatforms[0].id : "plat-bca");
-  const platform = getPlatformById(activePlatformId) || null;
+    const matchedPlatforms = calculatePlatformMatchmaking(profile);
+    const activePlatformId = specifiedPlatformId || profile?.platform_tujuan_id || (matchedPlatforms.length > 0 ? matchedPlatforms[0].id : "plat-bca");
+    const platform = getPlatformById(activePlatformId) || null;
 
-  const requirements = getPlatformDocumentRequirements(activePlatformId);
-  const userDocs = getUserDocuments(user.id);
-  const userDocMap = new Map(userDocs.map((d) => [d.requirement_id, d]));
+    const requirements = getPlatformDocumentRequirements(activePlatformId);
+    const userDocs = getUserDocuments(user.id);
+    const userDocMap = new Map(userDocs.map((d) => [d.requirement_id, d]));
 
-  const enrichedReqs: DocumentWithRequirement[] = requirements.map((req) => {
-    const doc = userDocMap.get(req.id);
-    let statusKurasi: "Lengkap & Valid" | "Perlu Revisi" | "Belum Diunggah" = "Belum Diunggah";
-    if (doc) {
-      if (doc.status === "valid" || doc.status === "lengkap") {
-        statusKurasi = "Lengkap & Valid";
-      } else if (doc.status === "perlu_revisi") {
-        statusKurasi = "Perlu Revisi";
+    const enrichedReqs: DocumentWithRequirement[] = requirements.map((req) => {
+      const doc = userDocMap.get(req.id);
+      let statusKurasi: "Lengkap & Valid" | "Perlu Revisi" | "Belum Diunggah" = "Belum Diunggah";
+      if (doc) {
+        if (doc.status === "valid" || doc.status === "lengkap") {
+          statusKurasi = "Lengkap & Valid";
+        } else if (doc.status === "perlu_revisi") {
+          statusKurasi = "Perlu Revisi";
+        }
       }
-    }
-    return {
-      ...req,
-      documentId: doc?.id,
-      uploaded: Boolean(doc),
-      namaFile: doc?.nama_file,
-      ukuranKb: doc?.ukuran_kb,
-      statusKurasi,
-      terakhirDiperbaharui: doc?.diperbarui_pada,
-      catatanTindakan: doc?.catatan || undefined,
-    };
-  });
+      return {
+        ...req,
+        documentId: doc?.id,
+        uploaded: Boolean(doc),
+        namaFile: doc?.nama_file,
+        ukuranKb: doc?.ukuran_kb,
+        statusKurasi,
+        terakhirDiperbaharui: doc?.diperbarui_pada,
+        catatanTindakan: doc?.catatan || undefined,
+      };
+    });
 
-  return {
-    isProfileComplete,
-    platform,
-    targetPlatformId: activePlatformId,
-    requirements: enrichedReqs,
-    matchedPlatforms,
-  };
+    return {
+      isProfileComplete,
+      platform,
+      targetPlatformId: activePlatformId,
+      requirements: enrichedReqs,
+      matchedPlatforms,
+    };
+
+  } catch {
+    return { isProfileComplete: false, platform: null, targetPlatformId: null, requirements: [], matchedPlatforms: [] };
+  }
 }
 
 /**
