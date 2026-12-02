@@ -653,6 +653,16 @@ export function findUserByEmail(email: string): UserRecord | null {
   return row || null;
 }
 
+export function ensureUserRecord(user: { id: string; nama: string; email: string; email_terverifikasi?: boolean }): void {
+  const db = getDatabase();
+  const existing = db.prepare("SELECT id FROM users WHERE id = ? OR email = ? COLLATE NOCASE").get(user.id, user.email) as { id: string } | undefined;
+  if (existing) return;
+  db.prepare(`
+    INSERT OR IGNORE INTO users (id, nama, email, password_hash, email_terverifikasi)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(user.id, user.nama || user.email.split("@")[0] || "Pengguna SCOUT", user.email, "dummy-session-user", user.email_terverifikasi ? 1 : 0);
+}
+
 export function findUserById(id: string): UserRecord | null {
   const db = getDatabase();
   const query = db.prepare(`

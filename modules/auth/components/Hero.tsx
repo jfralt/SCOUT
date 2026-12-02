@@ -77,7 +77,7 @@ export default function Hero() {
             </div>
 
             {/* Trust Metrics */}
-            <div className="mt-12 pt-8 border-t border-slate-200/70 grid grid-cols-3 gap-6 text-center sm:text-left">
+            <div className="mt-12 pt-8 border-t border-slate-200/70 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-center sm:text-left">
               <div>
                 <p className="text-2xl sm:text-3xl font-black text-slate-900">Rp 10 M</p>
                 <p className="text-xs text-slate-500 mt-1 font-medium">Maks. Emisi per 12 Bulan</p>

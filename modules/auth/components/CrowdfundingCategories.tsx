@@ -156,7 +156,7 @@ export default function CrowdfundingCategories() {
               </p>
 
               {/* 3 Metric Pills (Givingly/Akcel Raised vs Target Style) */}
-              <div className="grid grid-cols-3 gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                   <span className="text-[11px] font-semibold text-slate-500 block mb-1">Rata-rata Emisi</span>
                   <span className="text-sm sm:text-lg font-black text-slate-900">{currentCat.averagePlafon}</span>

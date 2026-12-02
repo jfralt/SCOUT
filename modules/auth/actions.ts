@@ -566,20 +566,20 @@ export async function uploadDocumentAction(
 
   const ukuranKb = Math.round(file.size / 1024);
 
-  // Simpan file ke direktori uploads
+  // Simpan metadata dokumen. Di Vercel filesystem bersifat read-only, jadi file dummy tidak wajib ditulis ke disk.
   try {
-    const uploadDir = path.resolve(process.cwd(), "public", "uploads");
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-
     const safeFileName = `${user.id}_${Date.now()}_${fileName.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
-    const filePath = path.join(uploadDir, safeFileName);
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-    fs.writeFileSync(filePath, buffer);
-
-    const lokasiFile = `/uploads/${safeFileName}`;
+    let lokasiFile = `/uploads/dummy/${safeFileName}`;
+    const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+    if (!isServerless) {
+      try {
+        const uploadDir = path.resolve(process.cwd(), "public", "uploads");
+        if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+        const bytes = await file.arrayBuffer();
+        fs.writeFileSync(path.join(uploadDir, safeFileName), Buffer.from(bytes));
+        lokasiFile = `/uploads/${safeFileName}`;
+      } catch {}
+    }
 
     // US-04 AC3 & AC6: Simpan dokumen atau ganti file lama, status menjadi lengkap
     const doc = saveUserDocument(

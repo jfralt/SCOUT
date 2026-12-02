@@ -303,7 +303,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                     <label className="block text-xs font-semibold text-slate-700 mb-2">
                       Tujuan Pendanaan *
                     </label>
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {tujuanOptions.slice(0, 4).map((tujuan) => (
                         <button
                           key={tujuan}

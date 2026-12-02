@@ -6,6 +6,15 @@
   --foreground: #000000;
 }
 
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img, svg, video, canvas {
+  max-width: 100%;
+}
+
 body {
   background-color: #ffffff;
   color: #000000;
@@ -177,3 +186,8 @@ body {
 }
 
 
+
+@media (max-width: 640px) {
+  table { font-size: 11px; }
+  .max-w-7xl { width: 100%; }
+}

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { UserProfile } from "../types";
+import { ensureUserRecord } from "./db";
 
 const COOKIE_NAME = "scout_session";
 const SESSION_SECRET = process.env.JWT_SECRET || "scout_secure_default_secret_key_32_chars_min!";
@@ -103,5 +104,9 @@ export async function getSessionUser(): Promise<UserProfile | null> {
   const tokenCookie = cookieStore.get(COOKIE_NAME);
   if (!tokenCookie || !tokenCookie.value) return null;
 
-  return verifySessionToken(tokenCookie.value);
+  const user = verifySessionToken(tokenCookie.value);
+  if (user) {
+    try { ensureUserRecord(user); } catch {}
+  }
+  return user;
 }

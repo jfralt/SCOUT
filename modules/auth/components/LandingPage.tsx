@@ -18,6 +18,7 @@ export default function LandingPage() {
     <div className="relative">
       <MovingBackground />
       <Hero />
+      <PricingSection />
       <CrowdfundingCategories />
       <Features />
       <FeaturedCampaignsPreview />
@@ -25,7 +26,6 @@ export default function LandingPage() {
       <DashboardPreview />
       <HowItWorks />
       <Testimonials />
-      <PricingSection />
       <FAQ />
       <ContactSection />
       <CTASection />

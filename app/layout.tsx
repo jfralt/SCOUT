@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import BottomNav from "@/shared/components/BottomNav";
+import Chatbot from "@/shared/components/Chatbot";
 import { getSessionUser } from "@/modules/auth/utils/session";
 
 export const metadata: Metadata = {
@@ -30,6 +31,7 @@ export default async function RootLayout({
         <div className="flex-1 pb-16 md:pb-0">
           {children}
         </div>
+        <Chatbot />
         <BottomNav user={user} />
       </body>
     </html>

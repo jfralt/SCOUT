@@ -8,7 +8,7 @@ export default function PricingSection() {
 
   const plans = [
     {
-      name: "Mandiri",
+      name: "Free",
       priceMonthly: "Rp 0",
       priceYearly: "Rp 0",
       period: "/ selamanya",
@@ -25,17 +25,17 @@ export default function PricingSection() {
       ],
     },
     {
-      name: "Akselerator Pro",
+      name: "Premium",
       priceMonthly: "Rp 299.000",
       priceYearly: "Rp 249.000",
       period: "/ bulan",
       desc: "Pilihan terpopuler bagi UKM yang menargetkan kelolosan kurasi due diligence penerbitan efek.",
       badge: "Paling Populer",
       highlighted: true,
-      buttonText: "Pilih Akselerator Pro",
+      buttonText: "Pilih Premium",
       buttonLink: "/register",
       features: [
-        "Semua fitur paket Mandiri",
+        "Semua fitur paket Free",
         "AI Deep Audit Laporan Keuangan SAK EMKM",
         "Platform Matchmaking 4-Kriteria Tanpa Batas",
         "Simulasi Valuasi & Proyeksi Dividen / Imbal Hasil",
@@ -44,17 +44,17 @@ export default function PricingSection() {
       ],
     },
     {
-      name: "Sindikasi Korporat",
+      name: "Pro",
       priceMonthly: "Rp 899.000",
       priceYearly: "Rp 749.000",
       period: "/ bulan",
       desc: "Pendampingan intensif menyeluruh hingga listing efek sukses di platform mitra.",
       badge: null,
       highlighted: false,
-      buttonText: "Konsultasi Sindikasi",
+      buttonText: "Pilih Pro",
       buttonLink: "/register",
       features: [
-        "Semua fitur Akselerator Pro",
+        "Semua fitur Premium",
         "Pendampingan Langsung Pra-Audit Legalitas",
         "Strukturisasi Efek Utang / Sukuk Kompleks",
         "Sesi Presentasi Khusus ke Penyelenggara SCF",
@@ -81,13 +81,13 @@ export default function PricingSection() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/70 px-4 py-1.5 text-xs font-semibold text-[#5170FF] mb-3 shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-[#5170FF]" />
-            Paket Pendampingan Fleksibel
+            Paket Free, Premium, dan Pro
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
             Transparan, Terukur & Sesuai <span className="text-[#5170FF]">Kebutuhan UKM</span>
           </h2>
           <p className="mt-4 text-sm sm:text-base text-slate-600">
-            Pilih paket yang paling tepat untuk mendampingi bisnis Anda hingga siap menerbitkan saham atau sukuk di platform SCF.
+            Mulai dari Free untuk cek dokumen dasar, Premium untuk pendampingan kurasi, dan Pro untuk pendampingan intensif sampai siap ke penyelenggara SCF.
           </p>
 
           {/* Billing Switcher */}
@@ -201,9 +201,9 @@ export default function PricingSection() {
               <thead>
                 <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider text-[11px]">
                   <th className="py-3.5 font-bold text-slate-700">Fitur & Layanan</th>
-                  <th className="py-3.5 font-bold text-center">Mandiri</th>
-                  <th className="py-3.5 font-bold text-center text-[#5170FF]">Akselerator Pro</th>
-                  <th className="py-3.5 font-bold text-center">Sindikasi</th>
+                  <th className="py-3.5 font-bold text-center">Free</th>
+                  <th className="py-3.5 font-bold text-center text-[#5170FF]">Premium</th>
+                  <th className="py-3.5 font-bold text-center">Pro</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

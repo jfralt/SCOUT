@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { resendOtpAction, logoutAction } from "@/modules/auth/actions";
 import DisclaimerBanner from "./DisclaimerBanner";
 import DocumentModal from "./DocumentModal";
+import KtpVerificationCard from "./KtpVerificationCard";
 import {
   UserProfile,
   BusinessProfileRecord,
@@ -107,23 +108,24 @@ export default function DashboardView({
                 alt="SCOUT Logo"
                 className="h-7 w-auto object-contain transition-transform group-hover:scale-105"
               />
-              <span className="text-slate-300">|</span>
-              <span className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">
+              <span className="hidden sm:inline text-slate-300">|</span>
+              <span className="hidden sm:inline text-[11px] font-bold text-slate-400 tracking-wider uppercase">
                 SCF ACCELERATOR
               </span>
             </Link>
 
             {/* Nav links */}
             <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-              <Link href="/#features" className="hover:text-[#5170FF] transition">Pilar Fitur</Link>
-              <Link href="/#calculator" className="hover:text-[#5170FF] transition">Kalkulator Diagnosa</Link>
+              <Link href="/dashboard" className="hover:text-[#5170FF] transition">Dashboard</Link>
+              <Link href="/checklist" className="hover:text-[#5170FF] transition">Dokumen</Link>
               <Link
                 href="/dashboard"
                 className="px-3.5 py-1.5 rounded-full bg-blue-50 text-[#5170FF] font-bold"
               >
                 Dasbor
               </Link>
-              <Link href="/#how-it-works" className="hover:text-[#5170FF] transition">Cara Kerja</Link>
+              <Link href="/penyelenggara" className="hover:text-[#5170FF] transition">Penyelenggara</Link>
+              <Link href="/profile" className="hover:text-[#5170FF] transition">Profil & Akun</Link>
               <Link href="/matchmaking" className="hover:text-[#5170FF] transition font-bold text-indigo-600">
                 Kecocokan SCF
               </Link>
@@ -136,7 +138,7 @@ export default function DashboardView({
               <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
-              <span className="font-semibold truncate max-w-[140px]">{user.nama}</span>
+              <span className="font-semibold truncate max-w-[88px] sm:max-w-[140px]">{user.nama}</span>
               <span className="text-[10px] text-slate-400">▾</span>
             </div>
             <form action={logoutAction}>
@@ -156,6 +158,16 @@ export default function DashboardView({
 
       {/* Main Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+        <KtpVerificationCard />
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5170FF]">Menu Awal Dashboard</p>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {[{label:"Dashboard",href:"/dashboard"},{label:"Dokumen",href:"/checklist"},{label:"Kecocokan",href:"/matchmaking"},{label:"Penyelenggara",href:"/penyelenggara"},{label:"Profil & Akun",href:"/profile"}].map((item) => (
+              <Link key={item.href} href={item.href} className="rounded-2xl border border-blue-100 bg-blue-50/60 px-3 py-3 text-center text-xs font-extrabold text-[#0D2063] transition hover:-translate-y-0.5 hover:bg-blue-100">{item.label}</Link>
+            ))}
+          </div>
+        </section>
+
         
         {/* Banner W-VE.1: Verifikasi OTP Alert jika belum terverifikasi */}
         {!user.email_terverifikasi && (
@@ -236,7 +248,7 @@ export default function DashboardView({
               </div>
 
               {/* Target, Instrumen, Tahap */}
-              <div className="grid grid-cols-3 gap-6 sm:gap-10 mt-3 pt-3 border-t border-slate-100 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-10 mt-3 pt-3 border-t border-slate-100 text-xs">
                 <div>
                   <span className="block text-[10px] font-medium text-slate-400">Target Pendanaan</span>
                   <strong className="text-slate-900 font-bold">{kebutuhanDanaDisplay}</strong>
@@ -668,7 +680,7 @@ export default function DashboardView({
 
           {/* Table Konten Berkas */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[680px] text-left text-xs">
               <thead className="bg-[#FAFBFD] text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-100">
                 <tr>
                   <th className="py-3.5 px-6">NAMA DOKUMEN PERSYARATAN</th>
