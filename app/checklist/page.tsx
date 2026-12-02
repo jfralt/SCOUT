@@ -22,14 +22,15 @@ export default async function ChecklistPage({
   const resolvedParams = await searchParams;
   const data = await getChecklistDokumenAction(resolvedParams?.platformId);
 
+  const plain = JSON.parse(JSON.stringify(data));
   return (
     <ChecklistDocumentView
-      user={user}
-      isProfileComplete={data.isProfileComplete}
-      platform={data.platform}
-      targetPlatformId={data.targetPlatformId}
-      requirements={data.requirements}
-      matchedPlatforms={data.matchedPlatforms}
+      user={JSON.parse(JSON.stringify(user))}
+      isProfileComplete={plain.isProfileComplete}
+      platform={plain.platform}
+      targetPlatformId={plain.targetPlatformId}
+      requirements={plain.requirements}
+      matchedPlatforms={plain.matchedPlatforms}
     />
   );
 }
