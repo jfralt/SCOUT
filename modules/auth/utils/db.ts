@@ -427,7 +427,7 @@ function seedDefaultRequirementsAndPlatforms(db: DatabaseSync): void {
     ];
 
     const insertReq = db.prepare(`
-      INSERT INTO document_requirements (id, kode, nama, kategori, deskripsi, wajib, urutan)
+      INSERT OR IGNORE INTO document_requirements (id, kode, nama, kategori, deskripsi, wajib, urutan)
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
 
@@ -1168,7 +1168,7 @@ export function getAggregatedUserDocuments(userId: string): DocumentWithRequirem
     ];
 
     for (const sample of sampleSeed) {
-      saveUserDocument(
+      try { saveUserDocument(
         userId,
         sample.reqId,
         sample.namaFile,
@@ -1176,7 +1176,7 @@ export function getAggregatedUserDocuments(userId: string): DocumentWithRequirem
         sample.ukuranKb,
         sample.status,
         sample.catatan
-      );
+      ); } catch {}
     }
 
     userDocs = getUserDocuments(userId);

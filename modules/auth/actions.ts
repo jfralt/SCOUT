@@ -446,7 +446,8 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
     getUserDocuments,
   } = await import("./utils/db");
 
-  const profile = getBusinessProfileByUserId(user.id);
+  let profile = null;
+  try { profile = getBusinessProfileByUserId(user.id); } catch {}
   const isProfileComplete = Boolean(
     profile &&
     profile.badan_hukum &&
@@ -646,19 +647,22 @@ export async function getMyDashboardDataAction(): Promise<{
   const user = await getSessionUser();
   if (!user) return null;
 
-  const profile = getBusinessProfileByUserId(user.id);
-  const aggregatedDocs = getAggregatedUserDocuments(user.id);
-  const matchmaking = calculatePlatformMatchmaking(profile);
-  const metrics = computeDashboardMetrics(profile, aggregatedDocs, matchmaking);
-  const hasConsent = getUserConsent(user.id, "pemrosesan_data_pribadi");
-
-  return {
-    profile,
-    aggregatedDocs,
-    matchmaking,
-    metrics,
-    hasConsent,
-  };
+  try {
+    const profile = getBusinessProfileByUserId(user.id);
+    const aggregatedDocs = getAggregatedUserDocuments(user.id);
+    const matchmaking = calculatePlatformMatchmaking(profile);
+    const metrics = computeDashboardMetrics(profile, aggregatedDocs, matchmaking);
+    const hasConsent = getUserConsent(user.id, "pemrosesan_data_pribadi");
+    return { profile, aggregatedDocs, matchmaking, metrics, hasConsent };
+  } catch {
+    return {
+      profile: null,
+      aggregatedDocs: [],
+      matchmaking: [],
+      metrics: computeDashboardMetrics(null, [], []),
+      hasConsent: false,
+    };
+  }
 }
 
 /**
