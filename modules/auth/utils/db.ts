@@ -51,6 +51,20 @@ export function getDatabase(): DatabaseSync {
 
   const db = new DatabaseSync(dbPath);
 
+  // node:sqlite returns null-prototype row objects; Next.js rejects those when passed to Client Components.
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = ((sql: string) => {
+    const stmt = originalPrepare(sql);
+    const originalAll = stmt.all.bind(stmt);
+    const originalGet = stmt.get.bind(stmt);
+    stmt.all = ((...args: unknown[]) => JSON.parse(JSON.stringify(originalAll(...(args as never[]))))) as typeof stmt.all;
+    stmt.get = ((...args: unknown[]) => {
+      const row = originalGet(...(args as never[]));
+      return row ? JSON.parse(JSON.stringify(row)) : row;
+    }) as typeof stmt.get;
+    return stmt;
+  }) as typeof db.prepare;
+
   // Inisialisasi tabel users jika belum ada
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (

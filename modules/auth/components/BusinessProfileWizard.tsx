@@ -132,6 +132,12 @@ export default function BusinessProfileWizard({ initialData }: Props) {
           <input type="hidden" name="jenis_efek" value={jenisEfek} />
           <input type="hidden" name="tujuan_pendanaan" value={tujuanPendanaan} />
           <input type="hidden" name="dokumen_pendukung_name" value={dokumenName} />
+          <input type="hidden" name="nama_bisnis" value={namaBisnis} />
+          <input type="hidden" name="badan_hukum" value={badanHukum} />
+          <input type="hidden" name="sektor" value={sektor} />
+          <input type="hidden" name="kondisi_dokumen" value={kondisiDokumen} />
+          <input type="hidden" name="rencana_penggunaan" value={rencanaPenggunaan} />
+          <input type="hidden" name="penjelasan_penggunaan" value={penjelasanPenggunaan} />
 
           {/* ================= STEP 1: PROFIL & LEGALITAS ================= */}
           {currentStep === 1 && (
@@ -153,8 +159,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                   </label>
                   <input
                     type="text"
-                    name="nama_bisnis"
-                    value={namaBisnis}
+                                        value={namaBisnis}
                     onChange={(e) => setNamaBisnis(e.target.value)}
                     placeholder="Contoh: Kopi Nusantara Mandiri"
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#5170FF]"
@@ -172,8 +177,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                     Bentuk Badan Hukum *
                   </label>
                   <select
-                    name="badan_hukum"
-                    value={badanHukum}
+                                        value={badanHukum}
                     onChange={(e) => setBadanHukum(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#5170FF] bg-white cursor-pointer"
                   >
@@ -190,8 +194,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                     Sektor Industri Usaha *
                   </label>
                   <select
-                    name="sektor"
-                    value={sektor}
+                                        value={sektor}
                     onChange={(e) => setSektor(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#5170FF] bg-white cursor-pointer"
                   >
@@ -211,8 +214,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                     Kondisi Dokumen Saat Ini *
                   </label>
                   <select
-                    name="kondisi_dokumen"
-                    value={kondisiDokumen}
+                                        value={kondisiDokumen}
                     onChange={(e) => setKondisiDokumen(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#5170FF] bg-white cursor-pointer"
                   >
@@ -397,8 +399,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                         </svg>
                       </div>
                       <select
-                        name="rencana_penggunaan"
-                        value={rencanaPenggunaan}
+                                                value={rencanaPenggunaan}
                         onChange={(e) => setRencanaPenggunaan(e.target.value)}
                         className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#5170FF] bg-white cursor-pointer"
                       >
@@ -418,8 +419,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                     </label>
                     <div className="relative">
                       <textarea
-                        name="penjelasan_penggunaan"
-                        rows={3}
+                                                rows={3}
                         value={penjelasanPenggunaan}
                         onChange={(e) => setPenjelasanPenggunaan(e.target.value)}
                         placeholder="Uraikan secara rinci rencana penggunaan dana, termasuk target atau hasil yang ingin dicapai."

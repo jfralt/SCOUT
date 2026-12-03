@@ -319,7 +319,7 @@ export async function saveBusinessProfileAction(
     jangka_waktu_bulan: Number(formData.get("jangka_waktu_bulan") || 12),
     tujuan_pendanaan: formData.get("tujuan_pendanaan")?.toString() || "Pengembangan Usaha",
     rencana_penggunaan: formData.get("rencana_penggunaan")?.toString() || "",
-    penjelasan_penggunaan: formData.get("penjelasan_penggunaan")?.toString() || "",
+    penjelasan_penggunaan: formData.get("penjelasan_penggunaan")?.toString() || "Dana digunakan untuk pengembangan usaha sesuai rencana yang dipilih.",
     dokumen_pendukung_url: formData.get("dokumen_pendukung_name")?.toString() || null,
   };
 
@@ -338,7 +338,7 @@ export async function saveBusinessProfileAction(
   if (!validation.success) {
     return {
       success: false,
-      message: "Penyimpanan gagal. Mohon lengkapi seluruh kolom wajib yang bertanda (*).",
+      message: Object.values(validation.error.flatten().fieldErrors).flat()[0] || "Penyimpanan gagal. Mohon lengkapi seluruh kolom wajib yang bertanda (*).",
       errors: validation.error.flatten().fieldErrors,
     };
   }
