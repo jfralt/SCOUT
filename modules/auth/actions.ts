@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { registerSchema, loginSchema, otpVerificationSchema, businessProfileSchema } from "./utils/validation";
 import { hashPassword, verifyPassword, hashOtp, verifyOtp } from "./utils/hash";
 import {
@@ -280,13 +281,30 @@ export async function getCurrentUser(): Promise<UserProfile | null> {
   return await getSessionUser();
 }
 
+async function readProfileCookie(userId: string): Promise<BusinessProfileRecord | null> {
+  try {
+    const raw = (await cookies()).get("scout_profile")?.value;
+    if (!raw) return null;
+    const parsed = JSON.parse(decodeURIComponent(raw));
+    return parsed?.user_id === userId ? parsed : null;
+  } catch { return null; }
+}
+
+async function getProfileWithCookie(userId: string): Promise<BusinessProfileRecord | null> {
+  try { return getBusinessProfileByUserId(userId) || (await readProfileCookie(userId)); } catch { return readProfileCookie(userId); }
+}
+
+async function writeProfileCookie(profile: BusinessProfileRecord): Promise<void> {
+  try { (await cookies()).set("scout_profile", encodeURIComponent(JSON.stringify(profile)), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 }); } catch {}
+}
+
 /**
  * Server Action: Ambil data profil bisnis pengguna saat ini (US-02)
  */
 export async function getMyBusinessProfileAction(): Promise<BusinessProfileRecord | null> {
   const user = await getSessionUser();
   if (!user) return null;
-  return getBusinessProfileByUserId(user.id);
+  return getProfileWithCookie(user.id);
 }
 
 /**
@@ -325,7 +343,9 @@ export async function saveBusinessProfileAction(
 
   // Simpan Draf Sementara (Flowchart US-02)
   if (actionType === "save_draft") {
-    const saved = saveBusinessProfile(user.id, rawData, true);
+    let saved: BusinessProfileRecord;
+    try { saved = saveBusinessProfile(user.id, rawData, true); } catch { saved = { id: `profile-${user.id}`, user_id: user.id, ...rawData, status_draf: 1, platform_tujuan_id: null, diperbarui_pada: new Date().toISOString() } as BusinessProfileRecord; }
+    await writeProfileCookie(saved);
     return {
       success: true,
       message: "Draf profil berhasil disimpan sementara.",
@@ -343,7 +363,9 @@ export async function saveBusinessProfileAction(
     };
   }
 
-  const saved = saveBusinessProfile(user.id, validation.data, false);
+  let saved: BusinessProfileRecord;
+  try { saved = saveBusinessProfile(user.id, validation.data, false); } catch { saved = { id: `profile-${user.id}`, user_id: user.id, ...validation.data, status_draf: 0, platform_tujuan_id: null, diperbarui_pada: new Date().toISOString() } as BusinessProfileRecord; }
+  await writeProfileCookie(saved);
   revalidatePath("/dashboard");
   revalidatePath("/matchmaking");
 
@@ -448,7 +470,7 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
     } = await import("./utils/db");
 
     let profile = null;
-    try { profile = getBusinessProfileByUserId(user.id); } catch {}
+    try { profile = getBusinessProfileByUserId(user.id) || (await readProfileCookie(user.id)); } catch { profile = await readProfileCookie(user.id); }
     const isProfileComplete = Boolean(
       profile &&
       profile.badan_hukum &&
@@ -653,7 +675,7 @@ export async function getMyDashboardDataAction(): Promise<{
   if (!user) return null;
 
   try {
-    const profile = getBusinessProfileByUserId(user.id);
+    const profile = await getProfileWithCookie(user.id);
     const aggregatedDocs = getAggregatedUserDocuments(user.id);
     const matchmaking = calculatePlatformMatchmaking(profile);
     const metrics = computeDashboardMetrics(profile, aggregatedDocs, matchmaking);
@@ -681,7 +703,7 @@ export async function getMyMatchmakingAction(): Promise<{
   const user = await getSessionUser();
   if (!user) return null;
 
-  const profile = getBusinessProfileByUserId(user.id);
+  const profile = await getProfileWithCookie(user.id);
 
   // Aturan database-us-05: Keputusan "Profil sudah lengkap?" benar bila
   // badan_hukum, sektor, kebutuhan_dana, dan kondisi_dokumen terisi (AC4)

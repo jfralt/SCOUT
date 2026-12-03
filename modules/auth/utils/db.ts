@@ -148,8 +148,19 @@ export function getDatabase(): DatabaseSync {
   try {
     const bpInfo = db.prepare("PRAGMA table_info(business_profiles)").all() as Array<{ name: string }>;
     const bpCols = bpInfo.map((col) => col.name);
-    if (!bpCols.includes("jenis_efek")) {
-      db.exec("ALTER TABLE business_profiles ADD COLUMN jenis_efek TEXT DEFAULT 'SAHAM'");
+    const bpColumns: Record<string, string> = {
+      jenis_efek: "TEXT DEFAULT 'SAHAM'",
+      jangka_waktu_bulan: "INTEGER DEFAULT 12",
+      tujuan_pendanaan: "TEXT DEFAULT 'Pengembangan Usaha'",
+      rencana_penggunaan: "TEXT DEFAULT ''",
+      penjelasan_penggunaan: "TEXT DEFAULT ''",
+      dokumen_pendukung_url: "TEXT",
+      status_draf: "INTEGER DEFAULT 0",
+      platform_tujuan_id: "TEXT",
+      diperbarui_pada: "DATETIME DEFAULT CURRENT_TIMESTAMP",
+    };
+    for (const [col, def] of Object.entries(bpColumns)) {
+      if (!bpCols.includes(col)) db.exec(`ALTER TABLE business_profiles ADD COLUMN ${col} ${def}`);
     }
   } catch (err) {
     console.error("Migration notice for business_profiles table:", err);
