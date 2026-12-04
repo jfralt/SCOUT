@@ -507,6 +507,7 @@ export async function saveBusinessProfileAction(
   try { saved = saveBusinessProfile(user.id, validation.data, false); } catch { saved = { id: `profile-${user.id}`, user_id: user.id, ...validation.data, status_draf: 0, platform_tujuan_id: null, diperbarui_pada: new Date().toISOString() } as BusinessProfileRecord; }
   await writeProfileCookie(saved);
   revalidatePath("/dashboard");
+  revalidatePath("/profile");
   revalidatePath("/matchmaking");
 
   return {

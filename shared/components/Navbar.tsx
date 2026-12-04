@@ -76,8 +76,6 @@ export default function Navbar({ user }: NavbarProps) {
           >
             FAQ
           </button>
-          <Link href="/tentang" className="hover:text-[#5170FF] transition-colors">Tentang Kami</Link>
-          <Link href="/tim" className="hover:text-[#5170FF] transition-colors">Tim Kami</Link>
           <button
             onClick={() => scrollToSection("kontak")}
             className="hover:text-[#5170FF] transition-colors cursor-pointer"

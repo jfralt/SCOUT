@@ -95,6 +95,9 @@ export default function BusinessProfileWizard({ initialData }: Props) {
     setClientErrors(errs);
     return Object.keys(errs).length === 0;
   };
+  const hasSavedProfile = Boolean(initialData?.nama_bisnis && !initialData.status_draf);
+  const [isEditingProfile, setIsEditingProfile] = useState(!hasSavedProfile);
+  const savedDocumentCount = selectedDocumentSummary ? selectedDocumentSummary.split(",").map((item) => item.trim()).filter(Boolean).length : 0;
 
   const [state, formAction, isPending] = useActionState<ProfileActionResult | null, FormData>(
     saveBusinessProfileAction,
@@ -104,6 +107,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
   useEffect(() => {
     if (state?.success && !state.data?.isDraft) {
       const timer = setTimeout(() => {
+        setIsEditingProfile(false);
         setCurrentStep(4);
       }, 0);
       return () => clearTimeout(timer);
@@ -124,6 +128,56 @@ export default function BusinessProfileWizard({ initialData }: Props) {
     "Modal Kerja",
     "Lainnya",
   ];
+
+
+  if (hasSavedProfile && !isEditingProfile && !state?.success) {
+    return (
+      <div className="w-full max-w-4xl mx-auto">
+        <div className="bg-white rounded-3xl p-6 sm:p-12 shadow-sm border border-slate-200/80">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#5170FF]">Resume Akun</p>
+              <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#0D2063] tracking-tight">{namaBisnis || "UKM Mitra"}</h1>
+              <p className="mt-2 text-xs sm:text-sm text-slate-500">Profil usaha dan pengajuan Anda sudah tersimpan di akun ini.</p>
+            </div>
+            <span className="inline-flex w-fit rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">Pengajuan tersimpan</span>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            {[
+              ["Badan Hukum", badanHukum],
+              ["Sektor Industri", sektor],
+              ["Kondisi Dokumen", kondisiDokumen],
+              ["Target Pendanaan", `Rp ${kebutuhanDanaDisplay}`],
+              ["Instrumen", jenisEfek],
+              ["Jangka Waktu", `${jangkaWaktu} Bulan`],
+              ["Tujuan Pendanaan", tujuanPendanaan],
+              ["Rencana Penggunaan", rencanaPenggunaan],
+              ["Dokumen Pendukung", savedDocumentCount ? `${savedDocumentCount} dokumen dipilih` : "Belum ada dokumen dipilih"],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{label}</p>
+                <p className="mt-1 text-sm font-semibold text-slate-900">{value}</p>
+              </div>
+            ))}
+          </div>
+
+          {penjelasanPenggunaan && (
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Penjelasan Penggunaan Dana</p>
+              <p className="mt-1 text-sm leading-relaxed text-slate-700">{penjelasanPenggunaan}</p>
+            </div>
+          )}
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <button type="button" onClick={() => router.push("/dashboard")} className="flex-1 rounded-xl bg-[#0D2063] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#081545] cursor-pointer">Ke Dasbor</button>
+            <button type="button" onClick={() => router.push("/checklist")} className="flex-1 rounded-xl border border-slate-200 px-5 py-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer">Lihat Checklist</button>
+            <button type="button" onClick={() => { setIsEditingProfile(true); setCurrentStep(1); }} className="flex-1 rounded-xl border border-slate-300 px-5 py-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer">Ubah Profil</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-4xl mx-auto">
@@ -503,7 +557,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
               <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => setCurrentStep(1)}
+                  onClick={() => { setIsEditingProfile(true); setCurrentStep(1); }}
                   className="px-6 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
                 >
                   ← Kembali

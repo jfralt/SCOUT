@@ -130,7 +130,7 @@ export default function DashboardView({
             </Link>
 
             {/* Nav links */}
-            <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+            <nav className="hidden md:flex lg:hidden items-center gap-6 text-xs font-semibold text-slate-600">
               <Link href="/checklist" className="hover:text-[#5170FF] transition">Dokumen</Link>
               <Link
                 href="/dashboard"
@@ -184,6 +184,8 @@ export default function DashboardView({
                 <Link href="/checklist" className="flex items-center justify-between rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>☑</span>Checklist</span>{initialMetrics.dokumenRevisi + initialMetrics.dokumenKosong > 0 && <span className="rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-slate-900">{initialMetrics.dokumenRevisi + initialMetrics.dokumenKosong}</span>}</Link>
                 <Link href="/assessment" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>✦</span>Penilaian AI</Link>
                 <Link href="/penyelenggara" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▤</span>Penyelenggara</Link>
+<Link href="/matchmaking" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>◇</span>Kecocokan SCF</Link>
+                <Link href="/profile" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>◎</span>Profil & Akun</Link>
                 <Link href="/paket#pendampingan" className="flex items-center justify-between rounded-2xl px-4 py-3 text-slate-600 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>♡</span>Pendampingan</span><span>🔒</span></Link>
                 <Link href="/paket" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▣</span>Paket Layanan</Link>
               </nav>
