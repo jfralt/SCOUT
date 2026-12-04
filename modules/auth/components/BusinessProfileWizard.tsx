@@ -43,6 +43,58 @@ export default function BusinessProfileWizard({ initialData }: Props) {
   ];
   const selectedDocumentSummary = Object.values(documentNames).filter(Boolean).join(", ") || dokumenName;
   const [actionType, setActionType] = useState<"submit" | "save_draft">("submit");
+  const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
+
+  const clearFieldError = (field: string) => {
+    setClientErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const validateStep1 = (): boolean => {
+    const errs: Record<string, string> = {};
+    if (!namaBisnis.trim() || namaBisnis.trim().length < 2) {
+      errs.nama_bisnis = "Nama bisnis wajib diisi (minimal 2 karakter).";
+    }
+    if (!badanHukum.trim()) {
+      errs.badan_hukum = "Bentuk badan hukum wajib dipilih.";
+    }
+    if (!sektor.trim()) {
+      errs.sektor = "Sektor industri usaha wajib dipilih.";
+    }
+    if (!kondisiDokumen.trim()) {
+      errs.kondisi_dokumen = "Kondisi dokumen saat ini wajib dipilih.";
+    }
+    setClientErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const validateStep2 = (): boolean => {
+    const errs: Record<string, string> = {};
+    if (!kebutuhanDanaDisplay.trim() || kebutuhanDanaRaw < 50000000) {
+      errs.kebutuhan_dana = "Jumlah dana wajib diisi dan minimal Rp 50.000.000.";
+    }
+    if (!tujuanPendanaan.trim()) {
+      errs.tujuan_pendanaan = "Tujuan pendanaan wajib dipilih.";
+    }
+    if (!jenisEfek.trim()) {
+      errs.jenis_efek = "Rencana instrumen efek wajib dipilih.";
+    }
+    if (!jangkaWaktu || jangkaWaktu <= 0) {
+      errs.jangka_waktu_bulan = "Jangka waktu pendanaan wajib dipilih.";
+    }
+    if (!rencanaPenggunaan.trim()) {
+      errs.rencana_penggunaan = "Rencana penggunaan dana wajib dipilih.";
+    }
+    if (!penjelasanPenggunaan.trim() || penjelasanPenggunaan.trim().length < 10) {
+      errs.penjelasan_penggunaan = "Uraian rencana penggunaan dana wajib diisi (minimal 10 karakter).";
+    }
+    setClientErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
   const [state, formAction, isPending] = useActionState<ProfileActionResult | null, FormData>(
     saveBusinessProfileAction,
@@ -97,15 +149,19 @@ export default function BusinessProfileWizard({ initialData }: Props) {
 
 
         {/* Global Feedback Banner */}
-        {state?.message && (
+        {(state?.message || Object.keys(clientErrors).length > 0) && (
           <div
             className={`mb-6 rounded-xl p-3.5 text-xs font-medium flex items-center gap-2 ${
-              state.success
+              state?.success && Object.keys(clientErrors).length === 0
                 ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
                 : "bg-rose-50 border border-rose-200 text-rose-700"
             }`}
           >
-            <span>{state.message}</span>
+            <span>
+              {Object.keys(clientErrors).length > 0
+                ? "Mohon lengkapi seluruh kolom wajib yang bertanda (*) sebelum melanjutkan."
+                : state?.message}
+            </span>
           </div>
         )}
 
@@ -143,14 +199,21 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                   </label>
                   <input
                     type="text"
-                                        value={namaBisnis}
-                    onChange={(e) => setNamaBisnis(e.target.value)}
+                    value={namaBisnis}
+                    onChange={(e) => {
+                      setNamaBisnis(e.target.value);
+                      clearFieldError("nama_bisnis");
+                    }}
                     placeholder="Contoh: Kopi Nusantara Mandiri"
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#5170FF]"
+                    className={`w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm focus:outline-none focus:border-[#5170FF] ${
+                      clientErrors.nama_bisnis || state?.errors?.nama_bisnis
+                        ? "border-rose-400 bg-rose-50/30"
+                        : "border-slate-300"
+                    }`}
                   />
-                  {state?.errors?.nama_bisnis && (
+                  {(clientErrors.nama_bisnis || state?.errors?.nama_bisnis) && (
                     <p className="mt-1 text-[11px] text-rose-500 font-medium">
-                      {state.errors.nama_bisnis[0]}
+                      {clientErrors.nama_bisnis || state?.errors?.nama_bisnis?.[0]}
                     </p>
                   )}
                 </div>
@@ -229,7 +292,9 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setCurrentStep(2)}
+                    onClick={() => {
+                      if (validateStep1()) setCurrentStep(2);
+                    }}
                     className="px-6 py-2.5 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-semibold transition cursor-pointer shadow-xs flex items-center gap-2"
                   >
                     <span>Lanjut ke Target Dana</span>
@@ -269,17 +334,24 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                       <input
                         type="text"
                         value={kebutuhanDanaDisplay}
-                        onChange={handleKebutuhanDanaChange}
+                        onChange={(e) => {
+                          handleKebutuhanDanaChange(e);
+                          clearFieldError("kebutuhan_dana");
+                        }}
                         placeholder="Masukkan nominal dana yang dibutuhkan"
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#5170FF]"
+                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-xs sm:text-sm focus:outline-none focus:border-[#5170FF] ${
+                          clientErrors.kebutuhan_dana || state?.errors?.kebutuhan_dana
+                            ? "border-rose-400 bg-rose-50/30"
+                            : "border-slate-300"
+                        }`}
                       />
                     </div>
                     <p className="text-[11px] text-slate-400 mt-1">
-                      Minimum pengajuan is Rp 50.000.000
+                      Minimum pengajuan Rp 50.000.000
                     </p>
-                    {state?.errors?.kebutuhan_dana && (
+                    {(clientErrors.kebutuhan_dana || state?.errors?.kebutuhan_dana) && (
                       <p className="mt-1 text-[11px] text-rose-500 font-medium">
-                        {state.errors.kebutuhan_dana[0]}
+                        {clientErrors.kebutuhan_dana || state?.errors?.kebutuhan_dana?.[0]}
                       </p>
                     )}
                   </div>
@@ -403,16 +475,23 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                     </label>
                     <div className="relative">
                       <textarea
-                                                rows={3}
+                        rows={3}
                         value={penjelasanPenggunaan}
-                        onChange={(e) => setPenjelasanPenggunaan(e.target.value)}
+                        onChange={(e) => {
+                          setPenjelasanPenggunaan(e.target.value);
+                          clearFieldError("penjelasan_penggunaan");
+                        }}
                         placeholder="Uraikan secara rinci rencana penggunaan dana, termasuk target atau hasil yang ingin dicapai."
-                        className="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#5170FF]"
+                        className={`w-full p-3.5 rounded-xl border text-xs sm:text-sm focus:outline-none focus:border-[#5170FF] ${
+                          clientErrors.penjelasan_penggunaan || state?.errors?.penjelasan_penggunaan
+                            ? "border-rose-400 bg-rose-50/30"
+                            : "border-slate-300"
+                        }`}
                       />
                     </div>
-                    {state?.errors?.penjelasan_penggunaan && (
+                    {(clientErrors.penjelasan_penggunaan || state?.errors?.penjelasan_penggunaan) && (
                       <p className="mt-1 text-[11px] text-rose-500 font-medium">
-                        {state.errors.penjelasan_penggunaan[0]}
+                        {clientErrors.penjelasan_penggunaan || state?.errors?.penjelasan_penggunaan?.[0]}
                       </p>
                     )}
                   </div>
@@ -441,7 +520,9 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setCurrentStep(3)}
+                    onClick={() => {
+                      if (validateStep2()) setCurrentStep(3);
+                    }}
                     className="px-8 py-3 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-semibold transition cursor-pointer shadow-xs flex items-center gap-2"
                   >
                     <span>Lanjut ke Dokumen</span>

@@ -36,7 +36,7 @@ export default function AssessmentLoadingView() {
           router.push("/readiness-score");
         }, 1200);
       } else if (res.message === "CONSENT_REQUIRED") {
-        router.push("/privacy-consent");
+        router.push("/privacy-consent?next=/assessment");
       } else {
         setErrorMsg(res.message || "Terjadi kendala saat menilai dokumen Anda.");
       }

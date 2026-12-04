@@ -9,12 +9,17 @@ export const metadata = {
   description: "Pernyataan persetujuan pemrosesan data pribadi calon penerbit UKM untuk kebutuhan penawaran efek SCF.",
 };
 
-export default async function PrivacyConsentPage() {
+export default async function PrivacyConsentPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
   const user = await getSessionUser();
   if (!user) {
     redirect("/login");
   }
 
+  const resolvedParams = await searchParams;
   const { hasConsent, consentRecord } = await getMyPrivacyConsentStatusAction();
 
   return (
@@ -22,6 +27,7 @@ export default async function PrivacyConsentPage() {
       user={user}
       initialConsent={hasConsent}
       consentRecord={consentRecord}
+      nextPath={resolvedParams?.next}
     />
   );
 }

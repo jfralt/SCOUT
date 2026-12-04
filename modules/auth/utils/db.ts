@@ -499,7 +499,7 @@ function seedDefaultRequirementsAndPlatforms(db: DatabaseSync): void {
     }
   }
 
-  // Seed Platforms
+  // Seed 18 Penyelenggara SCF Resmi Berizin OJK & Anggota ALUDI Indonesia
   const defaultPlatforms = [
     {
       id: "plat-bizhare",
@@ -510,29 +510,12 @@ function seedDefaultRequirementsAndPlatforms(db: DatabaseSync): void {
       dana_maksimum: 10000000000,
       jenis_efek_didukung: "SAHAM, SUKUK, OBLIGASI",
       estimasi_biaya: 25000000,
-      deskripsi: "Platform SCF terdepan untuk waralaba kuliner, ritel ritel modern, dan ekspansi cabang bisnis consumer goods.",
-      profil_singkat: "Bizhare adalah penyelenggara Securities Crowdfunding berizin dan diawasi OJK yang berfokus pada ekspansi gerai kuliner, waralaba nasional, dan ritel modern dengan basis investor ritel terbesar di Indonesia.",
+      deskripsi: "Platform SCF terdepan untuk waralaba kuliner, ritel modern, dan ekspansi cabang bisnis consumer goods.",
+      profil_singkat: "Bizhare (PT Investasi Digital Nusantara) adalah penyelenggara Securities Crowdfunding berizin OJK yang berfokus pada ekspansi gerai kuliner, waralaba nasional, dan ritel modern dengan basis investor ritel luas di Indonesia.",
       persyaratan_umum: "1. Bentuk badan usaha wajib berbadan hukum Perseroan Terbatas (PT)\n2. Memiliki NIB aktif berbasis risiko OSS RBA\n3. Laporan keuangan historis minimal 1-2 tahun buku terakhir\n4. Prospektus bisnis komprehensif dan proyeksi arus kas realistis",
       tahapan_proses: "Tahap 1: Pendaftaran profil & initial screening (3 hari kerja)\nTahap 2: Legal, financial, & operational due diligence (2 minggu)\nTahap 3: Listing penawaran umum efek kepada pemodal (maksimal 45 hari)\nTahap 4: Penutupan penawaran, distribusi dana, dan pelaporan berkala",
-      keunggulan: "Basis investor ritel terbesar di sektor F&B dan waralaba nasional.",
-      diperbarui_pada: "15 Nov 2026",
-      aktif: 1,
-    },
-    {
-      id: "plat-bca",
-      nama: "BCA SCF",
-      fokus_sektor: "F&B, Rantai Pasok, Ritel, Jasa",
-      badan_hukum_diterima: "PT, CV",
-      dana_minimum: 500000000,
-      dana_maksimum: 10000000000,
-      jenis_efek_didukung: "SAHAM, SUKUK, OBLIGASI",
-      estimasi_biaya: 20000000,
-      deskripsi: "Mendukung pertumbuhan bisnis UKM melalui pembiayaan rantai pasok dan sindikasi perbankan terpercaya.",
-      profil_singkat: "BCA SCF merupakan inisiatif urun dana efek terintegrasi ekosistem keuangan BCA untuk percepatan akses modal kerja pelaku usaha produktif dan rantai pasok nasional.",
-      persyaratan_umum: "1. Profil usaha terverifikasi dan aktif beroperasi\n2. Dokumen legalitas (NPWP, NIB, akta pendirian)\n3. Laporan keuangan minimal 2 tahun terakhir\n4. Rencana penggunaan dana SCF yang jelas",
-      tahapan_proses: "Tahap 1: Penelaahan kelayakan usaha awal\nTahap 2: Verifikasi scoring risiko kredit & perbankan\nTahap 3: Publikasi penawaran efek di portal kurasi\nTahap 4: Pencairan dana hasil urun dana",
-      keunggulan: "Jaringan ekosistem perbankan terbesar dengan reputasi keamanan finansial tertinggi.",
-      diperbarui_pada: "24 Nov 2026",
+      keunggulan: "Basis investor ritel besar di sektor F&B dan waralaba nasional.",
+      diperbarui_pada: "04 Des 2026",
       aktif: 1,
     },
     {
@@ -544,115 +527,331 @@ function seedDefaultRequirementsAndPlatforms(db: DatabaseSync): void {
       dana_maksimum: 10000000000,
       jenis_efek_didukung: "SAHAM",
       estimasi_biaya: 30000000,
-      deskripsi: "Pelopor equity crowdfunding di Indonesia yang berfokus pada UKM skala berkembang dengan track record solid.",
-      profil_singkat: "Santara merupakan pionir urun dana ekuitas (Equity Crowdfunding) pertama di Indonesia yang berizin resmi OJK, memprioritaskan bisnis dengan aset produktif dan rekam jejak operasional yang matang.",
-      persyaratan_umum: "1. Berbadan hukum PT dengan legalitas AHU lengkap\n2. Memiliki rekam jejak bisnis berjalan minimal 2 tahun\n3. Laporan laba rugi positif dan neraca seimbang\n4. Memiliki komitmen transparansi keterbukaan informasi publik",
+      deskripsi: "Pelopor equity crowdfunding di Indonesia yang berfokus pada UKM skala berkembang dengan rekam jejak solid.",
+      profil_singkat: "Santara (PT Santara Daya Inspiratama) merupakan pionir urun dana ekuitas berizin resmi OJK di Indonesia, memprioritaskan UKM dengan aset produktif dan rekam jejak operasional matang.",
+      persyaratan_umum: "1. Berbadan hukum PT dengan legalitas AHU lengkap\n2. Memiliki rekam jejak bisnis berjalan minimal 2 tahun\n3. Laporan laba rugi positif dan neraca seimbang\n4. Komitmen transparansi keterbukaan informasi publik",
       tahapan_proses: "Tahap 1: Verifikasi dokumen awal & wawancara manajemen\nTahap 2: Audit kelayakan finansial & inspeksi lapangan\nTahap 3: Kampanye penawaran saham di platform Santara\nTahap 4: Pembagian dividen dan pencatatan kepemilikan saham pemodal",
-      keunggulan: "Spesialisasi penerbitan saham ekuitas UKM dengan likuiditas tinggi di pasar sekunder.",
-      diperbarui_pada: "18 Nov 2026",
+      keunggulan: "Spesialisasi penerbitan saham ekuitas UKM dengan likuiditas pasar sekunder.",
+      diperbarui_pada: "04 Des 2026",
       aktif: 1,
     },
     {
       id: "plat-shafiq",
-      nama: "Shafiq",
+      nama: "SHAFIQ",
       fokus_sektor: "F&B, Jasa, Kesehatan, Properti, Teknologi",
       badan_hukum_diterima: "PT, CV",
       dana_minimum: 500000000,
       dana_maksimum: 10000000000,
       jenis_efek_didukung: "SUKUK, SAHAM",
       estimasi_biaya: 20000000,
-      deskripsi: "Penyelenggara Securities Crowdfunding Syariah berizin OJK dengan skema akad sukuk mudharabah/musyarakah.",
-      profil_singkat: "Shafiq adalah platform Securities Crowdfunding syariah berizin dan diawasi OJK serta DSN-MUI, memfasilitasi pendanaan efek berbasis syariah tanpa riba, gharar, atau maysir.",
-      persyaratan_umum: "1. Badan usaha PT atau CV dengan kegiatan operasional halal\n2. Tidak terlibat dalam aktivitas usaha yang bertentangan dengan prinsip syariah\n3. Laporan keuangan terstruktur dan mutasi rekening koran operasional\n4. Rencana kerja dan proyek penawaran sukuk yang jelas",
-      tahapan_proses: "Tahap 1: Analisis kesesuaian prinsip syariah oleh Tim Ahli Syariah\nTahap 2: Kurasi risiko dan penetapan skema akad (Mudharabah/Musyarakah)\nTahap 3: Masa penawaran sukuk secara online di Shafiq\nTahap 4: Pembayaran bagi hasil berkala kepada para pemodal",
-      keunggulan: "Kepatuhan syariah ketat dan akses ke komunitas investor syariah berdaya beli tinggi.",
-      diperbarui_pada: "20 Nov 2026",
+      deskripsi: "Penyelenggara Securities Crowdfunding Syariah berizin OJK & DSN-MUI dengan skema akad sukuk dan saham syariah.",
+      profil_singkat: "SHAFIQ (PT Shafiq Digital Indonesia) adalah platform SCF syariah berizin dan diawasi OJK serta DSN-MUI, memfasilitasi pendanaan efek syariah untuk UKM melalui akad Mudharabah, Musyarakah, maupun Saham Syariah.",
+      persyaratan_umum: "1. Badan usaha PT atau CV dengan kegiatan operasional halal\n2. Tidak terlibat aktivitas usaha yang bertentangan dengan prinsip syariah\n3. Laporan keuangan terstruktur dan mutasi rekening koran operasional\n4. Rencana kerja atau proyek penawaran sukuk/saham yang jelas",
+      tahapan_proses: "Tahap 1: Analisis kesesuaian prinsip syariah oleh Dewan Pengawas Syariah\nTahap 2: Kurasi risiko dan penetapan struktur akad\nTahap 3: Penawaran efek syariah di platform SHAFIQ\nTahap 4: Distribusi bagi hasil/dividen secara berkala",
+      keunggulan: "Kepatuhan syariah ketat berizin OJK & DSN-MUI dengan komunitas investor syariah aktif.",
+      diperbarui_pada: "04 Des 2026",
       aktif: 1,
     },
     {
       id: "plat-landx",
-      nama: "LandX (Danasaham)",
-      fokus_sektor: "F&B, Properti, Manufaktur, Jasa",
+      nama: "ICX (ex LandX)",
+      fokus_sektor: "Teknologi, Properti, F&B, Manufaktur, Jasa",
       badan_hukum_diterima: "PT",
       dana_minimum: 1000000000,
       dana_maksimum: 10000000000,
       jenis_efek_didukung: "SAHAM, OBLIGASI",
       estimasi_biaya: 28000000,
-      deskripsi: "Platform urun dana efek dengan fokus pada bisnis beraset produktif dan pertumbuhan stabil.",
-      profil_singkat: "LandX (PT Nummus Bersama Indonesia) adalah platform SCF berizin OJK yang mengkhususkan diri pada pendanaan perusahaan berkembang yang memiliki aset riil dan dividen berkala.",
-      persyaratan_umum: "1. Badan hukum PT dengan permodalan dan pengurus yang jelas\n2. Usaha telah membukukan laba operasional bersih\n3. Memiliki dokumen perizinan operasional (AMDAL/SPPL jika disyaratkan)\n4. Kesiapan membagikan dividen tunai kepada investor setiap kuartal",
-      tahapan_proses: "Tahap 1: Pengajuan proposal penawaran & verifikasi legalitas\nTahap 2: Due diligence menyeluruh oleh komite kurasi LandX\nTahap 3: Penawaran umum kepada ribuan investor terdaftar\nTahap 4: Pengesahan perubahan anggaran dasar penambahan modal",
-      keunggulan: "Due diligence mendalam dengan dukungan jaringan penjamin emisi berpengalaman.",
-      diperbarui_pada: "12 Nov 2026",
+      deskripsi: "Platform urun dana efek terkemuka (transformasi dari LandX) untuk startup dan bisnis beraset produktif.",
+      profil_singkat: "ICX / Indonesia Crowdfunding Exchange (PT ICX Bangun Indonesia, sebelumnya LandX) adalah penyelenggara SCF berizin OJK yang menghubungkan bisnis bertumbuh tinggi dan startup dengan investor ritel maupun angel investor.",
+      persyaratan_umum: "1. Badan hukum PT dengan akta pendirian & SK Kemenkumham lengkap\n2. Memiliki model bisnis teruji dan arus kas positif atau aset produktif\n3. Laporan keuangan historis dan proyeksi ekspansi 3-5 tahun\n4. Kesiapan tata kelola perusahaan dan pelaporan berkala",
+      tahapan_proses: "Tahap 1: Pengajuan proposal penawaran & screening awal\nTahap 2: Due diligence komite kurasi ICX\nTahap 3: Penawaran efek kepada pemodal terdaftar\nTahap 4: Pencatatan efek di KSEI & distribusi dana",
+      keunggulan: "Jaringan investor ritel dan privat yang kuat untuk startup teknologi maupun bisnis properti/F&B.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-crowddana",
+      nama: "Crowddana",
+      fokus_sektor: "Properti, F&B, Ritel, Jasa",
+      badan_hukum_diterima: "PT",
+      dana_minimum: 500000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SAHAM, OBLIGASI",
+      estimasi_biaya: 24000000,
+      deskripsi: "Platform SCF berizin OJK yang berfokus pada pendanaan properti komersial, F&B, dan bisnis ritel mapan.",
+      profil_singkat: "Crowddana (PT Crowddana Teknologi Indonusa) adalah salah satu penyelenggara equity crowdfunding pertama yang memperoleh izin resmi OJK untuk mendanai ekspansi properti dan gerai komersial UKM.",
+      persyaratan_umum: "1. Berbadan hukum PT dengan legalitas lengkap\n2. Memiliki rekam jejak operasional dan arus kas stabil\n3. Aset atau lokasi usaha terverifikasi\n4. Laporan keuangan 2 tahun buku terakhir",
+      tahapan_proses: "Tahap 1: Evaluasi proposal & kelengkapan legal\nTahap 2: Uji tuntas finansial dan valuasi saham\nTahap 3: Listing penawaran efek di portal Crowddana\nTahap 4: Pengelolaan kepemilikan saham & dividen",
+      keunggulan: "Fokus kuat pada bisnis properti komersial dan ekspansi cabang ritel.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-danasaham",
+      nama: "Danasaham",
+      fokus_sektor: "Ritel, F&B, Manufaktur, Agrikultur",
+      badan_hukum_diterima: "PT",
+      dana_minimum: 500000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SAHAM",
+      estimasi_biaya: 25000000,
+      deskripsi: "Penyelenggara urun dana saham resmi OJK yang mendukung UKM dan perusahaan lokal menuju akses modal publik.",
+      profil_singkat: "Danasaham (PT Dana Saham Bersama) adalah penyelenggara Layanan Urun Dana berbasis ekuitas berizin OJK yang membantu UKM mendapatkan pendanaan tanpa beban utang berbunga melalui penerbitan saham.",
+      persyaratan_umum: "1. Berbadan hukum PT di Indonesia\n2. Memiliki NIB, NPWP, dan izin operasional sesuai KBLI\n3. Laporan neraca & laba rugi historis\n4. Proyeksi penggunaan dana dan kebijakan pembagian dividen",
+      tahapan_proses: "Tahap 1: Registrasi penerbit & kurasi dokumen awal\nTahap 2: Audit due diligence dan penetapan valuasi\nTahap 3: Masa penawaran saham kepada pemodal\nTahap 4: Penyerahan modal dan laporan kinerja rutin",
+      keunggulan: "Pendampingan valuasi saham yang transparan bagi UKM sektor riil.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-fundex",
+      nama: "FundEx",
+      fokus_sektor: "Teknologi, Jasa, Manufaktur, Kesehatan",
+      badan_hukum_diterima: "PT, CV",
+      dana_minimum: 500000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SAHAM, OBLIGASI",
+      estimasi_biaya: 22000000,
+      deskripsi: "Platform SCF berizin OJK untuk startup inovatif, bisnis teknologi, dan perusahaan berorientasi proyek/B2B.",
+      profil_singkat: "FundEx (PT Dana Investasi Bersama) adalah platform Securities Crowdfunding berizin OJK yang memfokuskan kurasi pada perusahaan rintisan potensial, proyek B2B, serta penerbitan efek saham dan obligasi.",
+      persyaratan_umum: "1. Badan usaha PT atau CV (khusus efek bersifat utang berbasis proyek)\n2. Kontrak kerja / SPK jelas untuk pembiayaan obligasi proyek\n3. Legalitas OSS RBA aktif & laporan keuangan\n4. Rencana bisnis terukur",
+      tahapan_proses: "Tahap 1: Screening kelayakan bisnis/proyek\nTahap 2: Due diligence oleh tim analis FundEx\nTahap 3: Penawaran efek di platform FundEx\nTahap 4: Distribusi dana & monitoring pelunasan/dividen",
+      keunggulan: "Mendukung pembiayaan berbasis kontrak/proyek B2B maupun ekuitas startup.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-ekuid",
+      nama: "Ekuid",
+      fokus_sektor: "Jasa, Ritel, Properti, Manufaktur, Kesehatan",
+      badan_hukum_diterima: "PT, CV",
+      dana_minimum: 300000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "OBLIGASI, SAHAM, SUKUK",
+      estimasi_biaya: 18000000,
+      deskripsi: "Platform SCF berizin OJK dengan unggulan pembiayaan proyek jangka pendek-menengah (obligasi/sukuk) dan ekuitas.",
+      profil_singkat: "Ekuid (PT Likuid Jaya Pratama) adalah penyelenggara SCF resmi OJK yang menyediakan solusi pendanaan cepat berbasis proyek (invoice/PO financing melalui efek utang/sukuk) serta ekuitas UKM.",
+      persyaratan_umum: "1. Berbadan hukum PT atau CV aktif\n2. Memiliki kontrak/PO valid dari payor tepercaya (untuk skema obligasi proyek)\n3. Mutasi rekening koran 6 bulan terakhir\n4. Legalitas usaha lengkap",
+      tahapan_proses: "Tahap 1: Verifikasi kontrak/invoice & profil penerbit\nTahap 2: Analisis kredit & kelayakan proyek\nTahap 3: Penawaran umum efek di Ekuid\nTahap 4: Pencairan dana dan penyelesaian saat proyek cair",
+      keunggulan: "Proses kurasi ringkas untuk modal kerja proyek berbasis kontrak atau PO.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-udana",
+      nama: "Udana",
+      fokus_sektor: "F&B, Ritel, Jasa, Teknologi",
+      badan_hukum_diterima: "PT",
+      dana_minimum: 300000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SAHAM, OBLIGASI",
+      estimasi_biaya: 20000000,
+      deskripsi: "Platform SCF berizin OJK untuk waralaba, gerai ritel, dan UKM bertumbuh dengan proses kurasi digital.",
+      profil_singkat: "Udana (PT Dana Rintis Indonesia) merupakan platform Securities Crowdfunding berizin OJK yang menjembatani UKM waralaba dan bisnis lokal dengan ribuan pemodal melalui skema saham dan efek utang.",
+      persyaratan_umum: "1. Berbadan hukum PT\n2. Operasional berjalan minimal 1 tahun\n3. Laporan keuangan dan arus kas sehat\n4. Rencana ekspansi dan penggunaan dana yang jelas",
+      tahapan_proses: "Tahap 1: Registrasi & unggah dokumen awal\nTahap 2: Kurasi dan verifikasi lapangan\nTahap 3: Penawaran efek kepada investor\nTahap 4: Pencairan modal & pelaporan kuartalan",
+      keunggulan: "Fokus ramah UKM waralaba & ritel bertumbuh dengan minimum pengajuan terjangkau.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-lbs",
+      nama: "LBS Urun Dana",
+      fokus_sektor: "F&B, Jasa, Properti, Agrikultur, Ritel",
+      badan_hukum_diterima: "PT, CV",
+      dana_minimum: 500000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SUKUK, SAHAM",
+      estimasi_biaya: 20000000,
+      deskripsi: "Penyelenggara SCF Syariah berizin OJK yang mengutamakan pembiayaan halal bebas riba melalui sukuk dan saham syariah.",
+      profil_singkat: "LBS Urun Dana (PT LBS Urun Dana) adalah platform SCF berbasis prinsip syariah yang telah berizin OJK dan didampingi pembina syariah berpengalaman, melayani penerbitan Sukuk (Mudharabah/Musyarakah/Murabahah) dan Saham Syariah.",
+      persyaratan_umum: "1. PT atau CV dengan bidang usaha halal\n2. Lolos screening syariah & rasio keuangan sesuai ketentuan OJK\n3. Laporan keuangan dan mutasi rekening 6 bulan terakhir\n4. Memiliki underlying proyek/aset yang jelas untuk skema sukuk",
+      tahapan_proses: "Tahap 1: Pemeriksaan syariah & dokumen legal\nTahap 2: Uji kelayakan usaha dan penentuan akad\nTahap 3: Masa penawaran sukuk/saham syariah\nTahap 4: Penyaluran dana dan bagi hasil sesuai akad",
+      keunggulan: "Akad syariah murni dengan komite kurasi dan pengawasan syariah yang ketat.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-fulusme",
+      nama: "FuLusme",
+      fokus_sektor: "Jasa, Konstruksi, Properti, Manufaktur, Kesehatan",
+      badan_hukum_diterima: "PT, CV",
+      dana_minimum: 300000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "OBLIGASI, SUKUK, SAHAM",
+      estimasi_biaya: 19000000,
+      deskripsi: "Platform SCF berizin OJK yang kuat di pendanaan efek utang/sukuk proyek pengadaan dan infrastruktur UKM.",
+      profil_singkat: "FuLusme (PT Fintek Andalan Solusi Teknologi) adalah penyelenggara Securities Crowdfunding berizin OJK yang dikenal dalam pembiayaan proyek pengadaan pemerintah/korporasi melalui efek utang dan sukuk proyek.",
+      persyaratan_umum: "1. Badan usaha PT atau CV\n2. Memiliki kontrak kerja / PO proyek yang jelas\n3. Dokumen legalitas & pajak (NPWP, SPT) teratur\n4. Laporan arus kas dan rekam jejak penyelesaian proyek",
+      tahapan_proses: "Tahap 1: Verifikasi kontrak & legalitas usaha\nTahap 2: Scoring risiko proyek oleh tim analis\nTahap 3: Penawaran efek di platform FuLusme\nTahap 4: Pencairan dana & pembayaran imbal hasil",
+      keunggulan: "Spesialis pembiayaan modal kerja proyek vendor B2B dan B2G.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-visiku",
+      nama: "Visiku",
+      fokus_sektor: "F&B, Ritel, Teknologi, Jasa, Manufaktur",
+      badan_hukum_diterima: "PT",
+      dana_minimum: 500000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SAHAM, OBLIGASI",
+      estimasi_biaya: 23000000,
+      deskripsi: "Penyelenggara SCF berizin OJK yang berfokus pada pengembangan UKM potensial serta sektor kreatif dan digital.",
+      profil_singkat: "Visiku (PT Amantra Investama Indodana) adalah platform Securities Crowdfunding resmi berizin OJK yang membuka akses pendanaan jangka panjang bagi UKM berbadan hukum PT melalui penerbitan saham maupun obligasi.",
+      persyaratan_umum: "1. Berbadan hukum PT\n2. Memiliki NIB dan izin usaha aktif\n3. Laporan keuangan 1-2 tahun terakhir\n4. Proposal ekspansi dan tata kelola bisnis yang baik",
+      tahapan_proses: "Tahap 1: Pengajuan profil bisnis\nTahap 2: Proses kurasi legalitas dan keuangan\nTahap 3: Publikasi kampanye penawaran efek\nTahap 4: Distribusi dana dan pelaporan emiten",
+      keunggulan: "Dukungan bagi UKM sektor kreatif, teknologi, dan perdagangan.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-aindo",
+      nama: "Angel Investor Indonesia (Aindo)",
+      fokus_sektor: "Teknologi, Jasa, Kesehatan, Manufaktur",
+      badan_hukum_diterima: "PT",
+      dana_minimum: 500000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SAHAM",
+      estimasi_biaya: 26000000,
+      deskripsi: "Platform SCF berizin OJK yang menghubungkan startup dan perusahaan inovatif dengan jaringan angel investor nasional.",
+      profil_singkat: "Angel Investor Indonesia / Aindo (PT Angel Investor Indonesia) merupakan penyelenggara urun dana ekuitas berizin OJK yang memfasilitasi pendanaan saham untuk bisnis inovatif berpotensi pertumbuhan tinggi.",
+      persyaratan_umum: "1. Berbadan hukum PT\n2. Memiliki produk/layanan dengan traksi pasar jelas\n3. Laporan keuangan & proyeksi pertumbuhan\n4. Struktur kepemilikan saham (cap table) rapi",
+      tahapan_proses: "Tahap 1: Kurasi pitch deck & legalitas PT\nTahap 2: Due diligence model bisnis & valuasi\nTahap 3: Penawaran saham di portal Aindo\nTahap 4: Pengesahan pemegang saham & pencairan dana",
+      keunggulan: "Akses ke jaringan angel investor strategis yang juga dapat memberikan mentoring.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-vestora",
+      nama: "Vestora",
+      fokus_sektor: "F&B, Ritel, Agrikultur, Properti, Jasa",
+      badan_hukum_diterima: "PT, CV",
+      dana_minimum: 300000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SUKUK, SAHAM",
+      estimasi_biaya: 20000000,
+      deskripsi: "Penyelenggara SCF Syariah berizin OJK yang berfokus pada pendanaan UKM halal melalui sukuk proyek dan ekuitas.",
+      profil_singkat: "Vestora (PT Halalvestor Global Asia) adalah platform urun dana efek syariah berizin OJK yang mendampingi UKM halal mendapatkan permodalan berbasis akad syariah tanpa bunga.",
+      persyaratan_umum: "1. Berbadan hukum PT atau CV\n2. Aktivitas bisnis halal dan tidak melanggar prinsip syariah\n3. Laporan keuangan dan rekening koran usaha\n4. Rencana proyek atau ekspansi terukur",
+      tahapan_proses: "Tahap 1: Uji kepatuhan syariah & verifikasi berkas\nTahap 2: Due diligence finansial & penetapan akad\nTahap 3: Penawaran efek kepada pemodal Vestora\nTahap 4: Pencairan dana & laporan bagi hasil berkala",
+      keunggulan: "Fokus pada ekosistem industri halal dan UKM berbasis syariah.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-urunri",
+      nama: "URUN-RI",
+      fokus_sektor: "Agrikultur, F&B, Properti, Jasa, Manufaktur",
+      badan_hukum_diterima: "PT, CV",
+      dana_minimum: 300000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SUKUK, SAHAM",
+      estimasi_biaya: 19000000,
+      deskripsi: "Platform SCF Syariah berizin OJK yang menghubungkan sektor riil dan UKM produktif dengan investor berbasis syariah.",
+      profil_singkat: "URUN-RI (PT Urun Bangun Negeri) adalah penyelenggara Securities Crowdfunding berizin OJK yang menghadirkan skema pendanaan syariah (Sukuk & Saham Syariah) untuk mengakselerasi ekonomi riil UKM di daerah maupun nasional.",
+      persyaratan_umum: "1. Badan hukum PT atau CV dengan NIB aktif\n2. Kegiatan usaha sesuai prinsip syariah Islam\n3. Laporan arus kas & keuangan historis\n4. Proposal penggunaan dana yang transparan",
+      tahapan_proses: "Tahap 1: Evaluasi prinsip syariah & legalitas\nTahap 2: Analisis risiko proyek & kelayakan usaha\nTahap 3: Masa penawaran di portal URUN-RI\nTahap 4: Penyaluran modal dan distribusi bagi hasil",
+      keunggulan: "Menjangkau UKM sektor riil & agrikultur di berbagai daerah dengan skema syariah.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-danamart",
+      nama: "Danamart",
+      fokus_sektor: "F&B, Ritel, Agrikultur, Manufaktur, Jasa",
+      badan_hukum_diterima: "PT",
+      dana_minimum: 500000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SAHAM, OBLIGASI",
+      estimasi_biaya: 22000000,
+      deskripsi: "Penyelenggara SCF berizin OJK berorientasi ESG & keberlanjutan untuk pendanaan UKM berdampak positif.",
+      profil_singkat: "Danamart (PT Dana Aguna Nusantara) adalah penyelenggara Securities Crowdfunding berizin OJK yang mengintegrasikan prinsip keberlanjutan (ESG) dalam menyeleksi UKM penerbit efek saham maupun obligasi.",
+      persyaratan_umum: "1. Berbadan hukum PT dengan tata kelola baik\n2. Memiliki NIB, NPWP, dan perizinan lingkungan bila relevan\n3. Laporan keuangan min. 1 tahun terakhir\n4. Rencana bisnis yang berkelanjutan",
+      tahapan_proses: "Tahap 1: Pendaftaran & penilaian ESG awal\nTahap 2: Due diligence legalitas & finansial\nTahap 3: Listing penawaran efek di Danamart\nTahap 4: Distribusi dana & pelaporan dampak/kinerja",
+      keunggulan: "Fokus unik pada bisnis berkelanjutan (ESG) dan pembiayaan inklusif UKM.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-sfund",
+      nama: "SFUND",
+      fokus_sektor: "Properti, Manufaktur, Jasa, Kesehatan, Teknologi",
+      badan_hukum_diterima: "PT, CV",
+      dana_minimum: 500000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "OBLIGASI, SUKUK, SAHAM",
+      estimasi_biaya: 24000000,
+      deskripsi: "Platform SCF berizin OJK bagian dari ekosistem keuangan Surya Fajar untuk penerbitan saham, obligasi, dan sukuk.",
+      profil_singkat: "SFUND (PT Surya Fajar Urun Dana) adalah platform Securities Crowdfunding resmi OJK yang didukung grup konsultansi & pasar modal berpengalaman untuk membantu UKM skala menengah naik kelas ke pasar modal.",
+      persyaratan_umum: "1. Badan hukum PT atau CV (untuk obligasi/sukuk proyek)\n2. Rekam jejak bisnis atau proyek berjalan baik\n3. Laporan keuangan teraudit atau disusun sesuai SAK EMKM\n4. Rencana bisnis dan penggunaan dana rinci",
+      tahapan_proses: "Tahap 1: Advisory & screening struktur efek\nTahap 2: Legal & financial due diligence\nTahap 3: Penawaran umum efek di SFUND\nTahap 4: Monitoring & pendampingan tata kelola pasca-emisi",
+      keunggulan: "Didukung ekosistem pasar modal berpengalaman yang siap membimbing UKM menuju skala lebih besar.",
+      diperbarui_pada: "04 Des 2026",
+      aktif: 1,
+    },
+    {
+      id: "plat-prodana",
+      nama: "Prodana",
+      fokus_sektor: "Properti, Ritel, Jasa, Manufaktur",
+      badan_hukum_diterima: "PT, CV",
+      dana_minimum: 500000000,
+      dana_maksimum: 10000000000,
+      jenis_efek_didukung: "SAHAM, OBLIGASI",
+      estimasi_biaya: 23000000,
+      deskripsi: "Penyelenggara SCF berizin OJK untuk pendanaan bisnis produktif, properti komersial, dan kemitraan usaha.",
+      profil_singkat: "Prodana (PT Protemus Dana Bersama) merupakan penyelenggara Layanan Urun Dana berizin OJK yang memfasilitasi penghimpunan dana masyarakat melalui efek bersifat ekuitas dan utang bagi UKM di Indonesia.",
+      persyaratan_umum: "1. Berbadan hukum PT atau CV dengan legalitas lengkap\n2. Usaha operasional aktif & menghasilkan pendapatan\n3. Laporan keuangan dan mutasi rekening usaha\n4. Rencana penggunaan dana ekspansi atau modal kerja",
+      tahapan_proses: "Tahap 1: Pengajuan berkas & verifikasi awal\nTahap 2: Audit kelayakan bisnis dan aset\nTahap 3: Penawaran efek di platform Prodana\nTahap 4: Penyaluran modal dan pelaporan berkala",
+      keunggulan: "Pendekatan kurasi komprehensif untuk bisnis produktif dan properti komersial.",
+      diperbarui_pada: "04 Des 2026",
       aktif: 1,
     },
   ];
 
-  const platCount = db.prepare("SELECT COUNT(*) as count FROM platforms").get() as { count: number };
-  if (platCount.count === 0) {
-    const insertPlat = db.prepare(`
-      INSERT INTO platforms (id, nama, fokus_sektor, badan_hukum_diterima, dana_minimum, dana_maksimum, jenis_efek_didukung, estimasi_biaya, deskripsi, profil_singkat, persyaratan_umum, tahapan_proses, keunggulan, diperbarui_pada, aktif)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+  // Nonaktifkan entri lama non-penyelenggara SCF OJK (jika pernah ada)
+  try {
+    db.prepare("UPDATE platforms SET aktif = 0 WHERE id = 'plat-bca'").run();
+  } catch {}
 
-    for (const p of defaultPlatforms) {
-      insertPlat.run(
-        p.id,
-        p.nama,
-        p.fokus_sektor,
-        p.badan_hukum_diterima,
-        p.dana_minimum,
-        p.dana_maksimum,
-        p.jenis_efek_didukung,
-        p.estimasi_biaya,
-        p.deskripsi,
-        p.profil_singkat,
-        p.persyaratan_umum,
-        p.tahapan_proses,
-        p.keunggulan,
-        p.diperbarui_pada,
-        p.aktif
-      );
-    }
-  } else {
-    // Pastikan seluruh platform default masuk (termasuk BCA SCF jika belum ada)
-    const insertPlat = db.prepare(`
-      INSERT OR IGNORE INTO platforms (id, nama, fokus_sektor, badan_hukum_diterima, dana_minimum, dana_maksimum, jenis_efek_didukung, estimasi_biaya, deskripsi, profil_singkat, persyaratan_umum, tahapan_proses, keunggulan, diperbarui_pada, aktif)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const p of defaultPlatforms) {
-      insertPlat.run(
-        p.id,
-        p.nama,
-        p.fokus_sektor,
-        p.badan_hukum_diterima,
-        p.dana_minimum,
-        p.dana_maksimum,
-        p.jenis_efek_didukung,
-        p.estimasi_biaya,
-        p.deskripsi,
-        p.profil_singkat,
-        p.persyaratan_umum,
-        p.tahapan_proses,
-        p.keunggulan,
-        p.diperbarui_pada,
-        p.aktif
-      );
-    }
+  const insertOrUpdatePlat = db.prepare(`
+    INSERT INTO platforms (id, nama, fokus_sektor, badan_hukum_diterima, dana_minimum, dana_maksimum, jenis_efek_didukung, estimasi_biaya, deskripsi, profil_singkat, persyaratan_umum, tahapan_proses, keunggulan, diperbarui_pada, aktif)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      nama = excluded.nama,
+      fokus_sektor = excluded.fokus_sektor,
+      badan_hukum_diterima = excluded.badan_hukum_diterima,
+      dana_minimum = excluded.dana_minimum,
+      dana_maksimum = excluded.dana_maksimum,
+      jenis_efek_didukung = excluded.jenis_efek_didukung,
+      estimasi_biaya = excluded.estimasi_biaya,
+      deskripsi = excluded.deskripsi,
+      profil_singkat = excluded.profil_singkat,
+      persyaratan_umum = excluded.persyaratan_umum,
+      tahapan_proses = excluded.tahapan_proses,
+      keunggulan = excluded.keunggulan,
+      diperbarui_pada = excluded.diperbarui_pada,
+      aktif = excluded.aktif
+  `);
 
-    // Pastikan data detail US-35 terisi jika sebelumnya belum ada
-    const updatePlat = db.prepare(`
-      UPDATE platforms SET
-        profil_singkat = COALESCE(profil_singkat, ?),
-        persyaratan_umum = COALESCE(persyaratan_umum, ?),
-        tahapan_proses = COALESCE(tahapan_proses, ?),
-        diperbarui_pada = COALESCE(diperbarui_pada, ?)
-      WHERE id = ?
-    `);
-
-    for (const p of defaultPlatforms) {
-      updatePlat.run(p.profil_singkat, p.persyaratan_umum, p.tahapan_proses, p.diperbarui_pada, p.id);
-    }
+  for (const p of defaultPlatforms) {
+    insertOrUpdatePlat.run(
+      p.id,
+      p.nama,
+      p.fokus_sektor,
+      p.badan_hukum_diterima,
+      p.dana_minimum,
+      p.dana_maksimum,
+      p.jenis_efek_didukung,
+      p.estimasi_biaya,
+      p.deskripsi,
+      p.profil_singkat,
+      p.persyaratan_umum,
+      p.tahapan_proses,
+      p.keunggulan,
+      p.diperbarui_pada,
+      p.aktif
+    );
   }
 }
 
@@ -678,14 +877,33 @@ export function findUserByEmail(email: string): UserRecord | null {
   return row || null;
 }
 
-export function ensureUserRecord(user: { id: string; nama: string; email: string; email_terverifikasi?: boolean }): void {
+export function ensureUserRecord(user: { id: string; nama?: string; email?: string; email_terverifikasi?: boolean }): void {
   const db = getDatabase();
-  const existing = db.prepare("SELECT id FROM users WHERE id = ? OR email = ? COLLATE NOCASE").get(user.id, user.email) as { id: string } | undefined;
-  if (existing) return;
-  db.prepare(`
-    INSERT OR IGNORE INTO users (id, nama, email, password_hash, email_terverifikasi)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(user.id, user.nama || user.email.split("@")[0] || "Pengguna SCOUT", user.email, "dummy-session-user", user.email_terverifikasi ? 1 : 0);
+  const existingById = db.prepare("SELECT id FROM users WHERE id = ?").get(user.id) as { id: string } | undefined;
+  if (existingById) return;
+
+  const displayName = (user.nama || user.email?.split("@")[0] || "Pengguna SCOUT").trim();
+  const normalizedEmail = (user.email || `${user.id}@scout.local`).trim().toLowerCase();
+
+  const tableInfo = db.prepare("PRAGMA table_info(users)").all() as Array<{ name: string }>;
+  const hasNameCol = tableInfo.some((col) => col.name === "name");
+
+  // Jika email sudah dipakai baris lain dengan ID berbeda, perbarui ID secara aman atau gunakan email unik cadangan
+  const existingByEmail = db.prepare("SELECT id FROM users WHERE email = ? COLLATE NOCASE").get(normalizedEmail) as { id: string } | undefined;
+  const emailToInsert = existingByEmail ? `${user.id}+${normalizedEmail}` : normalizedEmail;
+
+  const now = new Date().toISOString();
+  if (hasNameCol) {
+    db.prepare(`
+      INSERT OR IGNORE INTO users (id, nama, name, email, password_hash, email_terverifikasi, dibuat_pada, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(user.id, displayName, displayName, emailToInsert, "dummy-session-user", user.email_terverifikasi ? 1 : 0, now, now);
+  } else {
+    db.prepare(`
+      INSERT OR IGNORE INTO users (id, nama, email, password_hash, email_terverifikasi, dibuat_pada, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(user.id, displayName, emailToInsert, "dummy-session-user", user.email_terverifikasi ? 1 : 0, now, now);
+  }
 }
 
 export function findUserById(id: string): UserRecord | null {
@@ -875,6 +1093,7 @@ export function saveBusinessProfile(
   isDraft: boolean = false
 ): BusinessProfileRecord {
   const db = getDatabase();
+  ensureUserRecord({ id: userId });
   const existing = getBusinessProfileByUserId(userId);
   const now = new Date().toISOString();
 
@@ -998,6 +1217,7 @@ export function saveUserConsent(
   status: string = "disetujui"
 ): ConsentRecord {
   const db = getDatabase();
+  ensureUserRecord({ id: userId });
   const existing = db.prepare("SELECT * FROM consents WHERE user_id = ? AND jenis = ?").get(userId, jenis) as ConsentRecord | undefined;
   const now = new Date().toISOString();
 
@@ -1091,6 +1311,7 @@ export function saveUserDocument(
   catatan?: string
 ): DocumentRecord {
   const db = getDatabase();
+  ensureUserRecord({ id: userId });
   const existing = getUserDocumentByRequirement(userId, requirementId);
   const now = new Date().toISOString();
 
@@ -1276,10 +1497,11 @@ export function calculatePlatformMatchmaking(
     // 1. Sektor Usaha
     const sektorNormal = (profile.sektor || "").toLowerCase();
     const platSektor = plat.fokus_sektor.toLowerCase();
+    const sektorTokens = sektorNormal.split(/[\s&/,]+/).filter((t) => t.length >= 3 && t !== "dan" && t !== "lainnya");
     const matchSektor =
       sektorNormal.includes("f&b") || sektorNormal.includes("kuliner")
         ? platSektor.includes("f&b") || platSektor.includes("kuliner")
-        : platSektor.includes(sektorNormal.slice(0, 4));
+        : sektorTokens.some((token) => platSektor.includes(token.slice(0, 4)));
 
     // 2. Badan Hukum
     const badanHukum = (profile.badan_hukum || "PT").toUpperCase();
@@ -1592,6 +1814,7 @@ export function getLatestUserAssessment(userId: string): AssessmentResultData | 
 
 export function runAiDocumentAssessment(userId: string): AssessmentResultData {
   const db = getDatabase();
+  ensureUserRecord({ id: userId });
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
 

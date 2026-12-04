@@ -15,11 +15,13 @@ interface PrivacyConsentViewProps {
     versi_kebijakan?: string;
     status?: string;
   } | null;
+  nextPath?: string;
 }
 
 export default function PrivacyConsentView({
   initialConsent,
   consentRecord,
+  nextPath,
 }: PrivacyConsentViewProps) {
   const router = useRouter();
   const [hasAgreed, setHasAgreed] = useState(initialConsent);
@@ -28,20 +30,29 @@ export default function PrivacyConsentView({
   const [showRevokeModal, setShowRevokeModal] = useState(false);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const safeTarget = nextPath && nextPath.startsWith("/") ? nextPath : "/dashboard";
 
   const handleAgree = async () => {
     if (!isChecked) return;
     setIsSubmitting(true);
+    setErrorMessage(null);
     try {
       const res = await giveConsentAction("pemrosesan_data_pribadi", "1.0");
       if (res.success) {
         setHasAgreed(true);
         setToastMessage("Persetujuan pemrosesan data berhasil disimpan.");
         setShowSuccessToast(true);
+        router.refresh();
         setTimeout(() => {
-          router.push("/dashboard");
-        }, 1200);
+          router.push(safeTarget);
+        }, 700);
+      } else {
+        setErrorMessage(res.message || "Gagal menyimpan persetujuan. Silakan coba lagi.");
       }
+    } catch {
+      setErrorMessage("Terjadi kendala koneksi ke server. Silakan coba kembali.");
     } finally {
       setIsSubmitting(false);
     }
@@ -249,6 +260,13 @@ export default function PrivacyConsentView({
                 </label>
               </div>
 
+              {/* Pesan Error jika gagal */}
+              {errorMessage && (
+                <div className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-700 font-medium">
+                  {errorMessage}
+                </div>
+              )}
+
               {/* Action Button: Lanjutkan -> (Sesuai Mockup) */}
               <div className="pt-3">
                 <button
@@ -261,7 +279,7 @@ export default function PrivacyConsentView({
                     <span>Menyimpan Persetujuan...</span>
                   ) : (
                     <>
-                      <span>{hasAgreed ? "Lanjutkan ke Dasbor" : "Lanjutkan"}</span>
+                      <span>{hasAgreed ? (safeTarget === "/assessment" ? "Lanjutkan ke Penilaian AI" : "Lanjutkan ke Dasbor") : "Lanjutkan"}</span>
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                       </svg>

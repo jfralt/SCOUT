@@ -231,6 +231,26 @@ Mengimplementasikan seluruh fitur aplikasi SCOUT berdasarkan semua dokumentasi d
 
 ---
 
+## Entri 13. Penambahan 18 Penyelenggara SCF Berizin OJK & Perbaikan Alur Persetujuan, Upload, Validasi Profil, dan Paket Layanan
+
+**Tanggal:** 4 Desember 2026
+
+**Prompt:**
+- Menambahkan seluruh penyelenggara SCF yang terdaftar resmi di OJK / ALUDI Indonesia.
+- Memperbaiki error pada persetujuan kebijakan privasi dan upload dokumen di dasbor maupun halaman `/privacy-consent`.
+- Menambahkan validasi kolom wajib bertanda `*` pada form target pendanaan (`BusinessProfileWizard`).
+- Memperbaiki tombol Paket Layanan, Bandingkan paket, Lihat Paket, dan Pendampingan di Dasbor agar berfungsi saat login.
+
+**Hasil:**
+- Melengkapi seed 18 penyelenggara SCF resmi OJK/ALUDI di [db.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/utils/db.ts) dan memperkaya [app/penyelenggara/page.tsx](file:///c:/Users/ASUS/SCOUT/app/penyelenggara/page.tsx) dengan [PenyelenggaraListView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PenyelenggaraListView.tsx).
+- Memperbaiki `ensureUserRecord` di `db.ts` (mengisi kolom `name` NOT NULL dan menangani sinkronisasi ID/email) serta menambahkan cookie persistence & fallback aman di [actions.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/actions.ts).
+- Memperbarui [PrivacyConsentView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PrivacyConsentView.tsx), [DocumentModal.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DocumentModal.tsx), dan [AssessmentLoadingView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/AssessmentLoadingView.tsx), serta membuat [app/readiness-score/page.tsx](file:///c:/Users/ASUS/SCOUT/app/readiness-score/page.tsx).
+- Menambahkan validasi Step 1 dan Step 2 pada [BusinessProfileWizard.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/BusinessProfileWizard.tsx).
+- Membuat [PaketView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PaketView.tsx) dan [app/paket/page.tsx](file:///c:/Users/ASUS/SCOUT/app/paket/page.tsx) serta memperbarui seluruh link paket & pendampingan di [DashboardView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DashboardView.tsx).
+
+
+---
+
 ## Entri 12. Penyederhanaan Visual, Navbar Putih Bersih, dan Penyeragaman UI Global
 
 **Tanggal:** 30 November 2026
@@ -247,6 +267,26 @@ Mengimplementasikan seluruh fitur aplikasi SCOUT berdasarkan semua dokumentasi d
 - Mengintegrasikan latar belakang seragam ke [AuthLayout.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/AuthLayout.tsx) agar halaman login, registrasi, dan verifikasi konsisten.
 - Mengembalikan warna teks judul seluruh section ke slate-900 / hitam tegas dengan aksen Primary Blue `#5170FF`.
 - `npm run build` dan `npm run lint` lulus 100% tanpa error.
+
+---
+
+## Entri 13. Penambahan 18 Penyelenggara SCF Berizin OJK & Perbaikan Alur Persetujuan, Upload, Validasi Profil, dan Paket Layanan
+
+**Tanggal:** 4 Desember 2026
+
+**Prompt:**
+- Menambahkan seluruh penyelenggara SCF yang terdaftar resmi di OJK / ALUDI Indonesia.
+- Memperbaiki error pada persetujuan kebijakan privasi dan upload dokumen di dasbor maupun halaman `/privacy-consent`.
+- Menambahkan validasi kolom wajib bertanda `*` pada form target pendanaan (`BusinessProfileWizard`).
+- Memperbaiki tombol Paket Layanan, Bandingkan paket, Lihat Paket, dan Pendampingan di Dasbor agar berfungsi saat login.
+
+**Hasil:**
+- Melengkapi seed 18 penyelenggara SCF resmi OJK/ALUDI di [db.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/utils/db.ts) dan memperkaya [app/penyelenggara/page.tsx](file:///c:/Users/ASUS/SCOUT/app/penyelenggara/page.tsx) dengan [PenyelenggaraListView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PenyelenggaraListView.tsx).
+- Memperbaiki `ensureUserRecord` di `db.ts` (mengisi kolom `name` NOT NULL dan menangani sinkronisasi ID/email) serta menambahkan cookie persistence & fallback aman di [actions.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/actions.ts).
+- Memperbarui [PrivacyConsentView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PrivacyConsentView.tsx), [DocumentModal.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DocumentModal.tsx), dan [AssessmentLoadingView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/AssessmentLoadingView.tsx), serta membuat [app/readiness-score/page.tsx](file:///c:/Users/ASUS/SCOUT/app/readiness-score/page.tsx).
+- Menambahkan validasi Step 1 dan Step 2 pada [BusinessProfileWizard.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/BusinessProfileWizard.tsx).
+- Membuat [PaketView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PaketView.tsx) dan [app/paket/page.tsx](file:///c:/Users/ASUS/SCOUT/app/paket/page.tsx) serta memperbarui seluruh link paket & pendampingan di [DashboardView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DashboardView.tsx).
+
 
 
 ---
@@ -268,6 +308,26 @@ Mengimplementasikan seluruh fitur aplikasi SCOUT berdasarkan semua dokumentasi d
 
 ---
 
+## Entri 13. Penambahan 18 Penyelenggara SCF Berizin OJK & Perbaikan Alur Persetujuan, Upload, Validasi Profil, dan Paket Layanan
+
+**Tanggal:** 4 Desember 2026
+
+**Prompt:**
+- Menambahkan seluruh penyelenggara SCF yang terdaftar resmi di OJK / ALUDI Indonesia.
+- Memperbaiki error pada persetujuan kebijakan privasi dan upload dokumen di dasbor maupun halaman `/privacy-consent`.
+- Menambahkan validasi kolom wajib bertanda `*` pada form target pendanaan (`BusinessProfileWizard`).
+- Memperbaiki tombol Paket Layanan, Bandingkan paket, Lihat Paket, dan Pendampingan di Dasbor agar berfungsi saat login.
+
+**Hasil:**
+- Melengkapi seed 18 penyelenggara SCF resmi OJK/ALUDI di [db.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/utils/db.ts) dan memperkaya [app/penyelenggara/page.tsx](file:///c:/Users/ASUS/SCOUT/app/penyelenggara/page.tsx) dengan [PenyelenggaraListView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PenyelenggaraListView.tsx).
+- Memperbaiki `ensureUserRecord` di `db.ts` (mengisi kolom `name` NOT NULL dan menangani sinkronisasi ID/email) serta menambahkan cookie persistence & fallback aman di [actions.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/actions.ts).
+- Memperbarui [PrivacyConsentView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PrivacyConsentView.tsx), [DocumentModal.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DocumentModal.tsx), dan [AssessmentLoadingView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/AssessmentLoadingView.tsx), serta membuat [app/readiness-score/page.tsx](file:///c:/Users/ASUS/SCOUT/app/readiness-score/page.tsx).
+- Menambahkan validasi Step 1 dan Step 2 pada [BusinessProfileWizard.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/BusinessProfileWizard.tsx).
+- Membuat [PaketView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PaketView.tsx) dan [app/paket/page.tsx](file:///c:/Users/ASUS/SCOUT/app/paket/page.tsx) serta memperbarui seluruh link paket & pendampingan di [DashboardView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DashboardView.tsx).
+
+
+---
+
 ## Entri 12. Penyederhanaan Visual, Navbar Putih Bersih, dan Penyeragaman UI Global
 
 **Tanggal:** 30 November 2026
@@ -285,7 +345,47 @@ Mengimplementasikan seluruh fitur aplikasi SCOUT berdasarkan semua dokumentasi d
 - Mengembalikan warna teks judul seluruh section ke slate-900 / hitam tegas dengan aksen Primary Blue `#5170FF`.
 - `npm run build` dan `npm run lint` lulus 100% tanpa error.
 
+---
+
+## Entri 13. Penambahan 18 Penyelenggara SCF Berizin OJK & Perbaikan Alur Persetujuan, Upload, Validasi Profil, dan Paket Layanan
+
+**Tanggal:** 4 Desember 2026
+
+**Prompt:**
+- Menambahkan seluruh penyelenggara SCF yang terdaftar resmi di OJK / ALUDI Indonesia.
+- Memperbaiki error pada persetujuan kebijakan privasi dan upload dokumen di dasbor maupun halaman `/privacy-consent`.
+- Menambahkan validasi kolom wajib bertanda `*` pada form target pendanaan (`BusinessProfileWizard`).
+- Memperbaiki tombol Paket Layanan, Bandingkan paket, Lihat Paket, dan Pendampingan di Dasbor agar berfungsi saat login.
+
+**Hasil:**
+- Melengkapi seed 18 penyelenggara SCF resmi OJK/ALUDI di [db.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/utils/db.ts) dan memperkaya [app/penyelenggara/page.tsx](file:///c:/Users/ASUS/SCOUT/app/penyelenggara/page.tsx) dengan [PenyelenggaraListView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PenyelenggaraListView.tsx).
+- Memperbaiki `ensureUserRecord` di `db.ts` (mengisi kolom `name` NOT NULL dan menangani sinkronisasi ID/email) serta menambahkan cookie persistence & fallback aman di [actions.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/actions.ts).
+- Memperbarui [PrivacyConsentView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PrivacyConsentView.tsx), [DocumentModal.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DocumentModal.tsx), dan [AssessmentLoadingView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/AssessmentLoadingView.tsx), serta membuat [app/readiness-score/page.tsx](file:///c:/Users/ASUS/SCOUT/app/readiness-score/page.tsx).
+- Menambahkan validasi Step 1 dan Step 2 pada [BusinessProfileWizard.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/BusinessProfileWizard.tsx).
+- Membuat [PaketView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PaketView.tsx) dan [app/paket/page.tsx](file:///c:/Users/ASUS/SCOUT/app/paket/page.tsx) serta memperbarui seluruh link paket & pendampingan di [DashboardView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DashboardView.tsx).
 
 
 
 
+
+
+
+---
+
+## Entri 13. Penambahan 18 Penyelenggara SCF Berizin OJK & Perbaikan Alur Persetujuan, Upload, Validasi Profil, dan Paket Layanan
+
+**Tanggal:** 4 Desember 2026
+
+**Prompt:**
+- Menambahkan seluruh penyelenggara SCF yang terdaftar resmi di OJK / ALUDI Indonesia.
+- Memperbaiki error pada persetujuan kebijakan privasi dan upload dokumen di dasbor maupun halaman `/privacy-consent`.
+- Menambahkan validasi kolom wajib bertanda `*` pada form target pendanaan (`BusinessProfileWizard`).
+- Memperbaiki tombol Paket Layanan, Bandingkan paket, Lihat Paket, dan Pendampingan di Dasbor agar berfungsi saat login.
+
+**Hasil:**
+- Melengkapi seed 18 penyelenggara SCF resmi OJK/ALUDI di [db.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/utils/db.ts) dan memperkaya [app/penyelenggara/page.tsx](file:///c:/Users/ASUS/SCOUT/app/penyelenggara/page.tsx) dengan [PenyelenggaraListView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PenyelenggaraListView.tsx).
+- Memperbaiki `ensureUserRecord` di `db.ts` (mengisi kolom `name` NOT NULL dan menangani sinkronisasi ID/email) serta menambahkan cookie persistence & fallback aman di [actions.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/actions.ts).
+- Memperbarui [PrivacyConsentView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PrivacyConsentView.tsx), [DocumentModal.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DocumentModal.tsx), dan [AssessmentLoadingView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/AssessmentLoadingView.tsx), serta membuat [app/readiness-score/page.tsx](file:///c:/Users/ASUS/SCOUT/app/readiness-score/page.tsx).
+- Menambahkan validasi Step 1 dan Step 2 pada [BusinessProfileWizard.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/BusinessProfileWizard.tsx).
+- Membuat [PaketView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PaketView.tsx) dan [app/paket/page.tsx](file:///c:/Users/ASUS/SCOUT/app/paket/page.tsx) serta memperbarui seluruh link paket & pendampingan di [DashboardView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DashboardView.tsx).
+- `npm run build` dan `npm run lint` lulus tanpa error.

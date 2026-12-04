@@ -64,10 +64,17 @@ export default function DocumentModal({
   };
 
   const handleConsentAgreement = () => {
+    setErrorMessage(null);
     startTransition(async () => {
-      const res = await giveConsentAction("pemrosesan_data_pribadi");
-      if (res.success) {
-        onConsentGiven();
+      try {
+        const res = await giveConsentAction("pemrosesan_data_pribadi", "1.0");
+        if (res.success) {
+          onConsentGiven();
+        } else {
+          setErrorMessage(res.message || "Gagal menyimpan persetujuan. Silakan coba lagi.");
+        }
+      } catch {
+        setErrorMessage("Terjadi kesalahan saat menyimpan persetujuan. Silakan muat ulang halaman.");
       }
     });
   };
@@ -77,18 +84,23 @@ export default function DocumentModal({
 
     setStep("uploading"); // W-04.8: Indikator Proses
     startTransition(async () => {
-      const formData = new FormData();
-      formData.append("requirementId", document.id);
-      formData.append("file", selectedFile);
+      try {
+        const formData = new FormData();
+        formData.append("requirementId", document.id);
+        formData.append("file", selectedFile);
 
-      const result = await uploadDocumentAction(null, formData);
+        const result = await uploadDocumentAction(null, formData);
 
-      if (result.success) {
-        setStep("success"); // W-04.10: Progres Terbaru
-        onUploadSuccess();
-      } else {
+        if (result.success) {
+          setStep("success"); // W-04.10: Progres Terbaru
+          onUploadSuccess();
+        } else {
+          setStep("preview");
+          setErrorMessage(result.message || "Gagal mengunggah dokumen. Silakan coba lagi.");
+        }
+      } catch {
         setStep("preview");
-        setErrorMessage(result.message || "Gagal mengunggah dokumen. Silakan coba lagi.");
+        setErrorMessage("Terjadi kendala koneksi saat mengunggah dokumen. Silakan coba lagi.");
       }
     });
   };
@@ -157,6 +169,11 @@ export default function DocumentModal({
               <p className="text-xs text-slate-500 leading-relaxed max-w-sm mx-auto">
                 Untuk menjaga keamanan dan memproses kurasi dokumen SCF Anda secara aman, mohon berikan persetujuan pemrosesan data pribadi sesuai UU PDP.
               </p>
+              {errorMessage && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                  {errorMessage}
+                </div>
+              )}
               <div className="pt-2 flex justify-center gap-3">
                 <button
                   onClick={handleConsentAgreement}

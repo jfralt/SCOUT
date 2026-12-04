@@ -83,8 +83,8 @@ export default function Hero() {
                 <p className="text-xs text-slate-500 mt-1 font-medium">Maks. Emisi per 12 Bulan</p>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-black text-[#5170FF]">30+</p>
-                <p className="text-xs text-slate-500 mt-1 font-medium">Platform SCF Mitra</p>
+                <p className="text-2xl sm:text-3xl font-black text-[#5170FF]">18</p>
+                <p className="text-xs text-slate-500 mt-1 font-medium">Penyelenggara SCF Berizin OJK</p>
               </div>
               <div>
                 <p className="text-2xl sm:text-3xl font-black text-slate-900">85%+</p>

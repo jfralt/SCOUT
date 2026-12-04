@@ -43,6 +43,8 @@ export { default as MovingBackground } from "./components/MovingBackground";
 export { default as Visual3DComposition } from "./components/Visual3DComposition";
 export { default as CrowdfundingCategories } from "./components/CrowdfundingCategories";
 export { default as FeaturedCampaignsPreview } from "./components/FeaturedCampaignsPreview";
+export { default as PaketView } from "./components/PaketView";
+export { default as PenyelenggaraListView } from "./components/PenyelenggaraListView";
 
 // Utilities
 export * from "./utils/calculator";
