@@ -2,8 +2,7 @@
 
 import React, { useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { selectPlatformAction, upgradeTierAction } from "../actions";
+import { selectPlatformAction } from "../actions";
 import { PlatformRecord } from "../types";
 
 interface Props {
@@ -22,12 +21,9 @@ export default function PlatformDetailView({
   isPremium,
   isCurrentlySelected: initialSelected,
 }: Props) {
-  const router = useRouter();
   const [isCurrentlySelected, setIsCurrentlySelected] = useState(initialSelected);
   const [isPendingSelect, startTransitionSelect] = useTransition();
-  const [isPendingUpgrade, startTransitionUpgrade] = useTransition();
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [upgradeSuccessMsg, setUpgradeSuccessMsg] = useState<string | null>(null);
 
   const handleSelectAsTarget = () => {
     startTransitionSelect(async () => {
@@ -35,16 +31,6 @@ export default function PlatformDetailView({
       if (res.success) {
         setIsCurrentlySelected(true);
         setShowConfirmModal(true);
-      }
-    });
-  };
-
-  const handleSimulateUpgrade = () => {
-    startTransitionUpgrade(async () => {
-      const res = await upgradeTierAction("PREMIUM");
-      if (res.success) {
-        setUpgradeSuccessMsg(res.message);
-        router.refresh();
       }
     });
   };
@@ -99,12 +85,6 @@ export default function PlatformDetailView({
             </p>
           </div>
         </div>
-
-        {upgradeSuccessMsg && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
-            {upgradeSuccessMsg}
-          </div>
-        )}
 
         {/* ================= D4: INFORMASI LENGKAP (PREMIUM) ================= */}
         {isPremium && (
@@ -201,14 +181,12 @@ export default function PlatformDetailView({
                 Lihat rincian persyaratan kurasi, tahapan due diligence, dan panduan biaya langsung dari penyelenggara.
               </p>
               <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={handleSimulateUpgrade}
-                  disabled={isPendingUpgrade}
-                  className="px-6 py-2.5 bg-[#5170FF] hover:bg-blue-600 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs"
+                <Link
+                  href="/paket"
+                  className="inline-flex px-6 py-2.5 bg-[#5170FF] hover:bg-blue-600 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs"
                 >
-                  {isPendingUpgrade ? "Mengupgrade..." : "Buka Fitur Sekarang (Simulasi Upgrade Gratis)"}
-                </button>
+                  Pilih Paket & Bayar Dulu
+                </Link>
               </div>
             </div>
           </div>

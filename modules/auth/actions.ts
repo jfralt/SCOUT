@@ -401,6 +401,84 @@ async function writeTierCookie(userId: string, tier: string): Promise<void> {
   try { (await cookies()).set("scout_tier", encodeURIComponent(JSON.stringify({ user_id: userId, tier })), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 }); } catch {}
 }
 
+
+export interface PackagePayment {
+  id: string;
+  user_id: string;
+  tier: "PREMIUM" | "CONSULTING";
+  billing_cycle: "bulanan" | "tahunan";
+  amount: number;
+  created_at: string;
+}
+
+const PACKAGE_PRICES: Record<"PREMIUM" | "CONSULTING", Record<"bulanan" | "tahunan", number>> = {
+  PREMIUM: { bulanan: 299000, tahunan: 249000 * 12 },
+  CONSULTING: { bulanan: 899000, tahunan: 749000 * 12 },
+};
+
+async function readPendingPayment(userId: string): Promise<PackagePayment | null> {
+  try {
+    const raw = (await cookies()).get("scout_pending_payment")?.value;
+    if (!raw) return null;
+    const parsed = JSON.parse(decodeURIComponent(raw)) as PackagePayment;
+    return parsed?.user_id === userId ? parsed : null;
+  } catch { return null; }
+}
+
+async function writePendingPayment(payment: PackagePayment): Promise<void> {
+  try { (await cookies()).set("scout_pending_payment", encodeURIComponent(JSON.stringify(payment)), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 }); } catch {}
+}
+
+async function clearPendingPayment(): Promise<void> {
+  try { (await cookies()).set("scout_pending_payment", "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0 }); } catch {}
+}
+
+export async function createPackagePaymentAction(tier: "PREMIUM" | "CONSULTING", billingCycle: "bulanan" | "tahunan"): Promise<{ success: boolean; message: string; payment?: PackagePayment }> {
+  const user = await getSessionUser();
+  if (!user) return { success: false, message: "Sesi Anda telah berakhir. Silakan login kembali." };
+  const payment: PackagePayment = {
+    id: `PAY-${Date.now().toString(36).toUpperCase()}`,
+    user_id: user.id,
+    tier,
+    billing_cycle: billingCycle,
+    amount: PACKAGE_PRICES[tier][billingCycle],
+    created_at: new Date().toISOString(),
+  };
+  await writePendingPayment(payment);
+  return { success: true, message: "Pembayaran dibuat. Paket belum aktif sampai pembayaran selesai.", payment };
+}
+
+export async function getPendingPackagePaymentAction(): Promise<PackagePayment | null> {
+  const user = await getSessionUser();
+  if (!user) return null;
+  return readPendingPayment(user.id);
+}
+
+export async function cancelPackagePaymentAction(): Promise<{ success: boolean; message: string }> {
+  const user = await getSessionUser();
+  if (!user) return { success: false, message: "Sesi Anda telah berakhir." };
+  await clearPendingPayment();
+  return { success: true, message: "Pembayaran dibatalkan. Paket Anda tidak berubah." };
+}
+
+export async function confirmPackagePaymentAction(method: string): Promise<{ success: boolean; message: string; tier?: string }> {
+  const user = await getSessionUser();
+  if (!user) return { success: false, message: "Sesi Anda telah berakhir. Silakan login kembali." };
+  const payment = await readPendingPayment(user.id);
+  if (!payment) return { success: false, message: "Tidak ada pembayaran yang menunggu. Pilih paket dulu untuk membuat pembayaran." };
+  try {
+    const { upgradeUserTier } = await import("./utils/db");
+    upgradeUserTier(user.id, payment.tier);
+  } catch {}
+  await writeTierCookie(user.id, payment.tier);
+  try { (await cookies()).set("scout_payment_receipt", encodeURIComponent(JSON.stringify({ ...payment, method, paid_at: new Date().toISOString() })), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 }); } catch {}
+  await clearPendingPayment();
+  revalidatePath("/dashboard");
+  revalidatePath("/matchmaking");
+  revalidatePath("/paket");
+  return { success: true, tier: payment.tier, message: `Pembayaran ${payment.id} berhasil via ${method}. Paket ${payment.tier} sekarang aktif dan fiturnya terbuka.` };
+}
+
 async function syncDocsWithCookie(userId: string): Promise<DocumentWithRequirement[]> {
   const cookieDocs = await readDocsCookie(userId);
   for (const entry of Object.values(cookieDocs)) {
@@ -983,26 +1061,10 @@ export async function selectPlatformAction(platformId: string): Promise<{ succes
 /**
  * Server Action: Upgrade Simulasi Tingkat Layanan Akun (US-08 AC4)
  */
-export async function upgradeTierAction(newTier: "PREMIUM" | "CONSULTING" | "FULL_SERVICE" = "PREMIUM"): Promise<{ success: boolean; message: string }> {
-  const user = await getSessionUser();
-  if (!user) {
-    return { success: false, message: "Sesi Anda telah berakhir." };
-  }
-
-  try {
-    const { upgradeUserTier } = await import("./utils/db");
-    upgradeUserTier(user.id, newTier);
-  } catch {}
-  await writeTierCookie(user.id, newTier);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/matchmaking");
-  revalidatePath("/paket");
-
-  return {
-    success: true,
-    message: `Akun Anda berhasil ditingkatkan ke tingkat ${newTier}! Seluruh fitur kurasi telah terbuka.`,
-  };
+export async function upgradeTierAction(newTier: "PREMIUM" | "CONSULTING" | "FULL_SERVICE" = "PREMIUM"): Promise<{ success: boolean; message: string; requiresPayment?: boolean }> {
+  const tier = newTier === "FULL_SERVICE" ? "CONSULTING" : newTier;
+  const res = await createPackagePaymentAction(tier, "tahunan");
+  return { success: false, requiresPayment: true, message: res.payment ? "Selesaikan pembayaran dulu di halaman Paket. Fitur berbayar belum aktif sebelum pembayaran berhasil." : res.message };
 }
 
 /**

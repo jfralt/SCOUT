@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { upgradeTierAction } from "../actions";
+import { cancelPackagePaymentAction, confirmPackagePaymentAction, createPackagePaymentAction, getPendingPackagePaymentAction, PackagePayment } from "../actions";
 import { UserProfile } from "../types";
 
 interface PaketViewProps {
@@ -17,6 +17,14 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
   const [currentTier, setCurrentTier] = useState<string>(initialTier || "FREE");
   const [isPending, startTransition] = useTransition();
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [payment, setPayment] = useState<PackagePayment | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState("QRIS");
+
+  useEffect(() => {
+    getPendingPackagePaymentAction().then((pending) => {
+      if (pending) setPayment(pending);
+    }).catch(() => {});
+  }, []);
 
   const handleSelectPlan = (tier: "FREE" | "PREMIUM" | "CONSULTING") => {
     if (tier === "FREE") {
@@ -24,14 +32,39 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
       return;
     }
     startTransition(async () => {
-      const res = await upgradeTierAction(tier);
-      if (res.success) {
-        setCurrentTier(tier);
+      const res = await createPackagePaymentAction(tier, billingCycle);
+      if (res.success && res.payment) {
+        setPayment(res.payment);
         setStatusMsg(res.message);
-        router.refresh();
+      } else {
+        setStatusMsg(res.message);
       }
     });
   };
+
+  const handlePay = () => {
+    startTransition(async () => {
+      const res = await confirmPackagePaymentAction(paymentMethod);
+      if (res.success && res.tier) {
+        setCurrentTier(res.tier);
+        setPayment(null);
+        setStatusMsg(res.message);
+        router.refresh();
+      } else {
+        setStatusMsg(res.message);
+      }
+    });
+  };
+
+  const handleCancelPayment = () => {
+    startTransition(async () => {
+      const res = await cancelPackagePaymentAction();
+      setPayment(null);
+      setStatusMsg(res.message);
+    });
+  };
+
+  const paymentPlanName = payment?.tier === "CONSULTING" ? "Pendampingan Konsultan" : "Akselerator Pro";
 
   const plans = [
     {
@@ -184,6 +217,38 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
           </div>
         )}
 
+
+        {payment && (
+          <div className="max-w-2xl mx-auto rounded-3xl border-2 border-[#5170FF] bg-white p-6 shadow-lg shadow-blue-500/10 space-y-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#5170FF]">Pembayaran Paket</p>
+                <h2 className="mt-1 text-xl font-black text-slate-900">{paymentPlanName}</h2>
+                <p className="mt-1 text-xs text-slate-500">Order {payment.id} · Penagihan {payment.billing_cycle}</p>
+              </div>
+              <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-bold text-amber-700">Menunggu pembayaran</span>
+            </div>
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-500">Total bayar</span>
+              <span className="text-lg font-black text-[#0D2063]">Rp {payment.amount.toLocaleString("id-ID")}</span>
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs font-bold text-slate-800">Metode pembayaran</p>
+              {["QRIS", "Transfer Bank", "E-Wallet"].map((method) => (
+                <label key={method} className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 cursor-pointer hover:bg-slate-50">
+                  <input type="radio" name="payment-method" checked={paymentMethod === method} onChange={() => setPaymentMethod(method)} className="accent-[#5170FF]" />
+                  {method}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs leading-relaxed text-slate-500">Ini pembayaran dummy untuk demo. Paket dan fitur berbayar baru aktif setelah tombol Bayar Sekarang berhasil.</p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button type="button" onClick={handlePay} disabled={isPending} className="flex-1 rounded-xl bg-[#5170FF] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#3d57e8] disabled:opacity-60 cursor-pointer">{isPending ? "Memproses pembayaran..." : "Bayar Sekarang"}</button>
+              <button type="button" onClick={handleCancelPayment} disabled={isPending} className="flex-1 rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">Batalkan</button>
+            </div>
+          </div>
+        )}
+
         {/* Pricing Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
           {plans.map((plan) => {
@@ -252,8 +317,10 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
                   {isActive
                     ? "Paket Sedang Aktif"
                     : isPending
-                    ? "Memproses..."
-                    : `Aktifkan Simulasi ${plan.name}`}
+                    ? "Menyiapkan pembayaran..."
+                    : plan.tier === "FREE"
+                    ? "Paket Gratis"
+                    : `Pilih ${plan.name} & Bayar`}
                 </button>
               </div>
             );
