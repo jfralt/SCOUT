@@ -3,6 +3,7 @@
 import React, { useState, useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { saveBusinessProfileAction } from "../actions";
+import KtpVerificationCard from "./KtpVerificationCard";
 import { BusinessProfileRecord, ProfileActionResult } from "../types";
 
 interface Props {
@@ -32,6 +33,15 @@ export default function BusinessProfileWizard({ initialData }: Props) {
     initialData?.penjelasan_penggunaan || ""
   );
   const [dokumenName, setDokumenName] = useState(initialData?.dokumen_pendukung_url || "");
+  const [documentNames, setDocumentNames] = useState<Record<string, string>>({});
+  const documentSlots = [
+    { key: "nib", label: "NIB Berbasis Risiko", hint: "Nomor Induk Berusaha dari OSS" },
+    { key: "akta", label: "Akta Pendirian & SK Kemenkumham", hint: "Legalitas pendirian usaha" },
+    { key: "laporan_keuangan", label: "Laporan Keuangan", hint: "Neraca dan laba rugi usaha" },
+    { key: "rekening_koran", label: "Rekening Koran 6 Bulan", hint: "Rekening koran operasional terakhir" },
+    { key: "prospektus", label: "Draft Prospektus", hint: "Profil usaha dan rencana penggunaan dana" },
+  ];
+  const selectedDocumentSummary = Object.values(documentNames).filter(Boolean).join(", ") || dokumenName;
   const [actionType, setActionType] = useState<"submit" | "save_draft">("submit");
 
   const [state, formAction, isPending] = useActionState<ProfileActionResult | null, FormData>(
@@ -42,7 +52,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
   useEffect(() => {
     if (state?.success && !state.data?.isDraft) {
       const timer = setTimeout(() => {
-        setCurrentStep(3);
+        setCurrentStep(4);
       }, 0);
       return () => clearTimeout(timer);
     }
@@ -66,52 +76,25 @@ export default function BusinessProfileWizard({ initialData }: Props) {
   return (
     <div className="w-full max-w-4xl mx-auto">
       <div className="bg-white rounded-3xl p-6 sm:p-12 shadow-sm border border-slate-200/80">
-        
-        {/* Step Indicator (1 - 2 - 3) */}
-        <div className="flex items-center justify-center mb-8">
-          <div className="flex items-center gap-2 sm:gap-4">
-            {/* Step 1 */}
-            <div
-              onClick={() => setCurrentStep(1)}
-              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold cursor-pointer transition-colors ${
-                currentStep === 1
-                  ? "bg-[#0D2063] text-white shadow-xs"
-                  : currentStep > 1
-                  ? "border border-emerald-500 bg-emerald-50 text-emerald-600"
-                  : "border border-slate-300 text-slate-400 bg-white"
-              }`}
-            >
-              {currentStep > 1 ? "✓" : "1"}
-            </div>
-            <div className={`w-12 sm:w-24 h-[1.5px] ${currentStep > 1 ? "bg-emerald-400" : "bg-slate-200"}`} />
-
-            {/* Step 2 */}
-            <div
-              onClick={() => currentStep >= 2 && setCurrentStep(2)}
-              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                currentStep === 2
-                  ? "bg-[#0D2063] text-white shadow-xs"
-                  : currentStep > 2
-                  ? "border border-emerald-500 bg-emerald-50 text-emerald-600"
-                  : "border border-slate-300 text-slate-400 bg-white"
-              }`}
-            >
-              {currentStep > 2 ? "✓" : "2"}
-            </div>
-            <div className={`w-12 sm:w-24 h-[1.5px] ${currentStep > 2 ? "bg-emerald-400" : "bg-slate-200"}`} />
-
-            {/* Step 3 */}
-            <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
-                currentStep === 3
-                  ? "bg-[#0D2063] text-white shadow-xs"
-                  : "border border-slate-300 text-slate-400 bg-white"
-              }`}
-            >
-              3
-            </div>
+        <div className="mb-8 flex items-start justify-center">
+          <div className="flex items-start gap-2 sm:gap-4">
+            {[
+              { step: 1, label: "Profil" },
+              { step: 2, label: "Target" },
+              { step: 3, label: "Dokumen" },
+              { step: 4, label: "Konfirmasi" },
+            ].map((item, index) => (
+              <React.Fragment key={item.step}>
+                <div className="flex flex-col items-center gap-1.5">
+                  <button type="button" onClick={() => item.step < currentStep && setCurrentStep(item.step)} className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors ${currentStep === item.step ? "bg-[#0D2063] text-white shadow-xs" : currentStep > item.step ? "border border-emerald-500 bg-emerald-50 text-emerald-600" : "border border-slate-300 bg-white text-slate-400"}`}>{currentStep > item.step ? "✓" : item.step}</button>
+                  <span className={`text-[10px] font-semibold ${currentStep === item.step ? "text-[#0D2063]" : "text-slate-400"}`}>{item.label}</span>
+                </div>
+                {index < 3 && <div className={`mt-4 h-[1.5px] w-8 sm:w-20 ${currentStep > item.step ? "bg-emerald-400" : "bg-slate-200"}`} />}
+              </React.Fragment>
+            ))}
           </div>
         </div>
+
 
         {/* Global Feedback Banner */}
         {state?.message && (
@@ -129,9 +112,10 @@ export default function BusinessProfileWizard({ initialData }: Props) {
         <form action={formAction} noValidate>
           <input type="hidden" name="action_type" value={actionType} />
           <input type="hidden" name="kebutuhan_dana" value={kebutuhanDanaRaw} />
+          <input type="hidden" name="jangka_waktu_bulan" value={jangkaWaktu} />
           <input type="hidden" name="jenis_efek" value={jenisEfek} />
           <input type="hidden" name="tujuan_pendanaan" value={tujuanPendanaan} />
-          <input type="hidden" name="dokumen_pendukung_name" value={dokumenName} />
+          <input type="hidden" name="dokumen_pendukung_name" value={selectedDocumentSummary} />
           <input type="hidden" name="nama_bisnis" value={namaBisnis} />
           <input type="hidden" name="badan_hukum" value={badanHukum} />
           <input type="hidden" name="sektor" value={sektor} />
@@ -435,36 +419,6 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                 </div>
               </div>
 
-              {/* Dokumen Pendukung (Opsional) */}
-              <div className="pt-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-2">
-                  Dokumen Pendukung (Opsional)
-                </label>
-                <div className="border border-slate-300 rounded-xl p-4 flex items-center justify-between bg-slate-50/50">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400">
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-slate-700">
-                        {dokumenName || "Unggah dokumen pendukung (jika ada)"}
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        Format: PDF, JPG, atau PNG (maks. 10 MB)
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setDokumenName("ringkasan_eksekutif_ukm.pdf")}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                  >
-                    {dokumenName ? "Ganti File" : "Pilih File"}
-                  </button>
-                </div>
-              </div>
 
               {/* Bottom Buttons (Screenshot Match) */}
               <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
@@ -486,27 +440,78 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                     Simpan Sementara
                   </button>
                   <button
-                    type="submit"
-                    onClick={() => setActionType("submit")}
-                    disabled={isPending}
+                    type="button"
+                    onClick={() => setCurrentStep(3)}
                     className="px-8 py-3 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-semibold transition cursor-pointer shadow-xs flex items-center gap-2"
                   >
-                    {isPending ? (
-                      <span>Menyimpan...</span>
-                    ) : (
-                      <>
-                        <span>Kirim Pengajuan</span>
-                        <span>→</span>
-                      </>
-                    )}
+                    <span>Lanjut ke Dokumen</span>
+                    <span>→</span>
                   </button>
                 </div>
               </div>
             </div>
           )}
 
-          {/* ================= STEP 3: KONFIRMASI TERSIMPAN (FLOWCHART US-02) ================= */}
+          {/* ================= STEP 3: UPLOAD DOKUMEN ================= */}
           {currentStep === 3 && (
+            <div className="space-y-6">
+              <div className="mb-6">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D2063] tracking-tight">Unggah Dokumen Pendukung</h1>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1.5">Tahap 3 dari 4. Unggah dokumen seperti KTP, NIB, akta, laporan keuangan, rekening koran, dan prospektus. Untuk demo, nama file hanya dicatat sebagai dummy.</p>
+              </div>
+              <KtpVerificationCard />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {documentSlots.map((slot) => (
+                  <div key={slot.key} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                    <p className="text-xs font-bold text-slate-800">{slot.label}</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{slot.hint}</p>
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-[11px] font-medium text-slate-500">{documentNames[slot.key] || "Belum dipilih"}</span>
+                      <label className="shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                        {documentNames[slot.key] ? "Ganti File" : "Pilih File"}
+                        <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; if (file) { setDocumentNames((prev) => ({ ...prev, [slot.key]: file.name })); setDokumenName(file.name); } e.currentTarget.value = ""; }} />
+                      </label>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
+                <button type="button" onClick={() => setCurrentStep(2)} className="px-6 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">← Kembali</button>
+                <div className="flex items-center gap-3">
+                  <button type="submit" onClick={() => setActionType("save_draft")} disabled={isPending} className="px-4 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">Simpan Sementara</button>
+                  <button type="button" onClick={() => setCurrentStep(4)} className="px-8 py-3 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-semibold transition cursor-pointer shadow-xs flex items-center gap-2"><span>Lanjut ke Konfirmasi</span><span>→</span></button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================= STEP 4: KONFIRMASI ================= */}
+          {currentStep === 4 && !(state?.success && !state.data?.isDraft) && (
+            <div className="space-y-6">
+              <div className="mb-6">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D2063] tracking-tight">Konfirmasi Pengajuan</h1>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1.5">Tahap 4 dari 4. Periksa ringkasan profil, target pendanaan, dan dokumen sebelum mengirim pengajuan.</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs space-y-3">
+                <div className="flex justify-between gap-4"><span className="text-slate-500">Nama Bisnis</span><span className="font-semibold text-slate-900">{namaBisnis || "UKM Mitra"}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-slate-500">Target Dana</span><span className="font-bold text-[#5170FF]">Rp {kebutuhanDanaDisplay}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-slate-500">Instrumen</span><span className="font-semibold text-slate-900">{jenisEfek}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-slate-500">Jangka Waktu</span><span className="font-semibold text-slate-900">{jangkaWaktu} Bulan</span></div>
+                <div className="flex justify-between gap-4"><span className="text-slate-500">Dokumen Dipilih</span><span className="font-semibold text-slate-900">{Object.values(documentNames).filter(Boolean).length} dari {documentSlots.length}</span></div>
+                <p className="border-t border-slate-200 pt-3 leading-relaxed text-slate-500">{selectedDocumentSummary || "Belum ada dokumen dipilih. Anda tetap bisa mengirim pengajuan dummy atau kembali ke tahap dokumen."}</p>
+              </div>
+              <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
+                <button type="button" onClick={() => setCurrentStep(3)} className="px-6 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">← Kembali</button>
+                <div className="flex items-center gap-3">
+                  <button type="submit" onClick={() => setActionType("save_draft")} disabled={isPending} className="px-4 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">Simpan Sementara</button>
+                  <button type="submit" onClick={() => setActionType("submit")} disabled={isPending} className="px-8 py-3 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-semibold transition cursor-pointer shadow-xs flex items-center gap-2">{isPending ? <span>Menyimpan...</span> : <><span>Kirim Pengajuan</span><span>→</span></>}</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================= STEP 4: KONFIRMASI TERSIMPAN (FLOWCHART US-02) ================= */}
+          {currentStep === 4 && state?.success && !state.data?.isDraft && (
             <div className="py-8 text-center space-y-6">
               <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-2xl mx-auto shadow-xs">
                 ✓
@@ -537,6 +542,10 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                 <div className="flex justify-between">
                   <span className="text-slate-500">Kebutuhan Dana:</span>
                   <span className="font-bold text-[#5170FF]">Rp {kebutuhanDanaDisplay}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Dokumen Dipilih:</span>
+                  <span className="font-semibold text-black">{Object.values(documentNames).filter(Boolean).length} dari {documentSlots.length}</span>
                 </div>
               </div>
 

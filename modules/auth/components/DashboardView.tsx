@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { resendOtpAction, logoutAction } from "@/modules/auth/actions";
 import DisclaimerBanner from "./DisclaimerBanner";
 import DocumentModal from "./DocumentModal";
-import KtpVerificationCard from "./KtpVerificationCard";
 import {
   UserProfile,
   BusinessProfileRecord,
@@ -28,6 +27,7 @@ export default function DashboardView({
   user,
   profile,
   aggregatedDocs: initialDocs,
+  matchmaking,
   metrics: initialMetrics,
   hasConsent: initialConsent,
 }: Props) {
@@ -92,6 +92,21 @@ export default function DashboardView({
   const sektorDisplay = profile?.sektor || "F&B";
   const badanHukumDisplay = profile?.badan_hukum || "PT";
   const instrumenDisplay = profile?.jenis_efek || "Saham";
+  const firstName = user.nama?.split(" ")[0] || "Pengguna";
+  const topPlatform = matchmaking[0];
+  const checklistPercent = initialMetrics.persentaseSelesai || (initialMetrics.totalDokumen ? Math.round((initialMetrics.dokumenLengkap / initialMetrics.totalDokumen) * 100) : 0);
+  const scoreRingStyle = { background: `conic-gradient(#5170FF ${Math.min(100, Math.max(0, initialMetrics.overallScore)) * 3.6}deg, #E2E8F0 0deg)` };
+  const legalDocs = initialDocs.filter((doc) => doc.kategori === "Legalitas");
+  const legalValidCount = legalDocs.filter((doc) => doc.statusKurasi === "Lengkap & Valid").length;
+  const financeNeedsRevision = initialDocs.some((doc) => doc.kategori === "Keuangan" && doc.statusKurasi === "Perlu Revisi") || initialMetrics.dokumenRevisi > 0;
+  const prospectusUploaded = initialDocs.some((doc) => (doc.kategori === "Prospektus" || doc.nama.toLowerCase().includes("prospektus")) && doc.uploaded);
+  const journeySteps = [
+    { title: "Profil usaha", desc: profile ? "Selesai" : "Lengkapi profil", done: Boolean(profile) },
+    { title: "Penilaian AI", desc: `Selesai - skor ${initialMetrics.overallScore}`, done: true },
+    { title: "Pilih penyelenggara", desc: topPlatform ? `Dipilih: ${topPlatform.nama}` : "Belum dipilih", done: Boolean(topPlatform) },
+    { title: "Lengkapi dokumen", desc: `Sedang berjalan - ${initialMetrics.dokumenLengkap} dari ${initialMetrics.totalDokumen}`, done: false },
+    { title: "Ajukan di penyelenggara", desc: "Terbuka setelah dokumen siap", done: false },
+  ];
 
   return (
     <div className="min-h-screen bg-[#F0F4FA] text-slate-800 font-sans pb-20">
@@ -116,7 +131,6 @@ export default function DashboardView({
 
             {/* Nav links */}
             <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-              <Link href="/dashboard" className="hover:text-[#5170FF] transition">Dashboard</Link>
               <Link href="/checklist" className="hover:text-[#5170FF] transition">Dokumen</Link>
               <Link
                 href="/dashboard"
@@ -157,16 +171,31 @@ export default function DashboardView({
       </header>
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-        <KtpVerificationCard />
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5170FF]">Menu Awal Dashboard</p>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {[{label:"Dashboard",href:"/dashboard"},{label:"Dokumen",href:"/checklist"},{label:"Kecocokan",href:"/matchmaking"},{label:"Penyelenggara",href:"/penyelenggara"},{label:"Profil & Akun",href:"/profile"}].map((item) => (
-              <Link key={item.href} href={item.href} className="rounded-2xl border border-blue-100 bg-blue-50/60 px-3 py-3 text-center text-xs font-extrabold text-[#0D2063] transition hover:-translate-y-0.5 hover:bg-blue-100">{item.label}</Link>
-            ))}
-          </div>
-        </section>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <aside className="hidden lg:block">
+            <div className="sticky top-24 space-y-5">
+              <Link href="/assessment" className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-extrabold text-[#0D2063] shadow-sm transition hover:border-blue-200 hover:bg-blue-50">
+                <span>Nilai Dokumen dengan AI</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0D2063] text-white">✦</span>
+              </Link>
+              <nav className="space-y-1.5 text-sm font-semibold text-slate-600">
+                <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl bg-blue-50 px-4 py-3 text-[#0D2063]"><span>▦</span>Dasbor</Link>
+                <Link href="/checklist" className="flex items-center justify-between rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>☑</span>Checklist</span>{initialMetrics.dokumenRevisi + initialMetrics.dokumenKosong > 0 && <span className="rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-slate-900">{initialMetrics.dokumenRevisi + initialMetrics.dokumenKosong}</span>}</Link>
+                <Link href="/assessment" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>✦</span>Penilaian AI</Link>
+                <Link href="/penyelenggara" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▤</span>Penyelenggara</Link>
+                <div className="flex items-center justify-between rounded-2xl px-4 py-3 text-slate-400"><span className="flex items-center gap-3"><span>♡</span>Pendampingan</span><span>🔒</span></div>
+                <Link href="/#pricing" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▣</span>Paket Layanan</Link>
+              </nav>
+              <div className="rounded-3xl border border-blue-100 bg-blue-50 p-5 text-center">
+                <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Paket Premium</p>
+                <h3 className="mt-3 text-sm font-black text-[#0D2063]">Butuh didampingi konsultan?</h3>
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Upgrade ke CONSULTING untuk pendampingan onboarding.</p>
+                <Link href="/#pricing" className="mt-4 block rounded-xl bg-[#0D2063] px-4 py-2.5 text-xs font-bold text-white">Lihat Paket</Link>
+              </div>
+            </div>
+          </aside>
+          <div className="min-w-0 space-y-6">
 
         
         {/* Banner W-VE.1: Verifikasi OTP Alert jika belum terverifikasi */}
@@ -208,26 +237,17 @@ export default function DashboardView({
             </div>
           </div>
         )}
-
-        {/* 2. SUB-HEADER: Breadcrumb & Title (Persis Mockup Baru) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="text-[11px] font-semibold text-slate-400 mb-0.5">
-              <span>Dasbor</span> <span className="mx-1">/</span> <span className="text-[#5170FF]">Progres Persiapan</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Ringkasan Progres Persiapan
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Pantau kesiapan usaha Anda dan selesaikan langkah berikutnya menuju kurasi SCF.
-            </p>
+            <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Halo, {firstName}</h1>
+            <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">Terakhir diperbarui: 24 Nov 2026</p>
           </div>
-
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 self-start sm:self-center font-medium bg-white px-3 py-1.5 rounded-xl border border-slate-200/80 shadow-2xs">
-            <span>📅</span>
-            <span>Terakhir diperbarui: 24 Nov 2026</span>
+          <div className="flex items-center gap-2 self-start rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-[10px] font-black text-[#5170FF]">{firstName.slice(0, 2).toUpperCase()}</span>
+            <span className="max-w-[140px] truncate">{user.nama}</span>
           </div>
         </div>
+
 
         {/* 3. PROFILE BANNER CARD: Usaha & Skor Kesiapan SCF (Persis Mockup Baru) */}
         <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -248,7 +268,7 @@ export default function DashboardView({
               </div>
 
               {/* Target, Instrumen, Tahap */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-10 mt-3 pt-3 border-t border-slate-100 text-xs">
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-8 mt-3 pt-3 border-t border-slate-100 text-xs">
                 <div>
                   <span className="block text-[10px] font-medium text-slate-400">Target Pendanaan</span>
                   <strong className="text-slate-900 font-bold">{kebutuhanDanaDisplay}</strong>
@@ -261,65 +281,72 @@ export default function DashboardView({
                   <span className="block text-[10px] font-medium text-slate-400">Tahap Persiapan</span>
                   <strong className="text-slate-900 font-bold">Pra-Kurasi</strong>
                 </div>
+                <div>
+                  <span className="block text-[10px] font-medium text-slate-400">Tujuan pengajuan</span>
+                  <strong className="text-slate-900 font-bold">{topPlatform?.nama || "Bizhare"}</strong>
+                </div>
               </div>
             </div>
           </div>
-
-          {/* Right Side: Skor Kesiapan SCF & Status Kelayakan */}
-          <div className="flex items-center gap-6 sm:gap-8 border-t lg:border-t-0 lg:border-l border-slate-200/80 pt-4 lg:pt-0 lg:pl-8 self-stretch lg:self-auto justify-between lg:justify-end">
-            <div className="w-40 sm:w-48">
-              <span className="block text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-1">
-                Skor Kesiapan SCF
-              </span>
-              <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-black text-slate-900 tracking-tight">
-                  {initialMetrics.overallScore}
-                </span>
-                <span className="text-xs font-bold text-slate-400">/100</span>
-              </div>
-              <div className="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
-                <div
-                  className="h-full bg-[#5170FF] rounded-full"
-                  style={{ width: `${initialMetrics.overallScore}%` }}
-                />
+          <div className="flex items-center gap-5 border-t border-slate-200/80 pt-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div className="relative h-28 w-28 shrink-0 rounded-full p-2" style={scoreRingStyle}>
+              <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-white text-center shadow-inner">
+                <span className="text-3xl font-black leading-none text-slate-900">{initialMetrics.overallScore}</span>
+                <span className="text-[10px] font-bold text-slate-400">/100</span>
               </div>
             </div>
-
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-300">
-                <span>✔</span> <span>{initialMetrics.statusKelayakan}</span>
-              </span>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Skor Kesiapan SCF</span>
+              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700"><span>✔</span><span>{initialMetrics.statusKelayakan}</span></span>
             </div>
           </div>
         </div>
+
+        <section className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="text-base font-bold text-slate-900">Perjalanan menuju pengajuan</h3>
+            <span className="text-[11px] font-semibold text-slate-400">Langkah 4 dari 5</span>
+          </div>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            {journeySteps.map((step, index) => (
+              <div key={step.title} className={`rounded-2xl border p-3 ${index === 3 ? "border-amber-200 bg-amber-50" : "border-slate-100 bg-[#FBFDFF]"}`}>
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                  <span className={step.done ? "text-emerald-600" : "text-slate-400"}>{step.done ? "✓" : index + 1}</span>
+                  <span>{step.title}</span>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* 4. EMPAT KARTU STATISTIK (Persis Mockup Baru) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
           {/* Card 1: Dokumen Lengkap */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs flex items-center gap-4">
-            <div className="w-11 h-11 rounded-2xl bg-blue-50 text-[#5170FF] flex items-center justify-center shrink-0">
+          <div className="bg-[#0D2063] text-white rounded-2xl p-5 border border-[#0D2063] shadow-sm flex items-center gap-4">
+            <div className="w-11 h-11 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
             <div>
-              <span className="block text-[11px] font-medium text-slate-400">Dokumen lengkap</span>
-              <div className="text-base font-black text-slate-900 mt-0.5">
+              <span className="block text-[11px] font-medium text-blue-100">Dokumen lengkap</span>
+              <div className="text-base font-black text-white mt-0.5">
                 {initialMetrics.dokumenLengkap} dari {initialMetrics.totalDokumen} berkas
               </div>
             </div>
           </div>
 
           {/* Card 2: Perlu Revisi */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs flex items-center gap-4">
-            <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+          <div className="bg-amber-300 rounded-2xl p-5 border border-amber-300 shadow-sm flex items-center gap-4">
+            <div className="w-11 h-11 rounded-2xl bg-white/50 text-amber-700 flex items-center justify-center shrink-0">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
             <div>
-              <span className="block text-[11px] font-medium text-slate-400">Perlu revisi</span>
+              <span className="block text-[11px] font-medium text-amber-800">Perlu revisi</span>
               <div className="text-base font-black text-slate-900 mt-0.5">
                 {initialMetrics.dokumenRevisi} berkas
               </div>
@@ -327,16 +354,16 @@ export default function DashboardView({
           </div>
 
           {/* Card 3: Kecocokan Platform */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs flex items-center gap-4">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <div className="bg-[#5170FF] text-white rounded-2xl p-5 border border-[#5170FF] shadow-sm flex items-center gap-4">
+            <div className="w-11 h-11 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
               </svg>
             </div>
             <div>
-              <span className="block text-[11px] font-medium text-slate-400">Kecocokan platform</span>
-              <div className="text-base font-black text-slate-900 mt-0.5">
-                {initialMetrics.topMatchRate}% <span className="text-xs font-normal text-slate-400">({initialMetrics.platformCocokCount} platform)</span>
+              <span className="block text-[11px] font-medium text-blue-100">Kecocokan platform</span>
+              <div className="text-base font-black text-white mt-0.5">
+                {initialMetrics.topMatchRate}% <span className="text-xs font-normal text-blue-100">({initialMetrics.platformCocokCount} platform)</span>
               </div>
             </div>
           </div>
@@ -351,12 +378,23 @@ export default function DashboardView({
             <div>
               <span className="block text-[11px] font-medium text-slate-400">Estimasi menuju kurasi</span>
               <div className="text-base font-black text-slate-900 mt-0.5">
-                2 minggu
+                {initialMetrics.estimasiWaktuSiap || "2 minggu"}
               </div>
-              <span className="text-[10px] text-slate-400">setelah revisi laporan</span>
+              <span className="text-[10px] text-slate-400">Estimasi menuju kurasi</span>
             </div>
           </div>
         </div>
+
+        <section>
+          <h3 className="mb-3 text-base font-bold text-slate-900">Akses cepat</h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Link href="/assessment" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Nilai dengan AI</p><p className="mt-1 text-[11px] text-slate-500">Nilai ulang dokumen Anda</p></Link>
+            <Link href="/checklist" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Contoh & template</p><p className="mt-1 text-[11px] text-slate-500">Unduh format dokumen</p></Link>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-slate-400"><p className="text-xs font-black">Pendampingan 🔒</p><p className="mt-1 text-[11px]">Butuh paket CONSULTING</p></div>
+            <Link href="/#pricing" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Bandingkan paket</p><p className="mt-1 text-[11px] text-slate-500">Lihat fitur tiap paket</p></Link>
+          </div>
+        </section>
+
 
         {/* 5. DUA KARTU UTAMA BERDAMPINGAN: Checklist Kesiapan & Langkah Berikutnya (Persis Mockup Baru) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -370,12 +408,12 @@ export default function DashboardView({
                 </svg>
                 <h3 className="text-base font-bold text-slate-900">Checklist Kesiapan Usaha</h3>
               </div>
-              <span className="text-xs font-bold text-slate-500">50%</span>
+              <span className="flex items-center gap-3"><Link href="/checklist" className="text-xs font-bold text-[#5170FF] hover:underline">Lihat semua</Link><span className="text-xs font-bold text-slate-500">{checklistPercent}%</span></span>
             </div>
 
             {/* Progress bar */}
             <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-              <div className="h-full bg-[#5170FF] rounded-full w-1/2" />
+              <div className="h-full bg-[#5170FF] rounded-full" style={{ width: `${checklistPercent}%` }} />
             </div>
 
             {/* Checklist Items */}
@@ -393,7 +431,7 @@ export default function DashboardView({
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-slate-900">Legalitas usaha</span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
-                        ✔ Lengkap
+                        {legalValidCount} dari {legalDocs.length || 3}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-400 mt-0.5">
@@ -425,7 +463,7 @@ export default function DashboardView({
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-slate-900">Laporan keuangan</span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
-                        ⚠ Perlu revisi
+                        {financeNeedsRevision ? "⚠ Perlu revisi" : "✔ Lengkap"}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-400 mt-0.5">
@@ -457,7 +495,7 @@ export default function DashboardView({
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-slate-900">Dokumen prospektus</span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
-                        • Belum dimulai
+                        {prospectusUploaded ? "✔ Terunggah" : "• Belum dimulai"}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-400 mt-0.5">
@@ -552,77 +590,40 @@ export default function DashboardView({
           </div>
 
         </div>
-
-        {/* 6. AKTIVITAS TERBARU (Persis Mockup Baru) */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <svg className="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <h3 className="text-base font-bold text-slate-900">Aktivitas Terbaru</h3>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <section className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm lg:col-span-7">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">Aktivitas terbaru</h3>
+              <button type="button" onClick={() => document.getElementById("document-table")?.scrollIntoView({ behavior: "smooth" })} className="text-xs font-semibold text-[#5170FF] hover:underline">Lihat semua</button>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                const el = document.getElementById("document-table");
-                el?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="text-xs font-semibold text-[#5170FF] hover:underline cursor-pointer"
-            >
-              Lihat semua aktivitas &gt;
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            
-            {/* Tile 1: Arus kas perlu revisi */}
-            <div className="p-4 rounded-2xl border border-slate-100 bg-[#FBFDFF] flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#5170FF] flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-800 leading-snug">
-                  Laporan arus kas ditandai perlu revisi
-                </p>
-                <span className="text-[10px] text-slate-400">10 Nov 2026</span>
-              </div>
+            <div className="mt-5 space-y-4 text-xs">
+              <div className="flex gap-3"><span className="mt-1 h-2 w-2 rounded-full bg-amber-400" /><div><p className="font-bold text-slate-800">Laporan arus kas ditandai perlu revisi</p><p className="text-slate-400">10 Nov 2026</p></div></div>
+              <div className="flex gap-3"><span className="mt-1 h-2 w-2 rounded-full bg-emerald-500" /><div><p className="font-bold text-slate-800">Akta pendirian dinyatakan valid</p><p className="text-slate-400">10 Nov 2026</p></div></div>
+              <div className="flex gap-3"><span className="mt-1 h-2 w-2 rounded-full bg-emerald-500" /><div><p className="font-bold text-slate-800">NIB berhasil diverifikasi</p><p className="text-slate-400">08 Nov 2026</p></div></div>
             </div>
-
-            {/* Tile 2: NIB berhasil diverifikasi */}
-            <div className="p-4 rounded-2xl border border-slate-100 bg-[#FBFDFF] flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-800 leading-snug">
-                  NIB berhasil diverifikasi
-                </p>
-                <span className="text-[10px] text-slate-400">08 Nov 2026</span>
-              </div>
+          </section>
+          <section className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm lg:col-span-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">Penyelenggara cocok</h3>
+              <Link href="/penyelenggara" className="text-xs font-semibold text-[#5170FF] hover:underline">Lihat semua</Link>
             </div>
-
-            {/* Tile 3: Akta pendirian dinyatakan valid */}
-            <div className="p-4 rounded-2xl border border-slate-100 bg-[#FBFDFF] flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#5170FF] flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-800 leading-snug">
-                  Akta pendirian dinyatakan valid
-                </p>
-                <span className="text-[10px] text-slate-400">10 Nov 2026</span>
-              </div>
+            <div className="mt-5 space-y-4">
+              {matchmaking.slice(0, 3).map((platform, index) => (
+                <div key={platform.id} className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[11px] font-black text-[#5170FF]">{platform.nama.slice(0, 2).toUpperCase()}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2"><p className="truncate text-xs font-bold text-slate-900">{platform.nama}</p>{index === 0 && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-600">Tujuan Anda</span>}</div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#5170FF]" style={{ width: `${platform.persentaseKecocokan}%` }} /></div>
+                  </div>
+                  <span className="text-xs font-black text-slate-900">{platform.persentaseKecocokan}%</span>
+                </div>
+              ))}
+              {matchmaking.length === 0 && <p className="text-xs leading-relaxed text-slate-500">Lengkapi profil usaha untuk melihat rekomendasi penyelenggara.</p>}
             </div>
-
-          </div>
+          </section>
         </div>
+
+
 
         {/* 7. TABEL PELACAKAN DOKUMEN RINCI (Document Tracking - US-04) */}
         <div id="document-table" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
@@ -800,6 +801,8 @@ export default function DashboardView({
         {/* Footer info persis mockup */}
         <div className="text-center text-xs text-slate-400 pt-4">
           © 2026 SCOUT. Hak cipta dilindungi.
+        </div>
+          </div>
         </div>
       </main>
 

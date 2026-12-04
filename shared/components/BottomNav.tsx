@@ -72,7 +72,7 @@ export default function BottomNav({ user }: BottomNavProps) {
   const authMenuItems = [
     {
       id: "dashboard",
-      label: "Dashboard",
+      label: "Dasbor",
       href: "/dashboard",
       icon: (active: boolean) => (
         <svg className={`w-5 h-5 ${active ? "text-[#5170FF]" : "text-slate-400"}`} fill={active ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor">
