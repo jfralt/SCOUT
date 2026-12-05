@@ -137,10 +137,10 @@ export default function ReadinessScoreView({
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span>Siap Mendaftar</span>
+                  <span>{assessment.skor >= 75 ? "Siap Mendaftar" : assessment.skor >= 50 ? "Butuh Perbaikan" : "Belum Siap"}</span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-sm leading-relaxed">
-                  Dokumen Anda sudah cukup baik! Namun, masih ada beberapa bagian yang perlu diperbaiki.
+                  {assessment.skor >= 75 ? "Dokumen Anda sudah cukup baik! Namun, masih ada beberapa bagian yang perlu diperbaiki." : assessment.skor >= 50 ? "Dokumen Anda hampir siap. Lengkapi bagian yang masih perlu diperbaiki." : "Dokumen Anda belum siap. Lengkapi profil dan unggah dokumen persyaratan."}
                 </p>
               </div>
             </div>
