@@ -240,6 +240,7 @@ export interface DashboardMetric {
   platformCocokCount: number;
   topMatchRate: number;
   estimasiWaktuSiap: string;
+  hasAssessment?: boolean;
 }
 
 export interface AssessmentResultData {

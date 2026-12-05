@@ -65,9 +65,9 @@ export default function DashboardView({
 
   // Quick action from Langkah Berikutnya
   const handleOpenPriorityDocument = () => {
-    const docToFix = initialDocs.find(
-      (d) => d.statusKurasi === "Perlu Revisi" || d.kategori === "Keuangan"
-    ) || initialDocs[0];
+    const docToFix = initialDocs.find((d) => d.statusKurasi === "Perlu Revisi")
+      || initialDocs.find((d) => !d.uploaded)
+      || initialDocs[0];
     if (docToFix) {
       handleOpenDetail(docToFix);
     }
@@ -86,12 +86,12 @@ export default function DashboardView({
   // Format Nilai Mata Uang
   const kebutuhanDanaDisplay = profile?.kebutuhan_dana
     ? `Rp${profile.kebutuhan_dana.toLocaleString("id-ID")}`
-    : "Rp2.500.000.000";
+    : "Belum diisi";
 
-  const namaBisnisDisplay = profile?.nama_bisnis || "PT Kopi Nusantara Sejahtera";
-  const sektorDisplay = profile?.sektor || "F&B";
-  const badanHukumDisplay = profile?.badan_hukum || "PT";
-  const instrumenDisplay = profile?.jenis_efek || "Saham";
+  const namaBisnisDisplay = profile?.nama_bisnis || "Usaha Anda";
+  const sektorDisplay = profile?.sektor || "Sektor belum diisi";
+  const badanHukumDisplay = profile?.badan_hukum || "-";
+  const instrumenDisplay = profile?.jenis_efek || "-";
   const firstName = user.nama?.split(" ")[0] || "Pengguna";
   const topPlatform = matchmaking[0];
   const checklistPercent = initialMetrics.persentaseSelesai || (initialMetrics.totalDokumen ? Math.round((initialMetrics.dokumenLengkap / initialMetrics.totalDokumen) * 100) : 0);
@@ -100,12 +100,24 @@ export default function DashboardView({
   const legalValidCount = legalDocs.filter((doc) => doc.statusKurasi === "Lengkap & Valid").length;
   const financeNeedsRevision = initialDocs.some((doc) => doc.kategori === "Keuangan" && doc.statusKurasi === "Perlu Revisi") || initialMetrics.dokumenRevisi > 0;
   const prospectusUploaded = initialDocs.some((doc) => (doc.kategori === "Prospektus" || doc.nama.toLowerCase().includes("prospektus")) && doc.uploaded);
+  const chosenPlatform = matchmaking.find((m) => m.id === profile?.platform_tujuan_id);
+  const docsComplete = initialMetrics.dokumenKosong === 0 && initialMetrics.dokumenRevisi === 0 && initialMetrics.totalDokumen > 0;
+  const financeDocs = initialDocs.filter((doc) => doc.kategori === "Keuangan");
+  const financeUploaded = financeDocs.filter((doc) => doc.uploaded).length;
+  const activityItems = initialDocs
+    .filter((doc) => doc.uploaded)
+    .slice(0, 5)
+    .map((doc) => ({
+      text: doc.statusKurasi === "Perlu Revisi" ? `${doc.nama} ditandai perlu revisi` : `${doc.nama} berhasil diunggah`,
+      date: doc.terakhirDiperbaharui || "-",
+      revisi: doc.statusKurasi === "Perlu Revisi",
+    }));
   const journeySteps = [
-    { title: "Profil usaha", desc: profile ? "Selesai" : "Lengkapi profil", done: Boolean(profile) },
-    { title: "Penilaian AI", desc: `Selesai - skor ${initialMetrics.overallScore}`, done: true },
-    { title: "Pilih penyelenggara", desc: topPlatform ? `Dipilih: ${topPlatform.nama}` : "Belum dipilih", done: Boolean(topPlatform) },
-    { title: "Lengkapi dokumen", desc: `Sedang berjalan - ${initialMetrics.dokumenLengkap} dari ${initialMetrics.totalDokumen}`, done: false },
-    { title: "Ajukan di penyelenggara", desc: "Terbuka setelah dokumen siap", done: false },
+    { title: "Profil usaha", desc: profile && !profile.status_draf ? "Selesai" : "Lengkapi profil", done: Boolean(profile && !profile.status_draf) },
+    { title: "Penilaian AI", desc: initialMetrics.hasAssessment ? `Selesai - skor ${initialMetrics.overallScore}` : "Belum dinilai", done: Boolean(initialMetrics.hasAssessment) },
+    { title: "Pilih penyelenggara", desc: chosenPlatform ? `Dipilih: ${chosenPlatform.nama}` : "Belum dipilih", done: Boolean(chosenPlatform) },
+    { title: "Lengkapi dokumen", desc: docsComplete ? "Semua dokumen lengkap" : `Sedang berjalan - ${initialMetrics.dokumenLengkap} dari ${initialMetrics.totalDokumen} lengkap`, done: docsComplete },
+    { title: "Ajukan di penyelenggara", desc: docsComplete ? "Dokumen siap diajukan" : "Terbuka setelah dokumen siap", done: false },
   ];
 
   return (
@@ -391,7 +403,7 @@ export default function DashboardView({
           <h3 className="mb-3 text-base font-bold text-slate-900">Akses cepat</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Link href="/assessment" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Nilai dengan AI</p><p className="mt-1 text-[11px] text-slate-500">Nilai ulang dokumen Anda</p></Link>
-            <Link href="/checklist" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Contoh & template</p><p className="mt-1 text-[11px] text-slate-500">Unduh format dokumen</p></Link>
+            <Link href="/template" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Contoh & template</p><p className="mt-1 text-[11px] text-slate-500">Unduh format dokumen</p></Link>
             <Link href="/paket#pendampingan" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Pendampingan 🔒</p><p className="mt-1 text-[11px] text-slate-500">Lihat paket Konsultan</p></Link>
             <Link href="/paket" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Bandingkan paket</p><p className="mt-1 text-[11px] text-slate-500">Lihat fitur tiap paket</p></Link>
           </div>
@@ -437,7 +449,7 @@ export default function DashboardView({
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-400 mt-0.5">
-                      Akta pendirian, NIB, dan SKDU tervalidasi
+                      {legalValidCount} dari {legalDocs.length} dokumen legalitas terunggah
                     </p>
                   </div>
                 </div>
@@ -465,11 +477,11 @@ export default function DashboardView({
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-slate-900">Laporan keuangan</span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
-                        {financeNeedsRevision ? "⚠ Perlu revisi" : "✔ Lengkap"}
+                        {financeNeedsRevision ? "⚠ Perlu revisi" : financeUploaded > 0 ? "✔ Terunggah" : "• Belum diunggah"}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-400 mt-0.5">
-                      Perincian utang jangka pendek dan rekonsiliasi kas
+                      {financeUploaded} dari {financeDocs.length} dokumen keuangan terunggah
                     </p>
                   </div>
                 </div>
@@ -538,7 +550,7 @@ export default function DashboardView({
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-slate-900">Revisi laporan keuangan</h4>
+                      <h4 className="text-xs font-bold text-slate-900">{initialMetrics.dokumenRevisi > 0 ? "Revisi dokumen" : docsComplete ? "Dokumen lengkap" : "Unggah dokumen berikutnya"}</h4>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                         Prioritas saat ini
                       </span>
@@ -549,7 +561,7 @@ export default function DashboardView({
                         onClick={handleOpenPriorityDocument}
                         className="px-4 py-2 bg-[#5170FF] hover:bg-blue-600 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs flex items-center gap-1.5"
                       >
-                        <span>Perbaiki dokumen</span>
+                        <span>{initialMetrics.dokumenRevisi > 0 ? "Perbaiki dokumen" : "Lihat dokumen"}</span>
                         <span>&gt;</span>
                       </button>
                     </div>
@@ -562,9 +574,9 @@ export default function DashboardView({
                     2
                   </div>
                   <div className="flex items-center justify-between flex-1">
-                    <span className="text-xs text-slate-700 font-medium">Lengkapi prospektus usaha</span>
+                    <span className="text-xs text-slate-700 font-medium">{prospectusUploaded ? "Prospektus sudah terunggah" : "Lengkapi prospektus usaha"}</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-500 font-medium">
-                      Berikutnya
+                      {prospectusUploaded ? "Selesai" : "Berikutnya"}
                     </span>
                   </div>
                 </div>
@@ -577,7 +589,7 @@ export default function DashboardView({
                   <div className="flex items-center justify-between flex-1">
                     <span className="text-xs text-slate-700 font-medium">Tinjau rekomendasi platform</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-500 font-medium">
-                      Setelah dokumen siap
+                      {docsComplete ? "Siap ditinjau" : "Setelah dokumen siap"}
                     </span>
                   </div>
                 </div>
@@ -587,7 +599,7 @@ export default function DashboardView({
             {/* Bottom Tip */}
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-[11px] text-slate-500 leading-relaxed flex items-start gap-2">
               <span className="text-slate-400 text-xs">ⓘ</span>
-              <span>Selesaikan dokumen revisi agar proses kurasi dapat dilanjutkan.</span>
+              <span>{initialMetrics.dokumenRevisi > 0 ? "Selesaikan dokumen revisi agar proses kurasi dapat dilanjutkan." : docsComplete ? "Semua dokumen sudah lengkap, lanjutkan ke pengajuan." : "Unggah dokumen yang belum lengkap agar checklist dan skor ikut terbarui."}</span>
             </div>
           </div>
 
@@ -599,9 +611,11 @@ export default function DashboardView({
               <button type="button" onClick={() => document.getElementById("document-table")?.scrollIntoView({ behavior: "smooth" })} className="text-xs font-semibold text-[#5170FF] hover:underline">Lihat semua</button>
             </div>
             <div className="mt-5 space-y-4 text-xs">
-              <div className="flex gap-3"><span className="mt-1 h-2 w-2 rounded-full bg-amber-400" /><div><p className="font-bold text-slate-800">Laporan arus kas ditandai perlu revisi</p><p className="text-slate-400">10 Nov 2026</p></div></div>
-              <div className="flex gap-3"><span className="mt-1 h-2 w-2 rounded-full bg-emerald-500" /><div><p className="font-bold text-slate-800">Akta pendirian dinyatakan valid</p><p className="text-slate-400">10 Nov 2026</p></div></div>
-              <div className="flex gap-3"><span className="mt-1 h-2 w-2 rounded-full bg-emerald-500" /><div><p className="font-bold text-slate-800">NIB berhasil diverifikasi</p><p className="text-slate-400">08 Nov 2026</p></div></div>
+              {activityItems.length > 0 ? activityItems.map((item, i) => (
+                <div key={i} className="flex gap-3"><span className={`mt-1 h-2 w-2 rounded-full ${item.revisi ? "bg-amber-400" : "bg-emerald-500"}`} /><div><p className="font-bold text-slate-800">{item.text}</p><p className="text-slate-400">{item.date}</p></div></div>
+              )) : (
+                <p className="text-slate-400">Belum ada aktivitas. Unggah dokumen pertama Anda, aktivitas akan muncul di sini.</p>
+              )}
             </div>
           </section>
           <section className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm lg:col-span-5">

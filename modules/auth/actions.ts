@@ -22,6 +22,9 @@ import {
   getAggregatedUserDocuments,
   calculatePlatformMatchmaking,
   computeDashboardMetrics,
+  getLatestUserAssessment,
+  runAiDocumentAssessment,
+  getUserDocuments,
 } from "./utils/db";
 import { setSessionCookie, clearSessionCookie, getSessionUser } from "./utils/session";
 import {
@@ -939,6 +942,13 @@ export async function getMyDashboardDataAction(): Promise<{
     const aggregatedDocs = await syncDocsWithCookie(user.id);
     const matchmaking = calculatePlatformMatchmaking(profile);
     const metrics = computeDashboardMetrics(profile, aggregatedDocs, matchmaking);
+    let assessment = getLatestUserAssessment(user.id);
+    const latestDocTime = getUserDocuments(user.id).reduce((max, d) => (d.diperbarui_pada && d.diperbarui_pada > max ? d.diperbarui_pada : max), "");
+    if (assessment && latestDocTime && latestDocTime > assessment.selesaiPada) {
+      assessment = runAiDocumentAssessment(user.id);
+    }
+    metrics.hasAssessment = Boolean(assessment);
+    if (assessment) metrics.overallScore = assessment.skor;
     const { hasConsent } = await getEffectiveConsent(user.id, "pemrosesan_data_pribadi");
     return { profile, aggregatedDocs, matchmaking, metrics, hasConsent };
   } catch {
@@ -1108,31 +1118,11 @@ export async function triggerAiAssessmentAction(): Promise<{
 
   let result: AssessmentResultData | null = null;
   try {
-    const { runAiDocumentAssessment } = await import("./utils/db");
+    await syncDocsWithCookie(user.id);
     result = runAiDocumentAssessment(user.id);
   } catch (err) {
-    console.warn("Notice runAiDocumentAssessment fallback:", err);
-    result = {
-      id: `assess-${user.id}`,
-      userId: user.id,
-      status: "selesai",
-      skor: 78,
-      kategori: "Siap Mendaftar",
-      statusTinjauan: "Siap Mendaftar",
-      dibuatPada: new Date().toISOString(),
-      selesaiPada: new Date().toISOString(),
-      details: [
-        { id: "d1", namaKategori: "Profil Usaha", skorDokumen: 88, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan sesuai format.", saran: "Pertahankan profil usaha terkini." },
-        { id: "d2", namaKategori: "Legalitas Usaha", skorDokumen: 92, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan valid.", saran: "Seluruh izin operasional dan KBLI telah terverifikasi." },
-        { id: "d3", namaKategori: "Rencana Usaha", skorDokumen: 58, statusDokumen: "Perlu Diperbaiki", temuan: "Mohon lengkapi bagian strategi bisnis dan proyeksi keuangan secara lebih rinci.", saran: "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda." },
-        { id: "d4", namaKategori: "Laporan Keuangan", skorDokumen: 82, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan sesuai format.", saran: "Neraca dan laba rugi terstruktur rapi." },
-      ],
-      needsRevisionDoc: {
-        namaKategori: "Rencana Usaha",
-        keterangan: "Mohon lengkapi bagian strategi bisnis dan proyeksi keuangan secara lebih rinci.",
-        rekomendasiAi: "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda. Pastikan informasi mencakup strategi pemasaran, proyeksi pertumbuhan, dan rencana pengembangan usaha.",
-      },
-    };
+    console.warn("Notice runAiDocumentAssessment gagal:", err);
+    return { success: false, message: "Penilaian AI belum bisa dijalankan. Coba lagi sebentar." };
   }
 
   revalidatePath("/assessment");
@@ -1166,32 +1156,14 @@ export async function getMyAssessmentResultAction(): Promise<{
 
   let assessment: AssessmentResultData | null = null;
   try {
+    await syncDocsWithCookie(user.id);
     assessment = getLatestUserAssessment(user.id);
-    if (!assessment) {
+    const latestDocTime = getUserDocuments(user.id).reduce((max, d) => (d.diperbarui_pada && d.diperbarui_pada > max ? d.diperbarui_pada : max), "");
+    if (assessment && latestDocTime && latestDocTime > assessment.selesaiPada) {
       assessment = runAiDocumentAssessment(user.id);
     }
   } catch {
-    assessment = {
-      id: `assess-${user.id}`,
-      userId: user.id,
-      status: "selesai",
-      skor: 78,
-      kategori: "Siap Mendaftar",
-      statusTinjauan: "Siap Mendaftar",
-      dibuatPada: new Date().toISOString(),
-      selesaiPada: new Date().toISOString(),
-      details: [
-        { id: "d1", namaKategori: "Profil Usaha", skorDokumen: 88, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan sesuai format.", saran: "Pertahankan profil usaha terkini." },
-        { id: "d2", namaKategori: "Legalitas Usaha", skorDokumen: 92, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan valid.", saran: "Seluruh izin operasional dan KBLI telah terverifikasi." },
-        { id: "d3", namaKategori: "Rencana Usaha", skorDokumen: 58, statusDokumen: "Perlu Diperbaiki", temuan: "Mohon lengkapi bagian strategi bisnis dan proyeksi keuangan secara lebih rinci.", saran: "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda." },
-        { id: "d4", namaKategori: "Laporan Keuangan", skorDokumen: 82, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan sesuai format.", saran: "Neraca dan laba rugi terstruktur rapi." },
-      ],
-      needsRevisionDoc: {
-        namaKategori: "Rencana Usaha",
-        keterangan: "Mohon lengkapi bagian strategi bisnis dan proyeksi keuangan secara lebih rinci.",
-        rekomendasiAi: "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda. Pastikan informasi mencakup strategi pemasaran, proyeksi pertumbuhan, dan rencana pengembangan usaha.",
-      },
-    };
+    assessment = null;
   }
 
   return {
