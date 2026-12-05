@@ -190,7 +190,7 @@ export default function DashboardView({
                 <Link href="/paket" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▣</span>Paket Layanan</Link>
               </nav>
               <div className="rounded-3xl border border-blue-100 bg-blue-50 p-5 text-center">
-                <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Paket Pro</p>
+                <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Paket Konsultan</p>
                 <h3 className="mt-3 text-sm font-black text-[#0D2063]">Butuh didampingi konsultan?</h3>
                 <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Upgrade ke Konsultan untuk pendampingan 1-on-1.</p>
                 <Link href="/paket" className="mt-4 block rounded-xl bg-[#0D2063] hover:bg-[#081545] transition px-4 py-2.5 text-xs font-bold text-white">Lihat Paket</Link>
