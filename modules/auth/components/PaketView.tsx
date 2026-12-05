@@ -19,6 +19,10 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [payment, setPayment] = useState<PackagePayment | null>(null);
   const [paymentMethod, setPaymentMethod] = useState("QRIS");
+  const [payStep, setPayStep] = useState<1 | 2 | 3 | 4>(1);
+  const [pin, setPin] = useState("");
+  const [simulateFail, setSimulateFail] = useState(false);
+  const [payResult, setPayResult] = useState<{ success: boolean; message: string } | null>(null);
 
   useEffect(() => {
     getPendingPackagePaymentAction().then((pending) => {
@@ -35,6 +39,9 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
       const res = await createPackagePaymentAction(tier, billingCycle);
       if (res.success && res.payment) {
         setPayment(res.payment);
+        setPayStep(1);
+        setPin("");
+        setPayResult(null);
         setStatusMsg(res.message);
       } else {
         setStatusMsg(res.message);
@@ -43,23 +50,49 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
   };
 
   const handlePay = () => {
+    if (simulateFail) {
+      setPayResult({ success: false, message: "Pembayaran disimulasikan gagal. Paket belum aktif dan tidak ada saldo yang terpotong." });
+      setPayStep(4);
+      return;
+    }
     startTransition(async () => {
       const res = await confirmPackagePaymentAction(paymentMethod);
       if (res.success && res.tier) {
         setCurrentTier(res.tier);
-        setPayment(null);
-        setStatusMsg(res.message);
+        setPayResult({ success: true, message: res.message });
+        setPayStep(4);
         router.refresh();
       } else {
-        setStatusMsg(res.message);
+        setPayResult({ success: false, message: res.message });
+        setPayStep(4);
       }
     });
+  };
+
+  const handlePinKey = (key: string) => {
+    if (isPending) return;
+    if (key === "reset") { setPin(""); return; }
+    if (key === "del") { setPin((prev) => prev.slice(0, -1)); return; }
+    if (pin.length >= 6) return;
+    const next = pin + key;
+    setPin(next);
+    if (next.length === 6) {
+      setTimeout(() => handlePay(), 250);
+    }
+  };
+
+  const closePaymentPanel = () => {
+    setPayment(null);
+    setPayStep(1);
+    setPin("");
+    setPayResult(null);
+    setSimulateFail(false);
   };
 
   const handleCancelPayment = () => {
     startTransition(async () => {
       const res = await cancelPackagePaymentAction();
-      setPayment(null);
+      closePaymentPanel();
       setStatusMsg(res.message);
     });
   };
@@ -230,26 +263,108 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
                 <h2 className="mt-1 text-xl font-black text-slate-900">{paymentPlanName}</h2>
                 <p className="mt-1 text-xs text-slate-500">Order {payment.id} · Penagihan {payment.billing_cycle}</p>
               </div>
-              <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-bold text-amber-700">Menunggu pembayaran</span>
+              <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-bold text-amber-700">{payStep === 4 && payResult ? (payResult.success ? "Pembayaran berhasil" : "Pembayaran gagal") : "Menunggu pembayaran"}</span>
             </div>
-            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Total bayar</span>
-              <span className="text-lg font-black text-[#0D2063]">Rp {payment.amount.toLocaleString("id-ID")}</span>
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-slate-800">Metode pembayaran</p>
-              {["QRIS", "GoPay", "ShopeePay", "Transfer Bank"].map((method) => (
-                <label key={method} className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 cursor-pointer hover:bg-slate-50">
-                  <input type="radio" name="payment-method" checked={paymentMethod === method} onChange={() => setPaymentMethod(method)} className="accent-[#5170FF]" />
-                  {method}
+            <span className="inline-flex w-fit rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-bold text-[#5170FF]">Tahap {payStep} dari 4 · {payStep === 1 ? "Metode" : payStep === 2 ? "Konfirmasi" : payStep === 3 ? "PIN Transaksi" : "Hasil"}</span>
+
+            {payStep === 1 && (
+              <>
+                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500">Total bayar</span>
+                  <span className="text-lg font-black text-[#0D2063]">Rp {payment.amount.toLocaleString("id-ID")}</span>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-bold text-slate-800">Metode pembayaran</p>
+                  {["QRIS", "GoPay", "ShopeePay", "Transfer Bank"].map((method) => (
+                    <label key={method} className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 cursor-pointer hover:bg-slate-50">
+                      <input type="radio" name="payment-method" checked={paymentMethod === method} onChange={() => setPaymentMethod(method)} className="accent-[#5170FF]" />
+                      {method}
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs leading-relaxed text-slate-500">Simulasi pembayaran prototipe: QRIS, GoPay, ShopeePay, dan Transfer Bank hanya tampilan demo, tidak terhubung ke merchant asli. Paket aktif setelah pembayaran berhasil.</p>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <button type="button" onClick={() => setPayStep(2)} disabled={isPending} className="flex-1 rounded-xl bg-[#5170FF] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#3d57e8] disabled:opacity-60 cursor-pointer">Lanjutkan</button>
+                  <button type="button" onClick={handleCancelPayment} disabled={isPending} className="flex-1 rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">Batalkan</button>
+                </div>
+              </>
+            )}
+
+            {payStep === 2 && (
+              <>
+                <div className="rounded-2xl bg-blue-50 border border-blue-100 p-5 text-center">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Nominal Transaksi</p>
+                  <p className="mt-1 text-3xl font-black text-[#0D2063]">Rp {payment.amount.toLocaleString("id-ID")}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 p-4 space-y-2.5 text-sm">
+                  <p className="font-black text-slate-900">Rincian Transaksi</p>
+                  <div className="flex justify-between"><span className="text-slate-500">Paket</span><span className="font-bold text-slate-800">{paymentPlanName}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Penagihan</span><span className="font-bold text-slate-800">{payment.billing_cycle}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Metode</span><span className="font-bold text-slate-800">{paymentMethod}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Order</span><span className="font-bold text-slate-800">{payment.id}</span></div>
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <button type="button" onClick={() => setPayStep(1)} disabled={isPending} className="flex-1 rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">Kembali</button>
+                  <button type="button" onClick={() => { setPin(""); setPayStep(3); }} disabled={isPending} className="flex-1 rounded-xl bg-[#5170FF] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#3d57e8] disabled:opacity-60 cursor-pointer">Lanjutkan</button>
+                </div>
+              </>
+            )}
+
+            {payStep === 3 && (
+              <>
+                <div className="text-center space-y-2">
+                  <p className="text-base font-black text-slate-900">Masukkan PIN Transaksi</p>
+                  <p className="text-xs text-slate-500">Masukkan PIN 6 digit untuk menyetujui pembayaran sebesar Rp {payment.amount.toLocaleString("id-ID")}.</p>
+                  <div className="flex justify-center gap-2.5 pt-2">
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <span key={i} className={`h-3.5 w-3.5 rounded-full border-2 ${i < pin.length ? "bg-[#5170FF] border-[#5170FF]" : "border-slate-300"}`} />
+                    ))}
+                  </div>
+                  <p className="text-[11px] font-semibold text-slate-400">{pin.length}/6 digit</p>
+                </div>
+                <div className="mx-auto grid max-w-xs grid-cols-3 gap-2.5">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
+                    <button key={k} type="button" onClick={() => handlePinKey(k)} disabled={isPending} className="rounded-2xl border border-slate-200 bg-white py-3.5 text-base font-bold text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">{k}</button>
+                  ))}
+                  <button type="button" onClick={() => handlePinKey("reset")} disabled={isPending} className="rounded-2xl border border-slate-200 bg-white py-3.5 text-xs font-bold text-rose-500 shadow-sm transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">Reset</button>
+                  <button type="button" onClick={() => handlePinKey("0")} disabled={isPending} className="rounded-2xl border border-slate-200 bg-white py-3.5 text-base font-bold text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">0</button>
+                  <button type="button" onClick={() => handlePinKey("del")} disabled={isPending} className="rounded-2xl border border-slate-200 bg-white py-3.5 text-sm font-bold text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">⌫</button>
+                </div>
+                <label className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800 cursor-pointer">
+                  <input type="checkbox" checked={simulateFail} onChange={(e) => setSimulateFail(e.target.checked)} className="mt-0.5 accent-amber-500" />
+                  Simulasikan pembayaran gagal (untuk uji coba tampilan gagal)
                 </label>
-              ))}
-            </div>
-            <p className="text-xs leading-relaxed text-slate-500">Simulasi pembayaran prototipe: QRIS, GoPay, ShopeePay, dan Transfer Bank hanya tampilan demo, tidak terhubung ke merchant asli. Paket aktif setelah Bayar Sekarang berhasil.</p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <button type="button" onClick={handlePay} disabled={isPending} className="flex-1 rounded-xl bg-[#5170FF] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#3d57e8] disabled:opacity-60 cursor-pointer">{isPending ? "Memproses pembayaran..." : "Bayar Sekarang"}</button>
-              <button type="button" onClick={handleCancelPayment} disabled={isPending} className="flex-1 rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">Batalkan</button>
-            </div>
+                <p className="text-center text-[11px] text-slate-400">PIN simulasi prototipe: isi 6 digit apa saja. {isPending ? "Memproses pembayaran..." : ""}</p>
+                <button type="button" onClick={() => setPayStep(2)} disabled={isPending} className="w-full rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">Kembali</button>
+              </>
+            )}
+
+            {payStep === 4 && payResult && (
+              <>
+                <div className="text-center space-y-2">
+                  <p className={`text-xl font-black ${payResult.success ? "text-emerald-600" : "text-rose-600"}`}>{payResult.success ? "Pembayaran Berhasil" : "Pembayaran Belum Berhasil"}</p>
+                  <p className="text-3xl font-black text-[#0D2063]">Rp {payment.amount.toLocaleString("id-ID")}</p>
+                  <p className="text-xs leading-relaxed text-slate-500">{payResult.message}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 p-4 space-y-2.5 text-sm">
+                  <div className="flex justify-between"><span className="text-slate-500">No. Referensi</span><span className="font-bold text-slate-800">{payment.id}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Paket</span><span className="font-bold text-slate-800">{paymentPlanName}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Metode</span><span className="font-bold text-slate-800">{paymentMethod}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Status</span><span className={`font-bold ${payResult.success ? "text-emerald-600" : "text-rose-600"}`}>{payResult.success ? "Paket aktif" : "Paket belum aktif"}</span></div>
+                </div>
+                {payResult.success ? (
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <Link href="/dashboard" className="flex-1 rounded-xl bg-[#5170FF] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#3d57e8]">Ke Dasbor</Link>
+                    <button type="button" onClick={closePaymentPanel} className="flex-1 rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 cursor-pointer">Selesai</button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <button type="button" onClick={() => { setPin(""); setPayResult(null); setPayStep(1); }} className="flex-1 rounded-xl bg-[#5170FF] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#3d57e8] cursor-pointer">Coba Lagi</button>
+                    <button type="button" onClick={handleCancelPayment} disabled={isPending} className="flex-1 rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">Batalkan</button>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         )}
 
