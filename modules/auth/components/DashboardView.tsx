@@ -254,7 +254,7 @@ export default function DashboardView({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Halo, {firstName}</h1>
-            <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">Terakhir diperbarui: 24 Nov 2026</p>
+            <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">Terakhir diperbarui: {activityItems[0]?.date || "belum ada pembaruan"}</p>
           </div>
           <div className="flex items-center gap-2 self-start rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-[10px] font-black text-[#5170FF]">{firstName.slice(0, 2).toUpperCase()}</span>
@@ -297,7 +297,7 @@ export default function DashboardView({
                 </div>
                 <div>
                   <span className="block text-[10px] font-medium text-slate-400">Tujuan pengajuan</span>
-                  <strong className="text-slate-900 font-bold">{topPlatform?.nama || "Bizhare"}</strong>
+                  <strong className="text-slate-900 font-bold">{chosenPlatform?.nama || "Belum dipilih"}</strong>
                 </div>
               </div>
             </div>
