@@ -190,9 +190,9 @@ export default function DashboardView({
                 <Link href="/paket" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▣</span>Paket Layanan</Link>
               </nav>
               <div className="rounded-3xl border border-blue-100 bg-blue-50 p-5 text-center">
-                <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Paket Premium</p>
+                <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Paket Pro</p>
                 <h3 className="mt-3 text-sm font-black text-[#0D2063]">Butuh didampingi konsultan?</h3>
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Upgrade ke CONSULTING untuk pendampingan onboarding.</p>
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Upgrade ke Konsultan untuk pendampingan 1-on-1.</p>
                 <Link href="/paket" className="mt-4 block rounded-xl bg-[#0D2063] hover:bg-[#081545] transition px-4 py-2.5 text-xs font-bold text-white">Lihat Paket</Link>
               </div>
             </div>
@@ -392,7 +392,7 @@ export default function DashboardView({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Link href="/assessment" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Nilai dengan AI</p><p className="mt-1 text-[11px] text-slate-500">Nilai ulang dokumen Anda</p></Link>
             <Link href="/checklist" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Contoh & template</p><p className="mt-1 text-[11px] text-slate-500">Unduh format dokumen</p></Link>
-            <Link href="/paket#pendampingan" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Pendampingan 🔒</p><p className="mt-1 text-[11px] text-slate-500">Lihat paket CONSULTING</p></Link>
+            <Link href="/paket#pendampingan" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Pendampingan 🔒</p><p className="mt-1 text-[11px] text-slate-500">Lihat paket Konsultan</p></Link>
             <Link href="/paket" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Bandingkan paket</p><p className="mt-1 text-[11px] text-slate-500">Lihat fitur tiap paket</p></Link>
           </div>
         </section>

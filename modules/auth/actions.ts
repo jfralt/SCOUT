@@ -476,7 +476,8 @@ export async function confirmPackagePaymentAction(method: string): Promise<{ suc
   revalidatePath("/dashboard");
   revalidatePath("/matchmaking");
   revalidatePath("/paket");
-  return { success: true, tier: payment.tier, message: `Pembayaran ${payment.id} berhasil via ${method}. Paket ${payment.tier} sekarang aktif dan fiturnya terbuka.` };
+  const tierLabel = payment.tier === "CONSULTING" ? "Konsultan" : "Pro";
+  return { success: true, tier: payment.tier, message: `Pembayaran ${payment.id} berhasil via ${method}. Paket ${tierLabel} sekarang aktif dan fiturnya terbuka.` };
 }
 
 async function syncDocsWithCookie(userId: string): Promise<DocumentWithRequirement[]> {

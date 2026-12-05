@@ -28,7 +28,7 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
 
   const handleSelectPlan = (tier: "FREE" | "PREMIUM" | "CONSULTING") => {
     if (tier === "FREE") {
-      setStatusMsg("Anda saat ini menggunakan paket Mandiri (Gratis).");
+      setStatusMsg("Anda saat ini menggunakan paket Free.");
       return;
     }
     startTransition(async () => {
@@ -64,57 +64,61 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
     });
   };
 
-  const paymentPlanName = payment?.tier === "CONSULTING" ? "Pendampingan Konsultan" : "Akselerator Pro";
+  const paymentPlanName = payment?.tier === "CONSULTING" ? "Konsultan" : "Pro";
+  const tierLabel = currentTier === "CONSULTING" ? "Konsultan" : currentTier === "PREMIUM" ? "Pro" : "Free";
 
   const plans = [
     {
       tier: "FREE" as const,
-      name: "Mandiri",
+      name: "Free",
       priceMonthly: "Rp 0",
       priceYearly: "Rp 0",
       period: "/ selamanya",
-      desc: "Untuk UKM yang baru mulai mengeksplorasi kelengkapan berkas dan regulasi SCF.",
+      desc: "Tahap cek sendiri untuk melihat kesiapan awal usaha.",
+      journey: "Daftar → isi profil → upload dokumen → skor & checklist. Detail penyelenggara terkunci.",
       badge: null,
       highlighted: false,
       features: [
-        "Akses Document Tracking (9 Berkas Standar SCF)",
-        "Diagnosa Awal SCF Readiness Score",
-        "Katalog 18 Penyelenggara SCF Berizin OJK",
+        "Isi profil & upload dokumen dasar",
+        "Skor kesiapan & checklist awal",
+        "Lihat katalog penyelenggara (detail terkunci)",
         "Panduan Dasar POJK No. 57/POJK.04/2020",
       ],
     },
     {
       tier: "PREMIUM" as const,
-      name: "Akselerator Pro",
+      name: "Pro",
       priceMonthly: "Rp 299.000",
       priceYearly: "Rp 249.000",
       period: "/ bulan",
-      desc: "Pilihan terpopuler bagi UKM yang menargetkan kelolosan kurasi due diligence penerbitan efek.",
+      desc: "Tahap dibantu sistem setelah pembayaran berhasil.",
+      journey: "Bayar → detail penyelenggara terbuka → rekomendasi kecocokan & saran perbaikan.",
       badge: "Paling Populer",
       highlighted: true,
       features: [
-        "Semua fitur Mandiri",
-        "AI Diagnosa Detail & Rencana Perbaikan Konkret",
-        "Platform Matchmaking 18 Penyelenggara Berizin OJK",
-        "Buka Detail Persyaratan & Estimasi Biaya Penyelenggara",
+        "Semua fitur Free",
+        "Saran perbaikan dari sistem",
+        "Rekomendasi kecocokan penyelenggara",
+        "Detail persyaratan & estimasi biaya penyelenggara",
         "Prioritas Dukungan Konsultasi Teknis",
       ],
     },
     {
       tier: "CONSULTING" as const,
-      name: "Pendampingan Konsultan",
+      name: "Konsultan",
       priceMonthly: "Rp 899.000",
       priceYearly: "Rp 749.000",
       period: "/ bulan",
-      desc: "Pendampingan intensif bersama konsultan onboarding hingga pengajuan efek siap kurasi.",
+      desc: "Tahap didampingi konsultan sampai siap diajukan.",
+      journey: "Semua fitur Pro → review 1-on-1 → siap diajukan ke penyelenggara.",
       badge: "Dengan Konsultan",
       highlighted: false,
       features: [
-        "Semua fitur Akselerator Pro",
-        "Pendampingan Langsung Pra-Audit Legalitas & Keuangan",
-        "Strukturisasi Efek Saham / Sukuk / Obligasi",
-        "Sesi Review Prospektus & Pitch Deck 1-on-1",
-        "Dedicated SCF Onboarding Advisor",
+        "Semua fitur Pro",
+        "Review dokumen & legalitas 1-on-1",
+        "Review keuangan & prospektus",
+        "Review pitch deck sebelum diajukan",
+        "Pendamping khusus sampai siap diajukan",
       ],
     },
   ];
@@ -125,7 +129,7 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
     { feature: "Detail Persyaratan & Tahapan 18 Penyelenggara OJK", basic: false, pro: true, enterprise: true },
     { feature: "Rekomendasi Platform Matchmaking", basic: "Terbatas", pro: "18 Penyelenggara", enterprise: "Prioritas Kurasi" },
     { feature: "Rekomendasi Korektif AI Lengkap", basic: false, pro: true, enterprise: true },
-    { feature: "Pendampingan Konsultan Onboarding 1-on-1", basic: false, pro: false, enterprise: true },
+    { feature: "Pendampingan 1-on-1", basic: false, pro: false, enterprise: true },
     { feature: "SLA Dukungan Tim Pendamping", basic: "Komunitas", pro: "24 Jam", enterprise: "Prioritas Dedicated" },
   ];
 
@@ -157,7 +161,7 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
                   : "bg-slate-100 text-slate-600 border border-slate-200"
               }`}
             >
-              Paket: {currentTier}
+              Paket: {tierLabel}
             </span>
           </div>
         </div>
@@ -174,7 +178,7 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
             Bandingkan Paket & <span className="text-[#5170FF]">Tingkatkan Kesiapan UKM</span>
           </h1>
           <p className="mt-3 text-sm sm:text-base text-slate-600">
-            Pilih paket yang sesuai dengan kebutuhan persiapan dokumen dan pendampingan pengajuan penerbitan efek Anda.
+            Perjalanannya: Free cek sendiri, Pro dibantu sistem setelah pembayaran, Konsultan didampingi 1-on-1 sampai siap diajukan.
           </p>
 
           {/* Billing Switcher */}
@@ -234,14 +238,14 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
             </div>
             <div className="space-y-2">
               <p className="text-xs font-bold text-slate-800">Metode pembayaran</p>
-              {["QRIS", "Transfer Bank", "E-Wallet"].map((method) => (
+              {["QRIS", "GoPay", "ShopeePay", "Transfer Bank"].map((method) => (
                 <label key={method} className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 cursor-pointer hover:bg-slate-50">
                   <input type="radio" name="payment-method" checked={paymentMethod === method} onChange={() => setPaymentMethod(method)} className="accent-[#5170FF]" />
                   {method}
                 </label>
               ))}
             </div>
-            <p className="text-xs leading-relaxed text-slate-500">Ini pembayaran dummy untuk demo. Paket dan fitur berbayar baru aktif setelah tombol Bayar Sekarang berhasil.</p>
+            <p className="text-xs leading-relaxed text-slate-500">Simulasi pembayaran prototipe: QRIS, GoPay, ShopeePay, dan Transfer Bank hanya tampilan demo, tidak terhubung ke merchant asli. Paket aktif setelah Bayar Sekarang berhasil.</p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <button type="button" onClick={handlePay} disabled={isPending} className="flex-1 rounded-xl bg-[#5170FF] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#3d57e8] disabled:opacity-60 cursor-pointer">{isPending ? "Memproses pembayaran..." : "Bayar Sekarang"}</button>
               <button type="button" onClick={handleCancelPayment} disabled={isPending} className="flex-1 rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 cursor-pointer">Batalkan</button>
@@ -282,6 +286,7 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
                       )}
                     </div>
                     <p className="text-xs text-slate-500 mt-1.5 min-h-[36px]">{plan.desc}</p>
+                      <div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2"><p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Perjalanan pengguna</p><p className="mt-1 text-xs leading-relaxed text-slate-600">{plan.journey}</p></div>
                   </div>
 
                   <div className="py-4 border-y border-slate-100 flex items-baseline gap-1.5">
@@ -341,9 +346,9 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
               <thead>
                 <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider text-[11px]">
                   <th className="py-3.5 font-bold text-slate-700">Fitur & Layanan</th>
-                  <th className="py-3.5 font-bold text-center">Mandiri (Free)</th>
-                  <th className="py-3.5 font-bold text-center text-[#5170FF]">Akselerator Pro</th>
-                  <th className="py-3.5 font-bold text-center">Consulting</th>
+                  <th className="py-3.5 font-bold text-center">Free</th>
+                  <th className="py-3.5 font-bold text-center text-[#5170FF]">Pro</th>
+                  <th className="py-3.5 font-bold text-center">Konsultan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -398,7 +403,7 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
             </span>
             <h3 className="text-2xl font-black">Butuh Bantuan Konsultan Khusus SCF?</h3>
             <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
-              Dengan paket Pendampingan Konsultan (CONSULTING), tim advisor SCOUT akan meninjau langsung akta legalitas, laporan keuangan SAK EMKM, hingga penyusunan prospektus sebelum diajukan ke penyelenggara SCF berizin OJK.
+              Dengan paket Konsultan, tim SCOUT meninjau langsung legalitas, laporan keuangan, prospektus, dan pitch deck sebelum diajukan ke penyelenggara SCF berizin OJK.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
@@ -408,7 +413,7 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
               onClick={() => handleSelectPlan("CONSULTING")}
               className="rounded-xl bg-white px-6 py-3 text-xs sm:text-sm font-black text-[#0D2063] shadow-md hover:bg-blue-50 transition cursor-pointer disabled:opacity-70"
             >
-              {currentTier === "CONSULTING" ? "✓ Pendampingan Aktif" : "Aktifkan Simulasi Consulting"}
+              {currentTier === "CONSULTING" ? "✓ Konsultan Aktif" : "Pilih Konsultan & Bayar"}
             </button>
             <Link
               href="/dashboard"

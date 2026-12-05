@@ -6,7 +6,7 @@ import PaketView from "@/modules/auth/components/PaketView";
 
 export const metadata = {
   title: "Paket Layanan & Pendampingan - SCOUT",
-  description: "Bandingkan fitur paket Mandiri, Akselerator Pro, dan Pendampingan Konsultan SCF SCOUT.",
+  description: "Bandingkan paket Free, Pro, dan Konsultan SCF SCOUT berdasarkan perjalanan penggunanya.",
 };
 
 export default async function PaketPage() {

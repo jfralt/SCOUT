@@ -12,53 +12,53 @@ export default function PricingSection() {
       priceMonthly: "Rp 0",
       priceYearly: "Rp 0",
       period: "/ selamanya",
-      desc: "Untuk UKM yang baru mulai mengeksplorasi kelengkapan berkas dan regulasi SCF.",
+      desc: "Tahap cek sendiri: daftar, isi profil, upload dokumen, lalu lihat skor dan checklist awal.",
       badge: null,
       highlighted: false,
       buttonText: "Mulai Gratis",
       buttonLink: "/register",
       features: [
-        "Akses Document Tracking (5 Berkas Pokok)",
-        "Diagnosa Awal SCF Readiness Score",
-        "Katalog Platform SCF Mitra Berizin OJK",
+        "Isi profil & upload dokumen dasar",
+        "Skor kesiapan & checklist awal",
+        "Lihat katalog penyelenggara (detail terkunci)",
         "Panduan Dasar POJK No. 57/2020",
       ],
     },
     {
-      name: "Premium",
+      name: "Pro",
       priceMonthly: "Rp 299.000",
       priceYearly: "Rp 249.000",
       period: "/ bulan",
-      desc: "Pilihan terpopuler bagi UKM yang menargetkan kelolosan kurasi due diligence penerbitan efek.",
+      desc: "Tahap dibantu sistem: detail penyelenggara, kecocokan, dan saran perbaikan terbuka setelah pembayaran.",
       badge: "Paling Populer",
       highlighted: true,
-      buttonText: "Pilih Premium",
-      buttonLink: "/register",
-      features: [
-        "Semua fitur paket Free",
-        "AI Deep Audit Laporan Keuangan SAK EMKM",
-        "Platform Matchmaking 4-Kriteria Tanpa Batas",
-        "Simulasi Valuasi & Proyeksi Dividen / Imbal Hasil",
-        "Panduan Pembuatan Prospektus Siap Kurasi",
-        "Prioritas Dukungan Konsultasi Teknis",
-      ],
-    },
-    {
-      name: "Pro",
-      priceMonthly: "Rp 899.000",
-      priceYearly: "Rp 749.000",
-      period: "/ bulan",
-      desc: "Pendampingan intensif menyeluruh hingga listing efek sukses di platform mitra.",
-      badge: null,
-      highlighted: false,
       buttonText: "Pilih Pro",
       buttonLink: "/register",
       features: [
-        "Semua fitur Premium",
-        "Pendampingan Langsung Pra-Audit Legalitas",
-        "Strukturisasi Efek Utang / Sukuk Kompleks",
-        "Sesi Presentasi Khusus ke Penyelenggara SCF",
-        "Dedicated SCF Advisory Lead",
+        "Semua fitur paket Free",
+        "Saran perbaikan dari sistem",
+        "Rekomendasi kecocokan penyelenggara",
+        "Detail persyaratan & estimasi biaya penyelenggara",
+        "Panduan Pembuatan Prospektus Siap Kurasi",
+        "Dukungan teknis prioritas",
+      ],
+    },
+    {
+      name: "Konsultan",
+      priceMonthly: "Rp 899.000",
+      priceYearly: "Rp 749.000",
+      period: "/ bulan",
+      desc: "Tahap didampingi: semua fitur Pro ditambah review 1-on-1 sampai siap diajukan.",
+      badge: null,
+      highlighted: false,
+      buttonText: "Pilih Konsultan",
+      buttonLink: "/register",
+      features: [
+        "Semua fitur Pro",
+        "Review dokumen & legalitas 1-on-1",
+        "Review keuangan & prospektus",
+        "Review pitch deck sebelum diajukan",
+        "Pendamping khusus sampai siap diajukan",
       ],
     },
   ];
@@ -81,14 +81,20 @@ export default function PricingSection() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/70 px-4 py-1.5 text-xs font-semibold text-[#5170FF] mb-3 shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-[#5170FF]" />
-            Paket Free, Premium, dan Pro
+            Paket Free, Pro, dan Konsultan
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
             Transparan, Terukur & Sesuai <span className="text-[#5170FF]">Kebutuhan UKM</span>
           </h2>
           <p className="mt-4 text-sm sm:text-base text-slate-600">
-            Mulai dari Free untuk cek dokumen dasar, Premium untuk pendampingan kurasi, dan Pro untuk pendampingan intensif sampai siap ke penyelenggara SCF.
+            Perjalanannya jelas: Free cek sendiri, Pro dibantu sistem setelah pembayaran, Konsultan didampingi 1-on-1 sampai siap diajukan.
           </p>
+
+          <div className="mt-8 grid gap-3 text-left sm:grid-cols-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4"><p className="text-xs font-black text-slate-900">1. Free — Cek sendiri</p><p className="mt-1 text-xs leading-relaxed text-slate-500">Daftar → isi profil → upload dokumen → skor & checklist. Detail penyelenggara terkunci.</p></div>
+            <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4"><p className="text-xs font-black text-slate-900">2. Pro — Dibantu sistem</p><p className="mt-1 text-xs leading-relaxed text-slate-500">Bayar → detail penyelenggara terbuka → rekomendasi kecocokan & saran perbaikan.</p></div>
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4"><p className="text-xs font-black text-slate-900">3. Konsultan — Didampingi</p><p className="mt-1 text-xs leading-relaxed text-slate-500">Semua fitur Pro → review 1-on-1 → siap diajukan ke penyelenggara.</p></div>
+          </div>
 
           {/* Billing Switcher */}
           <div className="mt-8 inline-flex items-center bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
@@ -202,8 +208,8 @@ export default function PricingSection() {
                 <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider text-[11px]">
                   <th className="py-3.5 font-bold text-slate-700">Fitur & Layanan</th>
                   <th className="py-3.5 font-bold text-center">Free</th>
-                  <th className="py-3.5 font-bold text-center text-[#5170FF]">Premium</th>
-                  <th className="py-3.5 font-bold text-center">Pro</th>
+                  <th className="py-3.5 font-bold text-center text-[#5170FF]">Pro</th>
+                  <th className="py-3.5 font-bold text-center">Konsultan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
