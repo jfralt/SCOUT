@@ -45,6 +45,7 @@ export { default as CrowdfundingCategories } from "./components/CrowdfundingCate
 export { default as FeaturedCampaignsPreview } from "./components/FeaturedCampaignsPreview";
 export { default as PaketView } from "./components/PaketView";
 export { default as PendampinganView } from "./components/PendampinganView";
+export { default as CustomerServiceView } from "./components/CustomerServiceView";
 export { default as PenyelenggaraListView } from "./components/PenyelenggaraListView";
 
 // Utilities
