@@ -1153,11 +1153,14 @@ export async function getPlatformDetailAction(platformId: string): Promise<{
         keunggulan: platform.keunggulan,
         diperbarui_pada: platform.diperbarui_pada,
         // Kolom lengkap disembunyikan di sisi server
+        badan_hukum_diterima: "",
+        dana_minimum: 0,
+        dana_maksimum: 0,
         profil_singkat: null,
         persyaratan_umum: null,
         tahapan_proses: null,
-        estimasi_biaya: platform.estimasi_biaya,
-        jenis_efek_didukung: platform.jenis_efek_didukung,
+        estimasi_biaya: 0,
+        jenis_efek_didukung: "",
       };
 
   return {

@@ -26,9 +26,29 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
 
   useEffect(() => {
     getPendingPackagePaymentAction().then((pending) => {
-      if (pending) setPayment(pending);
+      if (pending) {
+        setPayment(pending);
+        setBillingCycle(pending.billing_cycle);
+      }
     }).catch(() => {});
   }, []);
+
+  const handleBillingCycleChange = (nextCycle: "bulanan" | "tahunan") => {
+    setBillingCycle(nextCycle);
+    if (!payment || payment.billing_cycle === nextCycle || payResult?.success) return;
+    startTransition(async () => {
+      const res = await createPackagePaymentAction(payment.tier, nextCycle);
+      if (res.success && res.payment) {
+        setPayment(res.payment);
+        setPayStep(1);
+        setPin("");
+        setPayResult(null);
+        setStatusMsg(`Penagihan diubah ke ${nextCycle}. Total pembayaran diperbarui.`);
+      } else {
+        setStatusMsg(res.message);
+      }
+    });
+  };
 
   const handleSelectPlan = (tier: "FREE" | "PREMIUM" | "CONSULTING") => {
     if (tier === "FREE") {
@@ -218,7 +238,7 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
           <div className="mt-7 inline-flex items-center bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
             <button
               type="button"
-              onClick={() => setBillingCycle("bulanan")}
+              onClick={() => handleBillingCycleChange("bulanan")}
               className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
                 billingCycle === "bulanan"
                   ? "bg-[#5170FF] text-white shadow-xs"
@@ -229,7 +249,7 @@ export default function PaketView({ user, currentTier: initialTier }: PaketViewP
             </button>
             <button
               type="button"
-              onClick={() => setBillingCycle("tahunan")}
+              onClick={() => handleBillingCycleChange("tahunan")}
               className={`flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
                 billingCycle === "tahunan"
                   ? "bg-[#5170FF] text-white shadow-xs"
