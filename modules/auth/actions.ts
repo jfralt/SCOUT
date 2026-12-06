@@ -561,6 +561,31 @@ export async function getMyBusinessProfileAction(): Promise<BusinessProfileRecor
   return getProfileWithCookie(user.id);
 }
 
+async function syncWizardDocuments(userId: string, formData: FormData): Promise<void> {
+  const slotToRequirement: Record<string, string> = {
+    nib: "req-nib",
+    akta: "req-akta-sk",
+    laporan_keuangan: "req-neraca-lr",
+    rekening_koran: "req-rekening-bank",
+    prospektus: "req-prospektus",
+  };
+  for (const [slot, requirementId] of Object.entries(slotToRequirement)) {
+    const fileName = formData.get(`dokumen_${slot}_name`)?.toString().trim();
+    if (!fileName) continue;
+    try {
+      saveUserDocument(userId, requirementId, fileName, `/uploads/dummy/${fileName}`, 1, "lengkap", "Dokumen dipilih dari tahap dokumen profil dan sedang dalam antrean kurasi.");
+    } catch {}
+    await writeDocsCookie(userId, {
+      requirement_id: requirementId,
+      nama_file: fileName,
+      ukuran_kb: 1,
+      status: "lengkap",
+      catatan: "Dokumen dipilih dari tahap dokumen profil dan sedang dalam antrean kurasi.",
+      diperbarui_pada: new Date().toISOString(),
+    });
+  }
+}
+
 /**
  * Server Action: Simpan profil bisnis & target pendanaan (US-02 / US-27)
  */
@@ -600,6 +625,7 @@ export async function saveBusinessProfileAction(
     let saved: BusinessProfileRecord;
     try { saved = saveBusinessProfile(user.id, rawData, true); } catch { saved = { id: `profile-${user.id}`, user_id: user.id, ...rawData, status_draf: 1, platform_tujuan_id: null, diperbarui_pada: new Date().toISOString() } as BusinessProfileRecord; }
     await writeProfileCookie(saved);
+    await syncWizardDocuments(user.id, formData);
     return {
       success: true,
       message: "Draf profil berhasil disimpan sementara.",
@@ -620,8 +646,11 @@ export async function saveBusinessProfileAction(
   let saved: BusinessProfileRecord;
   try { saved = saveBusinessProfile(user.id, validation.data, false); } catch { saved = { id: `profile-${user.id}`, user_id: user.id, ...validation.data, status_draf: 0, platform_tujuan_id: null, diperbarui_pada: new Date().toISOString() } as BusinessProfileRecord; }
   await writeProfileCookie(saved);
+  await syncWizardDocuments(user.id, formData);
   revalidatePath("/dashboard");
   revalidatePath("/profile");
+  revalidatePath("/checklist");
+  revalidatePath("/pendampingan");
   revalidatePath("/matchmaking");
 
   return {

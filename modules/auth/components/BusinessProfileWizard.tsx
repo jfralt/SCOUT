@@ -260,6 +260,9 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
           <input type="hidden" name="jenis_efek" value={jenisEfek} />
           <input type="hidden" name="tujuan_pendanaan" value={tujuanPendanaan} />
           <input type="hidden" name="dokumen_pendukung_name" value={selectedDocumentSummary} />
+          {documentSlots.map((slot) => (
+            <input key={slot.key} type="hidden" name={`dokumen_${slot.key}_name`} value={documentNames[slot.key] || ""} />
+          ))}
           <input type="hidden" name="nama_bisnis" value={namaBisnis} />
           <input type="hidden" name="badan_hukum" value={badanHukum} />
           <input type="hidden" name="sektor" value={sektor} />
