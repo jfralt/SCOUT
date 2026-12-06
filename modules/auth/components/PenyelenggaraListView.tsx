@@ -6,13 +6,14 @@ import { PlatformRecord } from "../types";
 
 interface Props {
   platforms: PlatformRecord[];
+  isPremium?: boolean;
 }
 
 function rupiah(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
-export default function PenyelenggaraListView({ platforms }: Props) {
+export default function PenyelenggaraListView({ platforms, isPremium = false }: Props) {
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState<"semua" | "syariah" | "konvensional">("semua");
 
@@ -51,7 +52,7 @@ export default function PenyelenggaraListView({ platforms }: Props) {
               Seluruh Penyelenggara SCF di Indonesia
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-600">
-              Daftar lengkap penyelenggara Layanan Urun Dana (Securities Crowdfunding) berizin OJK di Indonesia. Klik detail untuk melihat fokus sektor, rentang dana, jenis efek, dan persyaratan umum.
+              {isPremium ? "Daftar lengkap penyelenggara Layanan Urun Dana (Securities Crowdfunding) berizin OJK di Indonesia. Klik detail untuk melihat fokus sektor, rentang dana, jenis efek, dan persyaratan umum." : "Daftar penyelenggara SCF berizin OJK di Indonesia. Paket Free hanya melihat daftar dasar; detail persyaratan, tahapan, rentang dana, dan jenis efek dibuka di Paket Pro."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -141,18 +142,24 @@ export default function PenyelenggaraListView({ platforms }: Props) {
                       <dt className="font-bold text-slate-800">Fokus sektor</dt>
                       <dd>{platform.fokus_sektor}</dd>
                     </div>
-                    <div>
-                      <dt className="font-bold text-slate-800">Jenis efek</dt>
-                      <dd className="font-semibold text-[#5170FF]">{platform.jenis_efek_didukung}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-bold text-slate-800">Rentang dana</dt>
-                      <dd>{rupiah(platform.dana_minimum)} - {rupiah(platform.dana_maksimum)}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-bold text-slate-800">Badan hukum</dt>
-                      <dd>{platform.badan_hukum_diterima}</dd>
-                    </div>
+                    {isPremium ? (
+                      <>
+                        <div>
+                          <dt className="font-bold text-slate-800">Jenis efek</dt>
+                          <dd className="font-semibold text-[#5170FF]">{platform.jenis_efek_didukung}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-bold text-slate-800">Rentang dana</dt>
+                          <dd>{rupiah(platform.dana_minimum)} - {rupiah(platform.dana_maksimum)}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-bold text-slate-800">Badan hukum</dt>
+                          <dd>{platform.badan_hukum_diterima}</dd>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="rounded-xl bg-slate-50 px-3 py-2 text-slate-500">Detail jenis efek, rentang dana, badan hukum, persyaratan, dan tahapan terkunci di Paket Pro.</div>
+                    )}
                   </dl>
                 </div>
 
@@ -160,7 +167,7 @@ export default function PenyelenggaraListView({ platforms }: Props) {
                   href={`/platforms/${platform.id}`}
                   className="mt-5 inline-flex items-center justify-center rounded-xl bg-[#5170FF] hover:bg-[#3d57e8] px-4 py-2.5 text-xs font-extrabold text-white transition"
                 >
-                  Lihat Detail & Persyaratan →
+                  {isPremium ? "Lihat Detail & Persyaratan →" : "Detail Terkunci (Pro) →"}
                 </Link>
               </article>
             );

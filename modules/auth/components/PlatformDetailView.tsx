@@ -80,9 +80,11 @@ export default function PlatformDetailView({
             <p className="text-xs text-slate-500">
               Fokus Sektor: <strong className="text-slate-700">{platform.fokus_sektor}</strong>
             </p>
-            <p className="text-xs text-slate-500">
-              Badan Hukum Diterima: <strong className="text-slate-700">{platform.badan_hukum_diterima}</strong>
-            </p>
+            {platform.badan_hukum_diterima && (
+              <p className="text-xs text-slate-500">
+                Badan Hukum Diterima: <strong className="text-slate-700">{platform.badan_hukum_diterima}</strong>
+              </p>
+            )}
           </div>
         </div>
 
@@ -215,22 +217,28 @@ export default function PlatformDetailView({
             ← Kembali
           </Link>
 
-          <button
-            type="button"
-            onClick={handleSelectAsTarget}
-            disabled={isPendingSelect}
-            className={`px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition cursor-pointer shadow-sm ${
-              isCurrentlySelected
-                ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                : "bg-[#0D2063] hover:bg-[#081545] text-white"
-            }`}
-          >
-            {isPendingSelect
-              ? "Menyimpan..."
-              : isCurrentlySelected
-              ? "✓ Tujuan Anda Saat Ini"
-              : "Pilih Sebagai Tujuan"}
-          </button>
+          {isPremium ? (
+            <button
+              type="button"
+              onClick={handleSelectAsTarget}
+              disabled={isPendingSelect}
+              className={`px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition cursor-pointer shadow-sm ${
+                isCurrentlySelected
+                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                  : "bg-[#0D2063] hover:bg-[#081545] text-white"
+              }`}
+            >
+              {isPendingSelect
+                ? "Menyimpan..."
+                : isCurrentlySelected
+                ? "✓ Tujuan Anda Saat Ini"
+                : "Pilih Sebagai Tujuan"}
+            </button>
+          ) : (
+            <Link href="/paket" className="px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition cursor-pointer shadow-sm bg-[#0D2063] hover:bg-[#081545] text-white">
+              Buka dengan Pro
+            </Link>
+          )}
         </div>
       </div>
 

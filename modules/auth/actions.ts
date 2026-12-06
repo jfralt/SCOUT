@@ -436,6 +436,43 @@ async function writeTierCookie(userId: string, tier: string): Promise<void> {
   try { (await cookies()).set("scout_tier", encodeURIComponent(JSON.stringify({ user_id: userId, tier })), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 }); } catch {}
 }
 
+async function getEffectiveTier(userId: string): Promise<string> {
+  const cookieTier = await readTierCookie(userId);
+  if (cookieTier) return cookieTier;
+  try {
+    const { getUserTier } = await import("./utils/db");
+    return getUserTier(userId);
+  } catch {
+    return "FREE";
+  }
+}
+
+function isPaidTier(tier: string): boolean {
+  return tier === "PREMIUM" || tier === "CONSULTING" || tier === "FULL_SERVICE";
+}
+
+function sanitizeAssessmentForTier(assessment: AssessmentResultData | null, isPremium: boolean): AssessmentResultData | null {
+  if (!assessment || isPremium) return assessment;
+  return {
+    ...assessment,
+    details: assessment.details.map((detail) => ({
+      id: detail.id,
+      namaKategori: detail.namaKategori,
+      skorDokumen: detail.skorDokumen,
+      statusDokumen: detail.statusDokumen,
+      temuan: detail.statusDokumen === "Sesuai" ? "Kategori ini sudah sesuai format awal." : "Kategori ini masih perlu dilengkapi.",
+      saran: null,
+    })),
+    needsRevisionDoc: assessment.needsRevisionDoc
+      ? {
+          namaKategori: assessment.needsRevisionDoc.namaKategori,
+          keterangan: "Detail rekomendasi korektif lengkap tersedia di Paket Pro.",
+          rekomendasiAi: "Upgrade ke Pro untuk melihat rekomendasi korektif AI lengkap per kategori dokumen.",
+        }
+      : null,
+  };
+}
+
 
 export interface PackagePayment {
   id: string;
@@ -1012,8 +1049,14 @@ export async function getMyDashboardDataAction(): Promise<{
     }
     metrics.hasAssessment = Boolean(assessment);
     if (assessment) metrics.overallScore = assessment.skor;
+    const tier = await getEffectiveTier(user.id);
+    const isPremium = isPaidTier(tier);
+    if (!isPremium) {
+      metrics.topMatchRate = 0;
+      metrics.platformCocokCount = 0;
+    }
     const { hasConsent } = await getEffectiveConsent(user.id, "pemrosesan_data_pribadi");
-    return { profile, aggregatedDocs, matchmaking, metrics, hasConsent };
+    return { profile, aggregatedDocs, matchmaking: isPremium ? matchmaking : [], metrics, hasConsent };
   } catch {
     return {
       profile: null,
@@ -1030,6 +1073,7 @@ export async function getMyDashboardDataAction(): Promise<{
  */
 export async function getMyMatchmakingAction(): Promise<{
   isProfileComplete: boolean;
+  isPremium: boolean;
   profile: BusinessProfileRecord | null;
   matchmaking: MatchmakingPlatformResult[];
 } | null> {
@@ -1048,10 +1092,13 @@ export async function getMyMatchmakingAction(): Promise<{
     profile.kondisi_dokumen
   );
 
-  const matchmaking = isProfileComplete ? calculatePlatformMatchmaking(profile) : [];
+  const tier = await getEffectiveTier(user.id);
+  const isPremium = isPaidTier(tier);
+  const matchmaking = isProfileComplete && isPremium ? calculatePlatformMatchmaking(profile) : [];
 
   return {
     isProfileComplete,
+    isPremium,
     profile,
     matchmaking,
   };
@@ -1072,9 +1119,8 @@ export async function getPlatformDetailAction(platformId: string): Promise<{
   const platform = getPlatformById(platformId);
   if (!platform) return null;
 
-  const cookieTier = await readTierCookie(user.id);
-  const userTier = cookieTier || getUserTier(user.id);
-  const isPremium = userTier !== "FREE";
+  const userTier = await getEffectiveTier(user.id);
+  const isPremium = isPaidTier(userTier);
 
   const profile = await getProfileWithCookie(user.id);
   const isCurrentlySelected = profile?.platform_tujuan_id === platformId;
@@ -1111,6 +1157,11 @@ export async function selectPlatformAction(platformId: string): Promise<{ succes
   const user = await getSessionUser();
   if (!user) {
     return { success: false, message: "Sesi Anda telah berakhir. Silakan login kembali." };
+  }
+
+  const tier = await getEffectiveTier(user.id);
+  if (!isPaidTier(tier)) {
+    return { success: false, message: "Memilih penyelenggara tujuan tersedia di Paket Pro. Selesaikan pembayaran Pro dulu untuk membuka fitur ini." };
   }
 
   try {
@@ -1192,10 +1243,11 @@ export async function triggerAiAssessmentAction(): Promise<{
   revalidatePath("/readiness-score");
   revalidatePath("/dashboard");
 
+  const tier = await getEffectiveTier(user.id);
   return {
     success: true,
     message: "Penilaian AI berhasil diselesaikan!",
-    data: result,
+    data: sanitizeAssessmentForTier(result, isPaidTier(tier)),
   };
 }
 
@@ -1212,10 +1264,9 @@ export async function getMyAssessmentResultAction(): Promise<{
     return { hasAssessment: false, isPremium: false, assessment: null };
   }
 
-  const cookieTier = await readTierCookie(user.id);
-  const { getLatestUserAssessment, getUserTier, runAiDocumentAssessment } = await import("./utils/db");
-  const tier = cookieTier || getUserTier(user.id);
-  const isPremium = tier === "PREMIUM" || tier === "CONSULTING" || tier === "FULL_SERVICE";
+  const { getLatestUserAssessment, runAiDocumentAssessment } = await import("./utils/db");
+  const tier = await getEffectiveTier(user.id);
+  const isPremium = isPaidTier(tier);
 
   let assessment: AssessmentResultData | null = null;
   try {
@@ -1232,7 +1283,7 @@ export async function getMyAssessmentResultAction(): Promise<{
   return {
     hasAssessment: Boolean(assessment),
     isPremium,
-    assessment,
+    assessment: sanitizeAssessmentForTier(assessment, isPremium),
   };
 }
 

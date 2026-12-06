@@ -7,6 +7,7 @@ import { UserProfile, BusinessProfileRecord, MatchmakingPlatformResult } from ".
 interface Props {
   user: UserProfile;
   isProfileComplete: boolean;
+  isPremium?: boolean;
   profile: BusinessProfileRecord | null;
   matchmaking: MatchmakingPlatformResult[];
 }
@@ -14,20 +15,21 @@ interface Props {
 export default function MatchmakingView({
   user,
   isProfileComplete,
+  isPremium = false,
   profile,
   matchmaking,
 }: Props) {
-  const [isProcessing, setIsProcessing] = useState<boolean>(isProfileComplete);
+  const [isProcessing, setIsProcessing] = useState<boolean>(isProfileComplete && isPremium);
 
   // W-KC.3: Tampilkan animasi pemrosesan kecocokan sebentar sebelum hasil W-KC.4
   useEffect(() => {
-    if (isProfileComplete) {
+    if (isProfileComplete && isPremium) {
       const timer = setTimeout(() => {
         setIsProcessing(false);
       }, 700);
       return () => clearTimeout(timer);
     }
-  }, [isProfileComplete]);
+  }, [isProfileComplete, isPremium]);
 
   return (
     <div className="min-h-screen bg-[#F0F4FA] text-slate-800 pb-16 font-sans">
@@ -74,8 +76,32 @@ export default function MatchmakingView({
           </div>
         )}
 
+        {isProfileComplete && !isPremium && (
+          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-sm text-center space-y-6">
+            <div className="w-16 h-16 rounded-3xl bg-blue-50 text-[#5170FF] border border-blue-100 flex items-center justify-center mx-auto text-2xl font-black">
+              🔒
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+                Rekomendasi Kecocokan Terkunci
+              </h1>
+              <p className="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+                Paket Free hanya untuk cek kesiapan dasar. Rekomendasi platform matchmaking 18 penyelenggara dan detail persyaratan dibuka setelah pembayaran Paket Pro berhasil.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+              <Link href="/paket" className="inline-flex items-center justify-center px-8 py-3.5 rounded-2xl bg-[#5170FF] hover:bg-blue-600 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition">
+                Buka dengan Pro
+              </Link>
+              <Link href="/dashboard" className="inline-flex items-center justify-center px-8 py-3.5 rounded-2xl border border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider transition">
+                Kembali ke Dasbor
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* LAYAR W-KC.3: Memproses Kecocokan */}
-        {isProfileComplete && isProcessing && (
+        {isProfileComplete && isPremium && isProcessing && (
           <div className="bg-white rounded-3xl p-10 sm:p-14 border border-slate-200 shadow-sm text-center space-y-6 my-8">
             <div className="w-16 h-16 rounded-full border-4 border-slate-100 border-t-[#5170FF] animate-spin mx-auto" />
             <div className="space-y-2">
@@ -93,7 +119,7 @@ export default function MatchmakingView({
         )}
 
         {/* LAYAR W-KC.4: Daftar Penyelenggara Paling Cocok */}
-        {isProfileComplete && !isProcessing && (
+        {isProfileComplete && isPremium && !isProcessing && (
           <div className="space-y-6">
             
             {/* Banner Indikatif (BR-01, BR-02, US-18) */}

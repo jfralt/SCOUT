@@ -114,6 +114,7 @@ export default function DashboardView({
       date: doc.terakhirDiperbaharui || "-",
       revisi: doc.statusKurasi === "Perlu Revisi",
     }));
+  const isPremium = userTier === "PREMIUM" || userTier === "CONSULTING" || userTier === "FULL_SERVICE";
   const isConsulting = userTier === "CONSULTING" || userTier === "FULL_SERVICE";
   const pendampinganHref = isConsulting ? "/pendampingan" : "/paket#pendampingan";
   const journeySteps = [
@@ -200,7 +201,7 @@ export default function DashboardView({
                 <Link href="/checklist" className="flex items-center justify-between rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>☑</span>Checklist</span>{initialMetrics.dokumenRevisi + initialMetrics.dokumenKosong > 0 && <span className="rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-slate-900">{initialMetrics.dokumenRevisi + initialMetrics.dokumenKosong}</span>}</Link>
                 <Link href="/assessment" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>✦</span>Penilaian AI</Link>
                 <Link href="/penyelenggara" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▤</span>Penyelenggara</Link>
-<Link href="/matchmaking" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>◇</span>Kecocokan SCF</Link>
+<Link href="/matchmaking" className="flex items-center justify-between rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>◇</span>Kecocokan SCF</span>{!isPremium && <span>🔒</span>}</Link>
                 <Link href="/profile" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>◎</span>Profil & Akun</Link>
                 <Link href={pendampinganHref} className="flex items-center justify-between rounded-2xl px-4 py-3 text-slate-600 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>♡</span>Pendampingan</span>{isConsulting ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">Aktif</span> : <span>🔒</span>}</Link>
                 <Link href="/paket" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▣</span>Paket Layanan</Link>
@@ -381,7 +382,7 @@ export default function DashboardView({
             <div>
               <span className="block text-[11px] font-medium text-blue-100">Kecocokan platform</span>
               <div className="text-base font-black text-white mt-0.5">
-                {initialMetrics.topMatchRate}% <span className="text-xs font-normal text-blue-100">({initialMetrics.platformCocokCount} platform)</span>
+                {isPremium ? <>{initialMetrics.topMatchRate}% <span className="text-xs font-normal text-blue-100">({initialMetrics.platformCocokCount} platform)</span></> : <>Terkunci <span className="text-xs font-normal text-blue-100">(Pro)</span></>}
               </div>
             </div>
           </div>
@@ -625,10 +626,11 @@ export default function DashboardView({
           <section className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm lg:col-span-5">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Penyelenggara cocok</h3>
-              <Link href="/penyelenggara" className="text-xs font-semibold text-[#5170FF] hover:underline">Lihat semua</Link>
+              <Link href={isPremium ? "/penyelenggara" : "/paket"} className="text-xs font-semibold text-[#5170FF] hover:underline">{isPremium ? "Lihat semua" : "Buka Pro"}</Link>
             </div>
             <div className="mt-5 space-y-4">
-              {matchmaking.slice(0, 3).map((platform, index) => (
+              {!isPremium && <p className="text-xs leading-relaxed text-slate-500">Rekomendasi penyelenggara cocok tersedia di Paket Pro. Paket Free hanya menampilkan cek kesiapan dasar, checklist, dan skor awal.</p>}
+              {isPremium && matchmaking.slice(0, 3).map((platform, index) => (
                 <div key={platform.id} className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[11px] font-black text-[#5170FF]">{platform.nama.slice(0, 2).toUpperCase()}</span>
                   <div className="min-w-0 flex-1">
@@ -638,7 +640,7 @@ export default function DashboardView({
                   <span className="text-xs font-black text-slate-900">{platform.persentaseKecocokan}%</span>
                 </div>
               ))}
-              {matchmaking.length === 0 && <p className="text-xs leading-relaxed text-slate-500">Lengkapi profil usaha untuk melihat rekomendasi penyelenggara.</p>}
+              {isPremium && matchmaking.length === 0 && <p className="text-xs leading-relaxed text-slate-500">Lengkapi profil usaha untuk melihat rekomendasi penyelenggara.</p>}
             </div>
           </section>
         </div>
