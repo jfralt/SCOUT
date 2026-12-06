@@ -4,13 +4,15 @@ import React, { useState, useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { saveBusinessProfileAction } from "../actions";
 import KtpVerificationCard from "./KtpVerificationCard";
-import { BusinessProfileRecord, ProfileActionResult } from "../types";
+import { BusinessProfileRecord, DocumentWithRequirement, ProfileActionResult } from "../types";
 
 interface Props {
   initialData: BusinessProfileRecord | null;
+  initialDocuments?: DocumentWithRequirement[];
+  initialKtpVerified?: boolean;
 }
 
-export default function BusinessProfileWizard({ initialData }: Props) {
+export default function BusinessProfileWizard({ initialData, initialDocuments = [], initialKtpVerified = false }: Props) {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState<number>(1);
 
@@ -33,7 +35,39 @@ export default function BusinessProfileWizard({ initialData }: Props) {
     initialData?.penjelasan_penggunaan || ""
   );
   const [dokumenName, setDokumenName] = useState(initialData?.dokumen_pendukung_url || "");
-  const [documentNames, setDocumentNames] = useState<Record<string, string>>({});
+  const initialDocumentNames: Record<string, string> = {};
+  const requirementToSlot: Record<string, string> = {
+    "req-nib": "nib",
+    "req-akta-sk": "akta",
+    "req-neraca-lr": "laporan_keuangan",
+    "req-rekening-bank": "rekening_koran",
+    "req-arus-kas": "rekening_koran",
+    "req-prospektus": "prospektus",
+    "req-rencana-dana": "prospektus",
+  };
+  for (const doc of initialDocuments) {
+    const slotKey = requirementToSlot[doc.id];
+    if (slotKey && doc.uploaded && doc.namaFile && !initialDocumentNames[slotKey]) {
+      initialDocumentNames[slotKey] = doc.namaFile;
+    }
+  }
+  const summaryNames = (initialData?.dokumen_pendukung_url || "").split(",").map((item) => item.trim()).filter(Boolean);
+  const unassignedSummaryNames: string[] = [];
+  for (const name of summaryNames) {
+    const lower = name.toLowerCase();
+    const slotKey = lower.includes("nib") ? "nib" : lower.includes("akta") ? "akta" : lower.includes("rekening") || lower.includes("koran") || lower.includes("mutasi") ? "rekening_koran" : lower.includes("keuangan") || lower.includes("neraca") || lower.includes("laba") ? "laporan_keuangan" : lower.includes("prospektus") || lower.includes("proposal") || lower.includes("rencana") ? "prospektus" : "";
+    if (slotKey && !initialDocumentNames[slotKey]) {
+      initialDocumentNames[slotKey] = name;
+    } else if (!Object.values(initialDocumentNames).includes(name)) {
+      unassignedSummaryNames.push(name);
+    }
+  }
+  for (const slotKey of ["nib", "akta", "laporan_keuangan", "rekening_koran", "prospektus"]) {
+    if (!initialDocumentNames[slotKey] && unassignedSummaryNames.length > 0) {
+      initialDocumentNames[slotKey] = unassignedSummaryNames.shift() as string;
+    }
+  }
+  const [documentNames, setDocumentNames] = useState<Record<string, string>>(initialDocumentNames);
   const documentSlots = [
     { key: "nib", label: "NIB Berbasis Risiko", hint: "Nomor Induk Berusaha dari OSS" },
     { key: "akta", label: "Akta Pendirian & SK Kemenkumham", hint: "Legalitas pendirian usaha" },
@@ -41,7 +75,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
     { key: "rekening_koran", label: "Rekening Koran 6 Bulan", hint: "Rekening koran operasional terakhir" },
     { key: "prospektus", label: "Draft Prospektus", hint: "Profil usaha dan rencana penggunaan dana" },
   ];
-  const selectedDocumentSummary = Object.values(documentNames).filter(Boolean).join(", ") || dokumenName;
+  const selectedDocumentSummary = documentSlots.map((slot) => documentNames[slot.key]).filter(Boolean).join(", ") || dokumenName;
   const [actionType, setActionType] = useState<"submit" | "save_draft">("submit");
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
 
@@ -456,10 +490,10 @@ export default function BusinessProfileWizard({ initialData }: Props) {
 
                 {/* Right Column */}
                 <div className="space-y-5">
-                  {/* Jenis Instrumen Efek (US-27) */}
+                  {/* Jenis Instrumen Efek */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-2">
-                      Rencana Instrumen Efek (US-27) *
+                      Rencana Instrumen Efek *
                     </label>
                     <select
                       value={jenisEfek}
@@ -594,7 +628,7 @@ export default function BusinessProfileWizard({ initialData }: Props) {
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D2063] tracking-tight">Unggah Dokumen Pendukung</h1>
                 <p className="text-xs sm:text-sm text-slate-500 mt-1.5">Tahap 3 dari 4. Unggah dokumen seperti KTP, NIB, akta, laporan keuangan, rekening koran, dan prospektus. Untuk demo, nama file hanya dicatat sebagai dummy.</p>
               </div>
-              <KtpVerificationCard />
+              <KtpVerificationCard initialVerified={initialKtpVerified} />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {documentSlots.map((slot) => (
                   <div key={slot.key} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">

@@ -924,9 +924,9 @@ export function findUserById(id: string): UserRecord | null {
   return row || null;
 }
 
-export function createUser(nama: string, email: string, passwordHash: string): UserRecord {
+export function createUser(nama: string, email: string, passwordHash: string, providedId?: string): UserRecord {
   const db = getDatabase();
-  const id = crypto.randomUUID();
+  const id = providedId || crypto.randomUUID();
   const now = new Date().toISOString();
   const normalizedEmail = email.trim().toLowerCase();
 
@@ -967,6 +967,27 @@ export function setUserEmailVerified(userId: string): void {
     WHERE id = ?
   `);
   update.run(now, userId);
+}
+
+export function updateUserCredential(userId: string, email: string, passwordHash: string, nama?: string): void {
+  const db = getDatabase();
+  const now = new Date().toISOString();
+  const normalizedEmail = email.trim().toLowerCase();
+  const tableInfo = db.prepare("PRAGMA table_info(users)").all() as Array<{ name: string }>;
+  const hasNameCol = tableInfo.some((col) => col.name === "name");
+  if (hasNameCol) {
+    db.prepare(`
+      UPDATE users
+      SET nama = COALESCE(NULLIF(?, ''), nama), name = COALESCE(NULLIF(?, ''), name), email = ?, password_hash = ?, email_terverifikasi = 1, updated_at = ?
+      WHERE id = ?
+    `).run(nama?.trim() || "", nama?.trim() || "", normalizedEmail, passwordHash, now, userId);
+  } else {
+    db.prepare(`
+      UPDATE users
+      SET nama = COALESCE(NULLIF(?, ''), nama), email = ?, password_hash = ?, email_terverifikasi = 1, updated_at = ?
+      WHERE id = ?
+    `).run(nama?.trim() || "", normalizedEmail, passwordHash, now, userId);
+  }
 }
 
 // ==========================================

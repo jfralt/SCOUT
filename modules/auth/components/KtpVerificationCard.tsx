@@ -2,17 +2,22 @@
 
 import React, { useState, useSyncExternalStore } from "react";
 
-export default function KtpVerificationCard() {
+interface Props {
+  initialVerified?: boolean;
+}
+
+export default function KtpVerificationCard({ initialVerified = false }: Props) {
   const [nik, setNik] = useState("");
   const [fileName, setFileName] = useState("");
-  const storedVerified = useSyncExternalStore(() => () => {}, () => localStorage.getItem("scout_ktp_dummy_verified") === "1", () => false);
+  const storedVerified = useSyncExternalStore(() => () => {}, () => localStorage.getItem("scout_ktp_dummy_verified") === "1" || document.cookie.split("; ").includes("scout_ktp_dummy_verified=1"), () => false);
   const [verifiedNow, setVerifiedNow] = useState(false);
-  const verified = storedVerified || verifiedNow;
+  const verified = initialVerified || storedVerified || verifiedNow;
   const [error, setError] = useState("");
   const submit = () => {
     if (!/^\d{16}$/.test(nik.trim())) { setError("NIK dummy harus 16 digit angka."); return; }
     if (!fileName) { setError("Pilih foto KTP dummy dulu."); return; }
     localStorage.setItem("scout_ktp_dummy_verified", "1");
+    document.cookie = "scout_ktp_dummy_verified=1; max-age=604800; path=/; samesite=lax";
     setVerifiedNow(true); setError("");
   };
   return (

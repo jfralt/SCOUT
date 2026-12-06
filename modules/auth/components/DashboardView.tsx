@@ -16,6 +16,7 @@ import {
 
 interface Props {
   user: UserProfile;
+  userTier?: string;
   profile: BusinessProfileRecord | null;
   aggregatedDocs: DocumentWithRequirement[];
   matchmaking: MatchmakingPlatformResult[];
@@ -25,6 +26,7 @@ interface Props {
 
 export default function DashboardView({
   user,
+  userTier = "FREE",
   profile,
   aggregatedDocs: initialDocs,
   matchmaking,
@@ -112,6 +114,8 @@ export default function DashboardView({
       date: doc.terakhirDiperbaharui || "-",
       revisi: doc.statusKurasi === "Perlu Revisi",
     }));
+  const isConsulting = userTier === "CONSULTING" || userTier === "FULL_SERVICE";
+  const pendampinganHref = isConsulting ? "/pendampingan" : "/paket#pendampingan";
   const journeySteps = [
     { title: "Profil usaha", desc: profile && !profile.status_draf ? "Selesai" : "Lengkapi profil", done: Boolean(profile && !profile.status_draf) },
     { title: "Penilaian AI", desc: initialMetrics.hasAssessment ? `Selesai - skor ${initialMetrics.overallScore}` : "Belum dinilai", done: Boolean(initialMetrics.hasAssessment) },
@@ -198,14 +202,14 @@ export default function DashboardView({
                 <Link href="/penyelenggara" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▤</span>Penyelenggara</Link>
 <Link href="/matchmaking" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>◇</span>Kecocokan SCF</Link>
                 <Link href="/profile" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>◎</span>Profil & Akun</Link>
-                <Link href="/paket#pendampingan" className="flex items-center justify-between rounded-2xl px-4 py-3 text-slate-600 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>♡</span>Pendampingan</span><span>🔒</span></Link>
+                <Link href={pendampinganHref} className="flex items-center justify-between rounded-2xl px-4 py-3 text-slate-600 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>♡</span>Pendampingan</span>{isConsulting ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">Aktif</span> : <span>🔒</span>}</Link>
                 <Link href="/paket" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▣</span>Paket Layanan</Link>
               </nav>
               <div className="rounded-3xl border border-blue-100 bg-blue-50 p-5 text-center">
                 <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Paket Konsultan</p>
-                <h3 className="mt-3 text-sm font-black text-[#0D2063]">Butuh didampingi konsultan?</h3>
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Upgrade ke Konsultan untuk pendampingan 1-on-1.</p>
-                <Link href="/paket" className="mt-4 block rounded-xl bg-[#0D2063] hover:bg-[#081545] transition px-4 py-2.5 text-xs font-bold text-white">Lihat Paket</Link>
+                <h3 className="mt-3 text-sm font-black text-[#0D2063]">{isConsulting ? "Pendampingan aktif" : "Butuh didampingi konsultan?"}</h3>
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{isConsulting ? "Masuk ruang pendampingan untuk review dokumen 1-on-1." : "Upgrade ke Konsultan untuk pendampingan 1-on-1."}</p>
+                <Link href={pendampinganHref} className="mt-4 block rounded-xl bg-[#0D2063] hover:bg-[#081545] transition px-4 py-2.5 text-xs font-bold text-white">{isConsulting ? "Buka Pendampingan" : "Lihat Paket"}</Link>
               </div>
             </div>
           </aside>
@@ -404,7 +408,7 @@ export default function DashboardView({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Link href="/assessment" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Nilai dengan AI</p><p className="mt-1 text-[11px] text-slate-500">Nilai ulang dokumen Anda</p></Link>
             <Link href="/template" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Contoh & template</p><p className="mt-1 text-[11px] text-slate-500">Unduh format dokumen</p></Link>
-            <Link href="/paket#pendampingan" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Pendampingan 🔒</p><p className="mt-1 text-[11px] text-slate-500">Lihat paket Konsultan</p></Link>
+            <Link href={pendampinganHref} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Pendampingan{isConsulting ? "" : " 🔒"}</p><p className="mt-1 text-[11px] text-slate-500">{isConsulting ? "Masuk ruang pendampingan" : "Lihat paket Konsultan"}</p></Link>
             <Link href="/paket" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Bandingkan paket</p><p className="mt-1 text-[11px] text-slate-500">Lihat fitur tiap paket</p></Link>
           </div>
         </section>

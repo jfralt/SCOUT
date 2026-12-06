@@ -8,7 +8,9 @@ import { registerSchema, loginSchema, otpVerificationSchema, businessProfileSche
 import { hashPassword, verifyPassword, hashOtp, verifyOtp } from "./utils/hash";
 import {
   findUserByEmail,
+  findUserById,
   createUser,
+  updateUserCredential,
   setUserEmailVerified,
   createEmailOtp,
   getLatestOtpForUser,
@@ -49,6 +51,19 @@ function generateSixDigitOtp(): string {
   return "000000";
 }
 
+async function readCookieUserIdForLogin(): Promise<string | null> {
+  try {
+    const cookieStore = await cookies();
+    for (const name of ["scout_profile", "scout_docs", "scout_tier"]) {
+      const raw = cookieStore.get(name)?.value;
+      if (!raw) continue;
+      const parsed = JSON.parse(decodeURIComponent(raw)) as { user_id?: string };
+      if (parsed?.user_id) return parsed.user_id;
+    }
+  } catch {}
+  return null;
+}
+
 /**
  * Server Action: Registrasi Akun Baru (US-01 / W-02)
  */
@@ -78,7 +93,7 @@ export async function registerAction(
 
   // AC2: Periksa apakah email sudah terdaftar
   const existingUser = findUserByEmail(email);
-  if (existingUser) {
+  if (existingUser && existingUser.password_hash !== "dummy-session-user") {
     return {
       success: false,
       message: "Pendaftaran gagal. Periksa kembali data Anda.",
@@ -90,7 +105,13 @@ export async function registerAction(
 
   // AC5: Password di-hash sebelum disimpan
   const passwordHash = hashPassword(password);
-  const newUser = createUser(nama, email, passwordHash);
+  let newUser;
+  if (existingUser) {
+    updateUserCredential(existingUser.id, email, passwordHash, nama);
+    newUser = { ...existingUser, nama: nama.trim(), email: email.trim().toLowerCase(), password_hash: passwordHash };
+  } else {
+    newUser = createUser(nama, email, passwordHash);
+  }
 
   // Alur OTP: Generate 6 digit OTP & simpan hash
   const rawOtp = generateSixDigitOtp();
@@ -233,14 +254,25 @@ export async function loginAction(
   const { email, password } = validationResult.data;
   const cleanEmail = email.toLowerCase().trim();
   let user = findUserByEmail(cleanEmail) || findUserByEmail(email);
+  const cookieUserId = await readCookieUserIdForLogin();
+  if (!user && cookieUserId) {
+    user = findUserById(cookieUserId);
+  }
 
   if (!user) {
-    // Di Vercel serverless tanpa external database, jika user mencoba login, 
-    // buatkan user otomatis agar penguji bisa langsung masuk ke dashboard
+    // Di Vercel serverless tanpa external database, jika user mencoba login,
+    // buatkan user otomatis agar penguji bisa langsung masuk ke dashboard.
+    // ID dari cookie profil/dokumen dipakai ulang agar data lama tetap nyambung.
     const fallbackNama = cleanEmail.split("@")[0] || "Calon Penerbit";
     const passwordHash = hashPassword(password);
-    user = createUser(fallbackNama, cleanEmail, passwordHash);
+    user = createUser(fallbackNama, cleanEmail, passwordHash, cookieUserId || undefined);
     setUserEmailVerified(user.id);
+  } else if (user.password_hash === "dummy-session-user") {
+    // Baris placeholder dari sesi lama tidak punya hash password asli.
+    // Pulihkan kredensial dummy dengan password yang dimasukkan pengguna.
+    const passwordHash = hashPassword(password);
+    updateUserCredential(user.id, cleanEmail, passwordHash, user.nama || cleanEmail.split("@")[0]);
+    user = { ...user, email: cleanEmail, password_hash: passwordHash, email_terverifikasi: 1 };
   } else {
     const isPasswordValid = verifyPassword(password, user.password_hash);
     if (!isPasswordValid) {

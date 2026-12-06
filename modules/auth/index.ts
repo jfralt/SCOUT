@@ -13,6 +13,7 @@ export { default as BusinessProfileWizard } from "./components/BusinessProfileWi
 
 // Dashboard & Document Tracking Components
 export { default as DashboardView } from "./components/DashboardView";
+export { default as PendampinganView } from "./components/PendampinganView";
 export { default as DocumentModal } from "./components/DocumentModal";
 
 // Matchmaking Components (US-05 / US-35)
