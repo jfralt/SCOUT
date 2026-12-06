@@ -562,27 +562,29 @@ export async function getMyBusinessProfileAction(): Promise<BusinessProfileRecor
 }
 
 async function syncWizardDocuments(userId: string, formData: FormData): Promise<void> {
-  const slotToRequirement: Record<string, string> = {
-    nib: "req-nib",
-    akta: "req-akta-sk",
-    laporan_keuangan: "req-neraca-lr",
-    rekening_koran: "req-rekening-bank",
-    prospektus: "req-prospektus",
+  const slotToRequirements: Record<string, string[]> = {
+    nib: ["req-nib"],
+    akta: ["req-akta-sk"],
+    laporan_keuangan: ["req-neraca-lr"],
+    rekening_koran: ["req-rekening-bank"],
+    prospektus: ["req-prospektus", "req-rencana-dana"],
   };
-  for (const [slot, requirementId] of Object.entries(slotToRequirement)) {
+  for (const [slot, requirementIds] of Object.entries(slotToRequirements)) {
     const fileName = formData.get(`dokumen_${slot}_name`)?.toString().trim();
     if (!fileName) continue;
-    try {
-      saveUserDocument(userId, requirementId, fileName, `/uploads/dummy/${fileName}`, 1, "lengkap", "Dokumen dipilih dari tahap dokumen profil dan sedang dalam antrean kurasi.");
-    } catch {}
-    await writeDocsCookie(userId, {
-      requirement_id: requirementId,
-      nama_file: fileName,
-      ukuran_kb: 1,
-      status: "lengkap",
-      catatan: "Dokumen dipilih dari tahap dokumen profil dan sedang dalam antrean kurasi.",
-      diperbarui_pada: new Date().toISOString(),
-    });
+    for (const requirementId of requirementIds) {
+      try {
+        saveUserDocument(userId, requirementId, fileName, `/uploads/dummy/${fileName}`, 1, "lengkap", "Dokumen dipilih dari tahap dokumen profil dan sedang dalam antrean kurasi.");
+      } catch {}
+      await writeDocsCookie(userId, {
+        requirement_id: requirementId,
+        nama_file: fileName,
+        ukuran_kb: 1,
+        status: "lengkap",
+        catatan: "Dokumen dipilih dari tahap dokumen profil dan sedang dalam antrean kurasi.",
+        diperbarui_pada: new Date().toISOString(),
+      });
+    }
   }
 }
 
