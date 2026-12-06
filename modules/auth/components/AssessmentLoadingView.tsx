@@ -10,10 +10,13 @@ export default function AssessmentLoadingView() {
   const [progress, setProgress] = useState(25);
   const [statusText, setStatusText] = useState("Memeriksa kelengkapan berkas...");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
+    let active = true;
     let currentProgress = 25;
     const interval = setInterval(() => {
+      if (!active) return;
       currentProgress += 20;
       if (currentProgress >= 95) {
         clearInterval(interval);
@@ -29,21 +32,32 @@ export default function AssessmentLoadingView() {
     }, 600);
 
     // Panggil server action penilaian AI
-    triggerAiAssessmentAction().then((res) => {
-      if (res.success) {
-        setProgress(100);
-        setTimeout(() => {
-          router.push("/readiness-score");
-        }, 1200);
-      } else if (res.message === "CONSENT_REQUIRED") {
-        router.push("/privacy-consent?next=/assessment");
-      } else {
-        setErrorMsg(res.message || "Terjadi kendala saat menilai dokumen Anda.");
-      }
-    });
+    triggerAiAssessmentAction()
+      .then((res) => {
+        if (!active) return;
+        if (res.success) {
+          setProgress(100);
+          setTimeout(() => {
+            router.push("/readiness-score");
+          }, 1200);
+        } else if (res.message === "CONSENT_REQUIRED") {
+          router.push("/privacy-consent?next=/assessment");
+        } else {
+          clearInterval(interval);
+          setErrorMsg("Penilaian belum berhasil. Silakan coba lagi.");
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        clearInterval(interval);
+        setErrorMsg("Penilaian belum berhasil. Silakan coba lagi.");
+      });
 
-    return () => clearInterval(interval);
-  }, [router]);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [router, retryKey]);
 
   return (
     <div className="min-h-screen bg-[#F0F4FA] flex flex-col justify-between font-sans text-slate-800">
@@ -213,11 +227,23 @@ export default function AssessmentLoadingView() {
               </div>
 
               {errorMsg && (
-                <div className="p-3.5 rounded-xl bg-rose-50 text-rose-600 text-xs border border-rose-200 flex items-center justify-between">
-                  <span>{errorMsg}</span>
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-xl bg-amber-50 text-amber-950 text-xs border border-amber-200 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <span aria-hidden="true" className="font-bold text-amber-600">⚠</span>
+                    <span>{errorMsg}</span>
+                  </div>
                   <button
-                    onClick={() => window.location.reload()}
-                    className="font-bold underline cursor-pointer"
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg(null);
+                      setProgress(25);
+                      setStatusText("Memeriksa kelengkapan berkas...");
+                      setRetryKey((k) => k + 1);
+                    }}
+                    className="px-3.5 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-[#0D2063] hover:bg-amber-100/60 shrink-0 cursor-pointer"
                   >
                     Coba Lagi
                   </button>

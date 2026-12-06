@@ -30,6 +30,7 @@ model User {
   documents            Document[]
   consents             Consent[]
   assessments          Assessment[]
+  assistanceRequests   AssistanceRequest[]
 
   @@map("users")
 }
@@ -93,8 +94,9 @@ model DocumentRequirement {
   urutan     Int        @default(0)
   aktif      Boolean    @default(true)
 
-  platform   Platform?  @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  platform   Platform?         @relation(fields: [platformId], references: [id], onDelete: Cascade)
   documents  Document[]
+  template   DocumentTemplate?
 
   @@map("document_requirements")
 }
@@ -161,6 +163,7 @@ model Platform {
   businessProfiles     BusinessProfile[]
   documentRequirements DocumentRequirement[]
   assessments          Assessment[]
+  assistanceRequests   AssistanceRequest[]
 
   @@map("platforms")
 }
@@ -200,4 +203,62 @@ model AssessmentDetail {
   assessment    Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
 
   @@map("assessment_details")
+}
+
+// ==========================================
+// Domain Fitur: Templat Dokumen & Paket Layanan (US-08 / US-09 / US-38)
+// ==========================================
+
+model DocumentTemplate {
+  id             String              @id @default(uuid())
+  requirementId  String              @unique @map("requirement_id")
+  namaFile       String              @map("nama_file")
+  lokasiFile     String              @map("lokasi_file")
+  diperbaruiPada DateTime            @default(now()) @updatedAt @map("diperbarui_pada")
+
+  requirement    DocumentRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+
+  @@map("document_templates")
+}
+
+model PaketLayanan {
+  id        String @id @default(uuid())
+  kode      String @unique // FREE, PREMIUM, CONSULTING, FULL_SERVICE
+  nama      String // FREE, PREMIUM, CONSULTING, FULL-SERVICE
+  urutan    Int    // 1..4
+  deskripsi String
+
+  @@map("paket_layanan")
+}
+
+model FiturTingkat {
+  id             String  @id @default(uuid())
+  kodeFitur      String  @unique @map("kode_fitur")
+  namaFitur      String  @map("nama_fitur")
+  tingkatPenuh   String  @map("tingkat_penuh") // FREE, PREMIUM, CONSULTING, FULL_SERVICE
+  versiDasarFree Boolean @default(false) @map("versi_dasar_free")
+  urutan         Int     @default(0)
+
+  @@map("fitur_tingkat")
+}
+
+// ==========================================
+// Domain Fitur: Permintaan Assisted Onboarding (US-11 / F-11)
+// ==========================================
+
+model AssistanceRequest {
+  id             String   @id @default(uuid())
+  userId         String   @map("user_id")
+  platformId     String   @map("platform_id")
+  kebutuhan      String   // Daftar kebutuhan pendampingan (JSON/koma)
+  catatan        String?
+  status         String   @default("diterima") // diterima, diproses, selesai
+  dibuatPada     DateTime @default(now()) @map("dibuat_pada")
+  diperbaruiPada DateTime @default(now()) @updatedAt @map("diperbarui_pada")
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform       Platform @relation(fields: [platformId], references: [id])
+
+  @@index([userId])
+  @@map("assistance_requests")
 }

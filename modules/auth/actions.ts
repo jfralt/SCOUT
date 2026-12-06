@@ -3,8 +3,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { registerSchema, loginSchema, otpVerificationSchema, businessProfileSchema } from "./utils/validation";
+import { registerSchema, loginSchema, otpVerificationSchema, businessProfileSchema, assistanceRequestSchema } from "./utils/validation";
 import { hashPassword, verifyPassword, hashOtp, verifyOtp } from "./utils/hash";
 import {
   findUserByEmail,
@@ -37,6 +38,11 @@ import {
   ConsentRecord,
   PlatformRecord,
   AssessmentResultData,
+  ServiceTierCode,
+  DocumentTemplatePreviewData,
+  PaketPageData,
+  AssistancePageData,
+  AssistanceRequestRecord,
 } from "./types";
 
 /**
@@ -257,6 +263,12 @@ export async function loginAction(
     email_terverifikasi: isVerified,
   });
 
+  try {
+    const { getUserTier } = await import("./utils/db");
+    const dbTier = getUserTier(user.id);
+    await writeTierCookie(user.id, dbTier);
+  } catch {}
+
   return {
     success: true,
     message: "Berhasil masuk ke akun SCOUT.",
@@ -267,12 +279,20 @@ export async function loginAction(
 }
 
 /**
- * Server Action: Keluar Akun / Logout
+ * Server Action: Keluar Akun / Logout (US-13)
+ * Menghapus sesi dan seluruh cookie data pengguna, lalu mengarahkan ke halaman login.
  */
 export async function logoutAction(): Promise<void> {
   await clearSessionCookie();
-  revalidatePath("/");
-  return;
+  try {
+    const cookieStore = await cookies();
+    cookieStore.delete("scout_profile");
+    cookieStore.delete("scout_consent");
+    cookieStore.delete("scout_docs");
+    cookieStore.delete("scout_tier");
+  } catch {}
+  revalidatePath("/", "layout");
+  redirect("/login?loggedOut=1");
 }
 
 /**
@@ -399,6 +419,21 @@ async function readTierCookie(userId: string): Promise<string | null> {
 
 async function writeTierCookie(userId: string, tier: string): Promise<void> {
   try { (await cookies()).set("scout_tier", encodeURIComponent(JSON.stringify({ user_id: userId, tier })), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 }); } catch {}
+}
+
+async function resolveEffectiveTier(userId: string): Promise<ServiceTierCode> {
+  const { getUserTier, normalizeTierCode } = await import("./utils/db");
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const cookieTier = await readTierCookie(userId);
+
+  if (isServerless && cookieTier) {
+    return normalizeTierCode(cookieTier);
+  }
+  try {
+    return getUserTier(userId);
+  } catch {
+    return normalizeTierCode(cookieTier || "FREE");
+  }
 }
 
 async function syncDocsWithCookie(userId: string): Promise<DocumentWithRequirement[]> {
@@ -613,6 +648,8 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
   targetPlatformId: string | null;
   requirements: DocumentWithRequirement[];
   matchedPlatforms: MatchmakingPlatformResult[];
+  userTier: ServiceTierCode;
+  isPremium: boolean;
 }> {
   const user = await getSessionUser();
   if (!user) {
@@ -622,6 +659,8 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
       targetPlatformId: null,
       requirements: [],
       matchedPlatforms: [],
+      userTier: "FREE",
+      isPremium: false,
     };
   }
 
@@ -632,7 +671,12 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
       calculatePlatformMatchmaking,
       getPlatformDocumentRequirements,
       getUserDocuments,
+      getAllDocumentTemplates,
+      isAtLeastPremiumTier,
     } = await import("./utils/db");
+
+    const userTier = await resolveEffectiveTier(user.id);
+    const isPremium = isAtLeastPremiumTier(userTier);
 
     let profile = null;
     try { profile = getBusinessProfileByUserId(user.id) || (await readProfileCookie(user.id)); } catch { profile = await readProfileCookie(user.id); }
@@ -646,16 +690,24 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
     );
 
     const matchedPlatforms = calculatePlatformMatchmaking(profile);
-    const activePlatformId = specifiedPlatformId || profile?.platform_tujuan_id || (matchedPlatforms.length > 0 ? matchedPlatforms[0].id : "plat-bca");
+    const activePlatformId = specifiedPlatformId || profile?.platform_tujuan_id || (matchedPlatforms.length > 0 ? matchedPlatforms[0].id : "plat-bizhare");
     const platform = getPlatformById(activePlatformId) || null;
+
+    // Pastikan dokumen awal & cookie tersinkronisasi agar status kurasi & catatan tindakan tampil akurat
+    const syncedDocs = await syncDocsWithCookie(user.id);
+    const syncedMap = new Map(syncedDocs.map((d) => [d.id, d]));
 
     const requirements = getPlatformDocumentRequirements(activePlatformId);
     const userDocs = getUserDocuments(user.id);
     const userDocMap = new Map(userDocs.map((d) => [d.requirement_id, d]));
+    const templateMap = new Map(getAllDocumentTemplates().map((tpl) => [tpl.requirement_id, tpl]));
 
     const enrichedReqs: DocumentWithRequirement[] = requirements.map((req) => {
       const doc = userDocMap.get(req.id);
-      let statusKurasi: "Lengkap & Valid" | "Perlu Revisi" | "Belum Diunggah" = "Belum Diunggah";
+      const synced = syncedMap.get(req.id);
+      const tpl = templateMap.get(req.id);
+
+      let statusKurasi: "Lengkap & Valid" | "Perlu Revisi" | "Belum Diunggah" = synced?.statusKurasi || "Belum Diunggah";
       if (doc) {
         if (doc.status === "valid" || doc.status === "lengkap") {
           statusKurasi = "Lengkap & Valid";
@@ -663,15 +715,19 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
           statusKurasi = "Perlu Revisi";
         }
       }
+
       return {
         ...req,
-        documentId: doc?.id,
-        uploaded: Boolean(doc),
-        namaFile: doc?.nama_file,
-        ukuranKb: doc?.ukuran_kb,
+        documentId: doc?.id || synced?.documentId,
+        uploaded: Boolean(doc || synced?.uploaded),
+        namaFile: doc?.nama_file || synced?.namaFile,
+        ukuranKb: doc?.ukuran_kb ?? synced?.ukuranKb,
         statusKurasi,
-        terakhirDiperbaharui: doc?.diperbarui_pada,
-        catatanTindakan: doc?.catatan || undefined,
+        terakhirDiperbaharui: doc?.diperbarui_pada || synced?.terakhirDiperbaharui,
+        catatanTindakan: doc?.catatan || synced?.catatanTindakan || undefined,
+        hasTemplate: Boolean(tpl),
+        templateFileName: tpl?.nama_file || null,
+        templateUpdatedAt: tpl?.diperbarui_pada || null,
       };
     });
 
@@ -681,11 +737,71 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
       targetPlatformId: activePlatformId,
       requirements: enrichedReqs,
       matchedPlatforms,
+      userTier,
+      isPremium,
     };
 
   } catch {
-    return { isProfileComplete: false, platform: null, targetPlatformId: null, requirements: [], matchedPlatforms: [] };
+    return {
+      isProfileComplete: false,
+      platform: null,
+      targetPlatformId: null,
+      requirements: [],
+      matchedPlatforms: [],
+      userTier: "FREE",
+      isPremium: false,
+    };
   }
+}
+
+/**
+ * Server Action: Ambil Pratinjau Contoh Dokumen (US-09)
+ * Memeriksa hak akses tingkat layanan di server (wajib >= PREMIUM).
+ */
+export async function getTemplatePreviewAction(requirementId: string): Promise<{
+  success: boolean;
+  locked?: boolean;
+  message?: string;
+  preview?: DocumentTemplatePreviewData;
+}> {
+  const user = await getSessionUser();
+  if (!user) {
+    return { success: false, message: "Sesi Anda telah berakhir. Silakan login kembali." };
+  }
+
+  const {
+    getActiveTemplateByRequirementId,
+    isAtLeastPremiumTier,
+  } = await import("./utils/db");
+
+  const tpl = getActiveTemplateByRequirementId(requirementId);
+  if (!tpl) {
+    return { success: false, message: "Templat untuk dokumen ini tidak tersedia." };
+  }
+
+  const effectiveTier = await resolveEffectiveTier(user.id);
+
+  if (!isAtLeastPremiumTier(effectiveTier)) {
+    return {
+      success: false,
+      locked: true,
+      message: "Templat dan contoh dokumen tersedia di paket PREMIUM atau lebih tinggi.",
+    };
+  }
+
+  const { buildTemplatePreviewData } = await import("./utils/templates");
+  const preview = buildTemplatePreviewData(
+    tpl.requirement_id,
+    tpl.nama_dokumen,
+    tpl.kategori,
+    tpl.nama_file,
+    tpl.diperbarui_pada
+  );
+
+  return {
+    success: true,
+    preview,
+  };
 }
 
 /**
@@ -980,44 +1096,128 @@ export async function selectPlatformAction(platformId: string): Promise<{ succes
 }
 
 /**
- * Server Action: Upgrade Simulasi Tingkat Layanan Akun (US-08 AC4)
+ * Server Action: Upgrade Simulasi Tingkat Layanan Akun (US-08 AC4 / US-38 AC3-4)
+ * Menolak permintaan upgrade ke tingkat yang sama atau lebih rendah di sisi server.
  */
-export async function upgradeTierAction(newTier: "PREMIUM" | "CONSULTING" | "FULL_SERVICE" = "PREMIUM"): Promise<{ success: boolean; message: string }> {
+export async function upgradeTierAction(
+  newTier: string = "PREMIUM"
+): Promise<{
+  success: boolean;
+  message: string;
+  currentTier?: ServiceTierCode;
+  upgradedTo?: ServiceTierCode;
+  conflict?: boolean;
+}> {
   const user = await getSessionUser();
   if (!user) {
-    return { success: false, message: "Sesi Anda telah berakhir." };
+    return { success: false, message: "Sesi Anda telah berakhir. Silakan login kembali." };
   }
 
+  const {
+    normalizeTierCode,
+    canUpgradeTier,
+    upgradeUserTierStrict,
+  } = await import("./utils/db");
+
+  const currentTier = await resolveEffectiveTier(user.id);
+  const targetTier = normalizeTierCode(newTier);
+
+  if (!canUpgradeTier(currentTier, targetTier)) {
+    return {
+      success: false,
+      conflict: true,
+      currentTier,
+      message: "Paket yang dipilih harus lebih tinggi daripada paket Anda saat ini.",
+    };
+  }
+
+  let result: { success: boolean; updatedTier: ServiceTierCode; message: string };
   try {
-    const { upgradeUserTier } = await import("./utils/db");
-    upgradeUserTier(user.id, newTier);
-  } catch {}
-  await writeTierCookie(user.id, newTier);
+    result = upgradeUserTierStrict(user.id, currentTier, targetTier);
+  } catch {
+    result = {
+      success: true,
+      updatedTier: targetTier,
+      message: `Upgrade simulasi berhasil. Fitur paket ${targetTier === "FULL_SERVICE" ? "FULL-SERVICE" : targetTier} kini terbuka.`,
+    };
+  }
+
+  if (!result.success) {
+    return {
+      success: false,
+      conflict: true,
+      currentTier: result.updatedTier,
+      message: result.message,
+    };
+  }
+
+  await writeTierCookie(user.id, result.updatedTier);
 
   revalidatePath("/dashboard");
   revalidatePath("/matchmaking");
   revalidatePath("/paket");
+  revalidatePath("/checklist");
+  revalidatePath("/pendampingan");
+  revalidatePath("/platforms");
+  revalidatePath("/readiness-score");
+  revalidatePath("/assessment");
 
   return {
     success: true,
-    message: `Akun Anda berhasil ditingkatkan ke tingkat ${newTier}! Seluruh fitur kurasi telah terbuka.`,
+    currentTier: result.updatedTier,
+    upgradedTo: result.updatedTier,
+    message: result.message,
+  };
+}
+
+/**
+ * Server Action: Ambil Data Lengkap Halaman Paket Layanan (US-38)
+ */
+export async function getPaketPageDataAction(): Promise<PaketPageData> {
+  const user = await getSessionUser();
+  const {
+    getAllPaketLayanan,
+    getAllFiturTingkat,
+    getBusinessProfileByUserId,
+  } = await import("./utils/db");
+
+  const packages = getAllPaketLayanan();
+  const features = getAllFiturTingkat();
+
+  if (!user) {
+    return {
+      currentTier: "FREE",
+      targetDana: null,
+      packages,
+      features,
+    };
+  }
+
+  const currentTier = await resolveEffectiveTier(user.id);
+
+  let targetDana: number | null = null;
+  try {
+    const profile = getBusinessProfileByUserId(user.id) || (await readProfileCookie(user.id));
+    if (profile?.kebutuhan_dana && profile.kebutuhan_dana > 0) {
+      targetDana = profile.kebutuhan_dana;
+    }
+  } catch {}
+
+  return {
+    currentTier,
+    targetDana,
+    packages,
+    features,
   };
 }
 
 /**
  * Server Action: Ambil Tier Aktif Pengguna Saat Ini
  */
-export async function getMyTierAction(): Promise<string> {
+export async function getMyTierAction(): Promise<ServiceTierCode> {
   const user = await getSessionUser();
   if (!user) return "FREE";
-  const cookieTier = await readTierCookie(user.id);
-  if (cookieTier) return cookieTier;
-  try {
-    const { getUserTier } = await import("./utils/db");
-    return getUserTier(user.id);
-  } catch {
-    return "FREE";
-  }
+  return resolveEffectiveTier(user.id);
 }
 
 /**
@@ -1095,10 +1295,9 @@ export async function getMyAssessmentResultAction(): Promise<{
     return { hasAssessment: false, isPremium: false, assessment: null };
   }
 
-  const cookieTier = await readTierCookie(user.id);
-  const { getLatestUserAssessment, getUserTier, runAiDocumentAssessment } = await import("./utils/db");
-  const tier = cookieTier || getUserTier(user.id);
-  const isPremium = tier === "PREMIUM" || tier === "CONSULTING" || tier === "FULL_SERVICE";
+  const { getLatestUserAssessment, runAiDocumentAssessment, isAtLeastPremiumTier } = await import("./utils/db");
+  const tier = await resolveEffectiveTier(user.id);
+  const isPremium = isAtLeastPremiumTier(tier);
 
   let assessment: AssessmentResultData | null = null;
   try {
@@ -1135,5 +1334,150 @@ export async function getMyAssessmentResultAction(): Promise<{
     isPremium,
     assessment,
   };
+}
+
+/**
+ * Server Action: Ambil Data Halaman Pendampingan Onboarding (US-11 / F-11)
+ */
+export async function getPendampinganPageDataAction(): Promise<AssistancePageData | null> {
+  const user = await getSessionUser();
+  if (!user) return null;
+
+  const {
+    isConsultingOrHigherTier,
+    getAllPlatforms,
+    getBusinessProfileByUserId,
+    getUserAssistanceRequests,
+  } = await import("./utils/db");
+
+  const userTier = await resolveEffectiveTier(user.id);
+  const isUnlocked = isConsultingOrHigherTier(userTier);
+
+  const platforms = getAllPlatforms(true);
+  let profile: BusinessProfileRecord | null = null;
+  try {
+    profile = getBusinessProfileByUserId(user.id) || (await readProfileCookie(user.id));
+  } catch {
+    profile = await readProfileCookie(user.id);
+  }
+
+  let pendingChecklistCount = 0;
+  try {
+    const syncedDocs = await syncDocsWithCookie(user.id);
+    pendingChecklistCount = syncedDocs.filter((d) => d.statusKurasi !== "Lengkap & Valid").length;
+  } catch {}
+
+  const requests = isUnlocked ? getUserAssistanceRequests(user.id) : [];
+  const defaultPlatformId =
+    profile?.platform_tujuan_id && platforms.some((p) => p.id === profile?.platform_tujuan_id)
+      ? profile.platform_tujuan_id
+      : platforms[0]?.id || "";
+
+  return {
+    userTier,
+    isUnlocked,
+    platforms,
+    defaultPlatformId,
+    profile,
+    pendingChecklistCount,
+    requests,
+  };
+}
+
+/**
+ * Server Action: Kirim Permintaan Pendampingan Onboarding (US-11 / F-11)
+ * Wajib akun CONSULTING atau FULL_SERVICE; status awal selalu 'diterima'.
+ */
+export async function submitAssistanceRequestAction(formData: FormData): Promise<{
+  success: boolean;
+  locked?: boolean;
+  message?: string;
+  fieldErrors?: {
+    platformId?: string;
+    kebutuhan?: string;
+    catatan?: string;
+  };
+  request?: AssistanceRequestRecord;
+}> {
+  const user = await getSessionUser();
+  if (!user) {
+    return {
+      success: false,
+      message: "Sesi Anda telah berakhir. Silakan masuk kembali.",
+    };
+  }
+
+  const {
+    isConsultingOrHigherTier,
+    getPlatformById,
+    createAssistanceRequest,
+  } = await import("./utils/db");
+
+  const userTier = await resolveEffectiveTier(user.id);
+
+  // Pemeriksaan tingkat layanan di server (menolak FREE atau PREMIUM)
+  if (!isConsultingOrHigherTier(userTier)) {
+    return {
+      success: false,
+      locked: true,
+      message: "Fitur pendampingan onboarding hanya tersedia untuk paket CONSULTING dan FULL-SERVICE.",
+    };
+  }
+
+  const rawPlatformId = formData.get("platformId")?.toString() || "";
+  const rawKebutuhan = formData.getAll("kebutuhan").map((v) => v.toString());
+  const rawCatatan = formData.get("catatan")?.toString() || "";
+
+  const parsed = assistanceRequestSchema.safeParse({
+    platformId: rawPlatformId,
+    kebutuhan: rawKebutuhan,
+    catatan: rawCatatan,
+  });
+
+  if (!parsed.success) {
+    const flat = parsed.error.flatten().fieldErrors;
+    return {
+      success: false,
+      message: "Permintaan belum terkirim. Periksa kolom bertanda ⚠.",
+      fieldErrors: {
+        platformId: flat.platformId?.[0],
+        kebutuhan: flat.kebutuhan?.[0],
+        catatan: flat.catatan?.[0],
+      },
+    };
+  }
+
+  const targetPlatform = getPlatformById(parsed.data.platformId);
+  if (!targetPlatform) {
+    return {
+      success: false,
+      message: "Permintaan belum terkirim. Periksa kolom bertanda ⚠.",
+      fieldErrors: {
+        platformId: "Wajib dipilih",
+      },
+    };
+  }
+
+  try {
+    const saved = createAssistanceRequest(
+      user.id,
+      targetPlatform.id,
+      parsed.data.kebutuhan,
+      parsed.data.catatan
+    );
+    revalidatePath("/pendampingan");
+    revalidatePath("/dashboard");
+    return {
+      success: true,
+      message: "Permintaan pendampingan berhasil dikirim dengan status Diterima.",
+      request: saved,
+    };
+  } catch (err) {
+    console.error("Failed to save assistance request:", err);
+    return {
+      success: false,
+      message: "Permintaan gagal disimpan. Silakan coba lagi.",
+    };
+  }
 }
 

@@ -96,3 +96,27 @@ export const businessProfileSchema = z.object({
     .nullable()
     .optional(),
 });
+
+// Skema Validasi Permintaan Assisted Onboarding (US-11)
+export const ASSISTANCE_NEED_OPTIONS = [
+  "Persiapan dokumen",
+  "Pengisian formulir pendaftaran",
+  "Strategi pengajuan",
+  "Lainnya",
+] as const;
+
+export const assistanceRequestSchema = z.object({
+  platformId: z
+    .string()
+    .trim()
+    .min(1, "Wajib dipilih"),
+  kebutuhan: z
+    .array(z.string().trim().min(1))
+    .min(1, "Pilih minimal satu"),
+  catatan: z
+    .string()
+    .trim()
+    .max(1000, "Catatan maksimal 1.000 karakter.")
+    .optional()
+    .default(""),
+});

@@ -15,6 +15,11 @@ import type {
   MatchmakingPlatformResult,
   DashboardMetric,
   AssessmentResultData,
+  ServiceTierCode,
+  DocumentTemplateRecord,
+  PaketLayananRecord,
+  FiturTingkatRecord,
+  AssistanceRequestRecord,
 } from "../types/index";
 
 let dbInstance: DatabaseSync | null = null;
@@ -315,10 +320,56 @@ export function getDatabase(): DatabaseSync {
       FOREIGN KEY (assessment_id) REFERENCES assessments(id) ON DELETE CASCADE
     );
     CREATE INDEX IF NOT EXISTS idx_assessment_details_assessment ON assessment_details(assessment_id);
+
+    -- Tabel document_templates (US-09)
+    CREATE TABLE IF NOT EXISTS document_templates (
+      id TEXT PRIMARY KEY,
+      requirement_id TEXT UNIQUE NOT NULL,
+      nama_file TEXT NOT NULL,
+      lokasi_file TEXT NOT NULL,
+      diperbarui_pada DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (requirement_id) REFERENCES document_requirements(id) ON DELETE CASCADE
+    );
+
+    -- Tabel paket_layanan (US-38)
+    CREATE TABLE IF NOT EXISTS paket_layanan (
+      id TEXT PRIMARY KEY,
+      kode TEXT UNIQUE NOT NULL,
+      nama TEXT NOT NULL,
+      urutan INTEGER NOT NULL,
+      deskripsi TEXT NOT NULL
+    );
+
+    -- Tabel fitur_tingkat (US-08 / US-09 / US-11 / US-38)
+    CREATE TABLE IF NOT EXISTS fitur_tingkat (
+      id TEXT PRIMARY KEY,
+      kode_fitur TEXT UNIQUE NOT NULL,
+      nama_fitur TEXT NOT NULL,
+      tingkat_penuh TEXT NOT NULL,
+      versi_dasar_free INTEGER DEFAULT 0,
+      urutan INTEGER DEFAULT 0
+    );
+
+    -- Tabel assistance_requests (US-11 / F-11)
+    CREATE TABLE IF NOT EXISTS assistance_requests (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      platform_id TEXT NOT NULL,
+      kebutuhan TEXT NOT NULL,
+      catatan TEXT,
+      status TEXT DEFAULT 'diterima',
+      dibuat_pada DATETIME DEFAULT CURRENT_TIMESTAMP,
+      diperbarui_pada DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (platform_id) REFERENCES platforms(id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_assistance_requests_user ON assistance_requests(user_id);
   `);
 
   // Seeding default document requirements & platforms jika masih kosong
   seedDefaultRequirementsAndPlatforms(db);
+  // Seeding templat dokumen (US-09), paket_layanan (US-38), dan fitur_tingkat (US-08)
+  seedTemplatesAndPackages(db);
 
   dbInstance = db;
   return dbInstance;
@@ -834,7 +885,7 @@ function seedDefaultRequirementsAndPlatforms(db: DatabaseSync): void {
       aktif = excluded.aktif
   `);
 
-  for (const p of defaultPlatforms) {
+    for (const p of defaultPlatforms) {
     insertOrUpdatePlat.run(
       p.id,
       p.nama,
@@ -852,6 +903,200 @@ function seedDefaultRequirementsAndPlatforms(db: DatabaseSync): void {
       p.diperbarui_pada,
       p.aktif
     );
+  }
+}
+
+/**
+ * Seed data awal document_templates (US-09), paket_layanan (US-38), dan fitur_tingkat (US-08)
+ */
+function seedTemplatesAndPackages(db: DatabaseSync): void {
+  const now = "2026-12-06T09:00:00.000Z";
+
+  // Catatan: Sengaja hanya sebagian dokumen yang memiliki templat (Keuangan & Prospektus),
+  // sementara dokumen legalitas standar (NIB, Akta, SKDU) tidak punya templat agar AC4 US-09
+  // ("Dokumen tidak punya templat -> area/tombol templat tidak ditampilkan") berjalan akurat.
+  const defaultTemplates = [
+    {
+      id: "tpl-neraca-lr",
+      requirement_id: "req-neraca-lr",
+      nama_file: "Templat_Laporan_Neraca_Laba_Rugi_SCOUT.pdf",
+      lokasi_file: "/private-templates/templat-neraca-laba-rugi.pdf",
+      diperbarui_pada: now,
+    },
+    {
+      id: "tpl-arus-kas",
+      requirement_id: "req-arus-kas",
+      nama_file: "Templat_Laporan_Arus_Kas_SCOUT.pdf",
+      lokasi_file: "/private-templates/templat-arus-kas.pdf",
+      diperbarui_pada: now,
+    },
+    {
+      id: "tpl-prospektus",
+      requirement_id: "req-prospektus",
+      nama_file: "Templat_Prospektus_Usaha_SCF_SCOUT.pdf",
+      lokasi_file: "/private-templates/templat-prospektus-usaha.pdf",
+      diperbarui_pada: now,
+    },
+    {
+      id: "tpl-rencana-dana",
+      requirement_id: "req-rencana-dana",
+      nama_file: "Templat_Rencana_Penggunaan_Dana_SCF.pdf",
+      lokasi_file: "/private-templates/templat-rencana-penggunaan-dana.pdf",
+      diperbarui_pada: now,
+    },
+  ];
+
+  const upsertTemplate = db.prepare(`
+    INSERT INTO document_templates (id, requirement_id, nama_file, lokasi_file, diperbarui_pada)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(requirement_id) DO UPDATE SET
+      nama_file = excluded.nama_file,
+      lokasi_file = excluded.lokasi_file,
+      diperbarui_pada = excluded.diperbarui_pada
+  `);
+
+  for (const t of defaultTemplates) {
+    upsertTemplate.run(t.id, t.requirement_id, t.nama_file, t.lokasi_file, t.diperbarui_pada);
+  }
+
+  // 4 Paket Layanan berurutan sesuai US-38
+  const defaultPackages = [
+    {
+      id: "pkg-free",
+      kode: "FREE",
+      nama: "FREE",
+      urutan: 1,
+      deskripsi: "Paket dasar untuk mengenal SCOUT dan mengecek kesiapan awal.",
+    },
+    {
+      id: "pkg-premium",
+      kode: "PREMIUM",
+      nama: "PREMIUM",
+      urutan: 2,
+      deskripsi: "Menyiapkan dokumen sendiri dengan bantuan AI, templat standar, dan matchmaking penuh.",
+    },
+    {
+      id: "pkg-consulting",
+      kode: "CONSULTING",
+      nama: "CONSULTING",
+      urutan: 3,
+      deskripsi: "Butuh bantuan profesional peninjauan & perbaikan dokumen, sebagian proses tetap mandiri.",
+    },
+    {
+      id: "pkg-full-service",
+      kode: "FULL_SERVICE",
+      nama: "FULL-SERVICE",
+      urutan: 4,
+      deskripsi: "Pendampingan menyeluruh hingga pengajuan dan koordinasi langsung penyelenggara SCF.",
+    },
+  ];
+
+  const upsertPaket = db.prepare(`
+    INSERT INTO paket_layanan (id, kode, nama, urutan, deskripsi)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(kode) DO UPDATE SET
+      nama = excluded.nama,
+      urutan = excluded.urutan,
+      deskripsi = excluded.deskripsi
+  `);
+
+  for (const pkg of defaultPackages) {
+    upsertPaket.run(pkg.id, pkg.kode, pkg.nama, pkg.urutan, pkg.deskripsi);
+  }
+
+  // Aturan fitur tiap tingkat layanan sesuai US-08, US-09, US-32, US-35, & US-38
+  const defaultFeatures = [
+    {
+      id: "fit-f03",
+      kode_fitur: "F-03",
+      nama_fitur: "Checklist dokumen & skor kesiapan dasar",
+      tingkat_penuh: "FREE",
+      versi_dasar_free: 1,
+      urutan: 1,
+    },
+    {
+      id: "fit-f05",
+      kode_fitur: "F-05",
+      nama_fitur: "Informasi penyelenggara SCF",
+      tingkat_penuh: "FREE",
+      versi_dasar_free: 1,
+      urutan: 2,
+    },
+    {
+      id: "fit-f06",
+      kode_fitur: "F-06",
+      nama_fitur: "AI Document Assessment (Penilaian dokumen terperinci)",
+      tingkat_penuh: "PREMIUM",
+      versi_dasar_free: 0,
+      urutan: 3,
+    },
+    {
+      id: "fit-f32",
+      kode_fitur: "F-32",
+      nama_fitur: "Rekomendasi perbaikan rinci",
+      tingkat_penuh: "PREMIUM",
+      versi_dasar_free: 0,
+      urutan: 4,
+    },
+    {
+      id: "fit-f35",
+      kode_fitur: "F-35",
+      nama_fitur: "Kecocokan dengan penyelenggara SCF",
+      tingkat_penuh: "PREMIUM",
+      versi_dasar_free: 0,
+      urutan: 5,
+    },
+    {
+      id: "fit-f09",
+      kode_fitur: "F-09",
+      nama_fitur: "Templat & panduan dokumen",
+      tingkat_penuh: "PREMIUM",
+      versi_dasar_free: 0,
+      urutan: 6,
+    },
+    {
+      id: "fit-c1",
+      kode_fitur: "F-38-C1",
+      nama_fitur: "Persiapan, peninjauan & perbaikan oleh konsultan",
+      tingkat_penuh: "CONSULTING",
+      versi_dasar_free: 0,
+      urutan: 7,
+    },
+    {
+      id: "fit-c2",
+      kode_fitur: "F-11",
+      nama_fitur: "Pendampingan onboarding (Assisted onboarding)",
+      tingkat_penuh: "CONSULTING",
+      versi_dasar_free: 0,
+      urutan: 8,
+    },
+    {
+      id: "fit-fs",
+      kode_fitur: "F-38-FS",
+      nama_fitur: "Pendampingan menyeluruh & koordinasi penyelenggara",
+      tingkat_penuh: "FULL_SERVICE",
+      versi_dasar_free: 0,
+      urutan: 9,
+    },
+  ];
+
+  const upsertFeature = db.prepare(`
+    INSERT INTO fitur_tingkat (id, kode_fitur, nama_fitur, tingkat_penuh, versi_dasar_free, urutan)
+    VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(kode_fitur) DO UPDATE SET
+      nama_fitur = excluded.nama_fitur,
+      tingkat_penuh = excluded.tingkat_penuh,
+      versi_dasar_free = excluded.versi_dasar_free,
+      urutan = excluded.urutan
+  `);
+
+  // Bersihkan kode lama F-38-C2 jika sebelumnya pernah terseed sebelum diganti menjadi F-11
+  try {
+    db.prepare("DELETE FROM fitur_tingkat WHERE kode_fitur = 'F-38-C2'").run();
+  } catch {}
+
+  for (const f of defaultFeatures) {
+    upsertFeature.run(f.id, f.kode_fitur, f.nama_fitur, f.tingkat_penuh, f.versi_dasar_free, f.urutan);
   }
 }
 
@@ -1431,11 +1676,23 @@ export function getAggregatedUserDocuments(userId: string): DocumentWithRequirem
   const docMap = new Map<string, DocumentRecord>();
   userDocs.forEach((d) => docMap.set(d.requirement_id, d));
 
+  const templateMap = new Map<string, DocumentTemplateRecord>();
+  try {
+    getAllDocumentTemplates().forEach((tpl) => templateMap.set(tpl.requirement_id, tpl));
+  } catch {}
+
   return requirements.map((req) => {
     const doc = docMap.get(req.id);
+    const tpl = templateMap.get(req.id);
+    const templateMeta = {
+      hasTemplate: Boolean(tpl),
+      templateFileName: tpl?.nama_file || null,
+      templateUpdatedAt: tpl?.diperbarui_pada || null,
+    };
     if (!doc) {
       return {
         ...req,
+        ...templateMeta,
         uploaded: false,
         statusKurasi: "Belum Diunggah",
         terakhirDiperbaharui: "-",
@@ -1463,6 +1720,7 @@ export function getAggregatedUserDocuments(userId: string): DocumentWithRequirem
 
     return {
       ...req,
+      ...templateMeta,
       documentId: doc.id,
       uploaded: true,
       namaFile: doc.nama_file,
@@ -1690,23 +1948,196 @@ export function selectPlatformAsTarget(userId: string, platformId: string): void
 }
 
 // ==========================================
-// Service Tier Operations (US-08)
+// Service Tier Operations (US-08 / US-38)
 // ==========================================
 
-export function getUserTier(userId: string): string {
-  const db = getDatabase();
-  const row = db.prepare("SELECT COALESCE(tingkat_layanan, 'FREE') as tier FROM users WHERE id = ?").get(userId) as { tier: string } | undefined;
-  return row?.tier || "FREE";
+const TIER_ORDER: Record<ServiceTierCode, number> = {
+  FREE: 1,
+  PREMIUM: 2,
+  CONSULTING: 3,
+  FULL_SERVICE: 4,
+};
+
+export function normalizeTierCode(tier?: string | null): ServiceTierCode {
+  const upper = (tier || "FREE").trim().toUpperCase().replace("-", "_");
+  if (upper === "PREMIUM" || upper === "CONSULTING" || upper === "FULL_SERVICE") {
+    return upper;
+  }
+  return "FREE";
 }
 
-export function upgradeUserTier(userId: string, newTier: string): void {
+export function getTierOrder(tier?: string | null): number {
+  return TIER_ORDER[normalizeTierCode(tier)];
+}
+
+export function isAtLeastPremiumTier(tier?: string | null): boolean {
+  return getTierOrder(tier) >= TIER_ORDER.PREMIUM;
+}
+
+export function isConsultingOrHigherTier(tier?: string | null): boolean {
+  return getTierOrder(tier) >= TIER_ORDER.CONSULTING;
+}
+
+// ==========================================
+// Assisted Onboarding Operations (US-11 / F-11)
+// ==========================================
+
+export function createAssistanceRequest(
+  userId: string,
+  platformId: string,
+  kebutuhanList: string[],
+  catatan?: string | null
+): AssistanceRequestRecord {
   const db = getDatabase();
+  ensureUserRecord({ id: userId });
+
+  const id = crypto.randomUUID();
   const now = new Date().toISOString();
+  const cleanList = kebutuhanList.map((k) => k.trim()).filter(Boolean);
+  const kebutuhanSerialized = cleanList.join(", ");
+  const cleanCatatan = catatan && catatan.trim() ? catatan.trim() : null;
+
+  db.prepare(`
+    INSERT INTO assistance_requests (id, user_id, platform_id, kebutuhan, catatan, status, dibuat_pada, diperbarui_pada)
+    VALUES (?, ?, ?, ?, ?, 'diterima', ?, ?)
+  `).run(id, userId, platformId, kebutuhanSerialized, cleanCatatan, now, now);
+
+  const plat = getPlatformById(platformId);
+
+  return {
+    id,
+    user_id: userId,
+    platform_id: platformId,
+    platform_nama: plat?.nama || "Penyelenggara SCF",
+    kebutuhan: kebutuhanSerialized,
+    kebutuhan_list: cleanList,
+    catatan: cleanCatatan,
+    status: "diterima",
+    dibuat_pada: now,
+    diperbarui_pada: now,
+  };
+}
+
+export function getUserAssistanceRequests(userId: string): AssistanceRequestRecord[] {
+  const db = getDatabase();
+  const rows = db.prepare(`
+    SELECT ar.*, COALESCE(p.nama, 'Penyelenggara SCF') as platform_nama
+    FROM assistance_requests ar
+    LEFT JOIN platforms p ON p.id = ar.platform_id
+    WHERE ar.user_id = ?
+    ORDER BY ar.dibuat_pada DESC
+  `).all(userId) as Array<AssistanceRequestRecord>;
+
+  return rows.map((r) => ({
+    ...r,
+    kebutuhan_list: r.kebutuhan
+      ? r.kebutuhan.split(",").map((s) => s.trim()).filter(Boolean)
+      : [],
+  }));
+}
+
+export function canUpgradeTier(currentTier?: string | null, targetTier?: string | null): boolean {
+  return getTierOrder(targetTier) > getTierOrder(currentTier);
+}
+
+export function getUserTier(userId: string): ServiceTierCode {
+  const db = getDatabase();
+  const row = db.prepare("SELECT COALESCE(tingkat_layanan, 'FREE') as tier FROM users WHERE id = ?").get(userId) as { tier: string } | undefined;
+  return normalizeTierCode(row?.tier);
+}
+
+export function upgradeUserTier(userId: string, newTier: string): ServiceTierCode {
+  const db = getDatabase();
+  const normalized = normalizeTierCode(newTier);
+  const now = new Date().toISOString();
+  ensureUserRecord({ id: userId });
   db.prepare(`
     UPDATE users 
     SET tingkat_layanan = ?, tingkat_diperbarui_pada = ? 
     WHERE id = ?
-  `).run(newTier, now, userId);
+  `).run(normalized, now, userId);
+  return normalized;
+}
+
+export function upgradeUserTierStrict(
+  userId: string,
+  currentTier: string,
+  targetTier: string
+): { success: boolean; updatedTier: ServiceTierCode; message: string } {
+  const normalizedCurrent = normalizeTierCode(currentTier);
+  const normalizedTarget = normalizeTierCode(targetTier);
+  if (!canUpgradeTier(normalizedCurrent, normalizedTarget)) {
+    return {
+      success: false,
+      updatedTier: normalizedCurrent,
+      message: "Paket yang dipilih harus lebih tinggi daripada paket Anda saat ini.",
+    };
+  }
+  const updated = upgradeUserTier(userId, normalizedTarget);
+  return {
+    success: true,
+    updatedTier: updated,
+    message: `Upgrade simulasi berhasil. Fitur paket ${updated === "FULL_SERVICE" ? "FULL-SERVICE" : updated} kini terbuka.`,
+  };
+}
+
+export function getAllPaketLayanan(): PaketLayananRecord[] {
+  const db = getDatabase();
+  const rows = db.prepare("SELECT * FROM paket_layanan ORDER BY urutan ASC").all() as Array<{
+    id: string;
+    kode: string;
+    nama: string;
+    urutan: number;
+    deskripsi: string;
+  }>;
+  return rows.map((r) => ({
+    ...r,
+    kode: normalizeTierCode(r.kode),
+  }));
+}
+
+export function getAllFiturTingkat(): FiturTingkatRecord[] {
+  const db = getDatabase();
+  const rows = db.prepare("SELECT * FROM fitur_tingkat ORDER BY urutan ASC").all() as Array<{
+    id: string;
+    kode_fitur: string;
+    nama_fitur: string;
+    tingkat_penuh: string;
+    versi_dasar_free: number;
+    urutan: number;
+  }>;
+  return rows.map((r) => ({
+    ...r,
+    tingkat_penuh: normalizeTierCode(r.tingkat_penuh),
+  }));
+}
+
+// ==========================================
+// Document Templates Queries (US-09)
+// ==========================================
+
+export function getAllDocumentTemplates(): DocumentTemplateRecord[] {
+  const db = getDatabase();
+  const rows = db.prepare(`
+    SELECT dt.*
+    FROM document_templates dt
+    INNER JOIN document_requirements dr ON dr.id = dt.requirement_id
+    WHERE dr.aktif = 1
+  `).all() as DocumentTemplateRecord[];
+  return rows;
+}
+
+export function getActiveTemplateByRequirementId(
+  requirementId: string
+): (DocumentTemplateRecord & { nama_dokumen: string; kategori: string }) | null {
+  const db = getDatabase();
+  const row = db.prepare(`
+    SELECT dt.*, dr.nama as nama_dokumen, dr.kategori as kategori
+    FROM document_templates dt
+    INNER JOIN document_requirements dr ON dr.id = dt.requirement_id
+    WHERE dt.requirement_id = ? AND dr.aktif = 1
+  `).get(requirementId) as (DocumentTemplateRecord & { nama_dokumen: string; kategori: string }) | undefined;
+  return row || null;
 }
 
 // ==========================================

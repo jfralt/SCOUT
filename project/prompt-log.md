@@ -389,3 +389,21 @@ Mengimplementasikan seluruh fitur aplikasi SCOUT berdasarkan semua dokumentasi d
 - Menambahkan validasi Step 1 dan Step 2 pada [BusinessProfileWizard.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/BusinessProfileWizard.tsx).
 - Membuat [PaketView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PaketView.tsx) dan [app/paket/page.tsx](file:///c:/Users/ASUS/SCOUT/app/paket/page.tsx) serta memperbarui seluruh link paket & pendampingan di [DashboardView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/DashboardView.tsx).
 - `npm run build` dan `npm run lint` lulus tanpa error.
+
+---
+
+## Entri 14. Implementasi US-09 (Templat Dokumen), US-38 (Halaman Paket & Simulasi Upgrade), US-11 (Pendampingan Onboarding), US-13 (Logout & Proteksi Sesi), dan US-23 (Halaman Error, Loading, dan 404)
+
+**Tanggal:** 6 Desember 2026
+
+**Prompt:**
+- Mengembangkan dan mengimplementasikan lima fitur sesuai dokumentasi User Story, User Flow, Wireframe, Database Structure, dan UI Mockup yang dilampirkan: US-09 (F-09), US-38 (F-38), US-11 (F-11), US-13 (F-13), dan US-23 (F-23).
+- Menjaga struktur tunggal `db/schema.prisma`, dokumentasi di `product/auth/`, kode fitur di `modules/auth/`, serta komponen utilitas umum di `shared/`.
+
+**Hasil:**
+- Menyimpan dokumentasi dan mockup resmi US-09, US-38, US-11, US-13, dan US-23 di `product/auth/`.
+- Memperbarui [schema.prisma](file:///c:/Users/ASUS/SCOUT/db/schema.prisma) dan [db.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/utils/db.ts) untuk tabel `document_templates`, `paket_layanan`, `fitur_tingkat`, dan `assistance_requests`.
+- **US-09:** Membuat generator pratinjau & PDF aman di [templates.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/utils/templates.ts), endpoint terlindungi [route.ts](file:///c:/Users/ASUS/SCOUT/app/api/templates/[requirementId]/route.ts) (validasi sesi + tingkat `>= PREMIUM` di server), serta memperbarui [ChecklistDocumentView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/ChecklistDocumentView.tsx) dengan state dokumen tanpa templat, terkunci (`FREE`), pratinjau berpenanda `CONTOH`, dan unduh templat berstatus loading/berhasil/gagal.
+- **US-38:** Memperbarui [PaketView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PaketView.tsx), [app/paket/page.tsx](file:///c:/Users/ASUS/SCOUT/app/paket/page.tsx), dan `upgradeTierAction` di [actions.ts](file:///c:/Users/ASUS/SCOUT/modules/auth/actions.ts) dengan tabel 4 paket (`FREE`, `PREMIUM`, `CONSULTING`, `FULL-SERVICE`), penolakan downgrade/tingkat sama di server, ringkasan konfirmasi upgrade simulasi, dan layar sukses simulasi.
+- **US-11:** Membuat [PendampinganView.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/PendampinganView.tsx), [app/pendampingan/page.tsx](file:///c:/Users/ASUS/SCOUT/app/pendampingan/page.tsx), validasi Zod `assistanceRequestSchema`, dan `submitAssistanceRequestAction` (hanya `CONSULTING`/`FULL-SERVICE`, status awal `diterima`).
+- **US-13 & US-23:** Menambahkan [proxy.ts](file:///c:/Users/ASUS/SCOUT/proxy.ts) dengan header `Cache-Control: no-store` untuk mencegah akses data lewat tombol Back setelah logout, memperbarui `logoutAction` dan [LoginForm.tsx](file:///c:/Users/ASUS/SCOUT/modules/auth/components/LoginForm.tsx), serta menambahkan [app/not-found.tsx](file:///c:/Users/ASUS/SCOUT/app/not-found.tsx), [app/error.tsx](file:///c:/Users/ASUS/SCOUT/app/error.tsx), [app/global-error.tsx](file:///c:/Users/ASUS/SCOUT/app/global-error.tsx), [app/loading.tsx](file:///c:/Users/ASUS/SCOUT/app/loading.tsx), dan [PageLoadingSkeleton.tsx](file:///c:/Users/ASUS/SCOUT/shared/components/PageLoadingSkeleton.tsx).

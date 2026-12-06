@@ -6,7 +6,11 @@ import { useRouter } from "next/navigation";
 import { loginAction } from "../actions";
 import { AuthActionResult } from "../types";
 
-export default function LoginForm() {
+interface LoginFormProps {
+  noticeType?: "logged_out" | "auth_required" | null;
+}
+
+export default function LoginForm({ noticeType = null }: LoginFormProps) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState<AuthActionResult | null, FormData>(
     loginAction,
@@ -35,6 +39,26 @@ export default function LoginForm() {
           </p>
         </div>
 
+        {/* Banner Logout / Sesi Berakhir (US-13 L3 & L4) */}
+        {noticeType === "logged_out" && (
+          <div
+            role="status"
+            className="mb-6 rounded-xl bg-emerald-50 border border-emerald-200/80 p-3.5 text-xs text-emerald-800 font-semibold flex items-center gap-2"
+          >
+            <span aria-hidden="true">✓</span>
+            <span>Anda telah keluar dari akun.</span>
+          </div>
+        )}
+        {noticeType === "auth_required" && (
+          <div
+            role="status"
+            className="mb-6 rounded-xl bg-blue-50 border border-blue-200/80 p-3.5 text-xs text-[#0D2063] font-semibold flex items-center gap-2"
+          >
+            <span aria-hidden="true">ⓘ</span>
+            <span>Silakan masuk untuk melanjutkan.</span>
+          </div>
+        )}
+
         {/* Global Error Banner (AC4: tidak membocorkan email / password) */}
         {state?.message && !state.success && (
           <div className="mb-6 rounded-xl bg-rose-50 border border-rose-200/80 p-3.5 text-xs text-rose-600 font-medium flex items-center gap-2">
@@ -61,6 +85,7 @@ export default function LoginForm() {
               <input
                 type="email"
                 name="email"
+                autoComplete="off"
                 placeholder="nama@email.com"
                 defaultValue=""
                 className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-xs sm:text-sm bg-white transition-colors focus:outline-none ${

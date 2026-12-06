@@ -1,12 +1,12 @@
 import React from "react";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/modules/auth/utils/session";
-import { getMyTierAction } from "@/modules/auth/actions";
+import { getPaketPageDataAction } from "@/modules/auth/actions";
 import PaketView from "@/modules/auth/components/PaketView";
 
 export const metadata = {
-  title: "Paket Layanan & Pendampingan - SCOUT",
-  description: "Bandingkan fitur paket Mandiri, Akselerator Pro, dan Pendampingan Konsultan SCF SCOUT.",
+  title: "Paket Layanan & Simulasi Upgrade - SCOUT",
+  description: "Bandingkan paket FREE, PREMIUM, CONSULTING, dan FULL-SERVICE serta coba simulasi upgrade di SCOUT.",
 };
 
 export default async function PaketPage() {
@@ -15,7 +15,9 @@ export default async function PaketPage() {
     redirect("/login");
   }
 
-  const currentTier = await getMyTierAction();
+  const initialData = await getPaketPageDataAction();
+  const plainUser = JSON.parse(JSON.stringify(user));
+  const plainData = JSON.parse(JSON.stringify(initialData));
 
-  return <PaketView user={user} currentTier={currentTier} />;
+  return <PaketView user={plainUser} initialData={plainData} />;
 }

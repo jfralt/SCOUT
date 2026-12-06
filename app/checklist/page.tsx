@@ -31,6 +31,8 @@ export default async function ChecklistPage({
       targetPlatformId={plain.targetPlatformId}
       requirements={plain.requirements}
       matchedPlatforms={plain.matchedPlatforms}
+      userTier={plain.userTier}
+      isPremium={plain.isPremium}
     />
   );
 }

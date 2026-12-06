@@ -95,6 +95,8 @@ export interface DocumentRecord {
   diperbarui_pada: string;
 }
 
+export type ServiceTierCode = "FREE" | "PREMIUM" | "CONSULTING" | "FULL_SERVICE";
+
 export interface DocumentWithRequirement extends DocumentRequirementRecord {
   documentId?: string;
   uploaded: boolean;
@@ -103,6 +105,81 @@ export interface DocumentWithRequirement extends DocumentRequirementRecord {
   statusKurasi: "Lengkap & Valid" | "Perlu Revisi" | "Belum Diunggah";
   terakhirDiperbaharui?: string;
   catatanTindakan?: string;
+  hasTemplate?: boolean;
+  templateFileName?: string | null;
+  templateUpdatedAt?: string | null;
+}
+
+export interface DocumentTemplateRecord {
+  id: string;
+  requirement_id: string;
+  nama_file: string;
+  lokasi_file: string;
+  diperbarui_pada: string;
+}
+
+export interface DocumentTemplatePreviewData {
+  requirementId: string;
+  namaDokumen: string;
+  kategori: string;
+  namaFile: string;
+  diperbaruiPada: string;
+  watermarkLabel: "CONTOH";
+  bannerNotice: string;
+  companySampleName: string;
+  periodLabel: string;
+  sections: Array<{
+    heading: string;
+    rows: Array<{ label: string; value: string; note?: string }>;
+  }>;
+  catatanFormat: string[];
+}
+
+export interface PaketLayananRecord {
+  id: string;
+  kode: ServiceTierCode;
+  nama: string;
+  urutan: number;
+  deskripsi: string;
+}
+
+export interface FiturTingkatRecord {
+  id: string;
+  kode_fitur: string;
+  nama_fitur: string;
+  tingkat_penuh: ServiceTierCode;
+  versi_dasar_free: number | boolean;
+  urutan: number;
+}
+
+export interface PaketPageData {
+  currentTier: ServiceTierCode;
+  targetDana: number | null;
+  packages: PaketLayananRecord[];
+  features: FiturTingkatRecord[];
+}
+
+export interface AssistanceRequestRecord {
+  id: string;
+  user_id: string;
+  platform_id: string;
+  platform_nama?: string;
+  kebutuhan: string;
+  kebutuhan_list?: string[];
+  catatan?: string | null;
+  status: "diterima" | "diproses" | "selesai" | string;
+  dibuat_pada: string;
+  diperbarui_pada: string;
+}
+
+export interface AssistancePageData {
+  userTier: ServiceTierCode;
+  isUnlocked: boolean;
+  platforms: PlatformRecord[];
+  defaultPlatformId: string;
+  profile: BusinessProfileRecord | null;
+  pendingChecklistCount: number;
+  requests: AssistanceRequestRecord[];
 }
 
 export interface ConsentRecord {

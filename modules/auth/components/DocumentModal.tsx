@@ -80,8 +80,9 @@ export default function DocumentModal({
   };
 
   const handleUploadSubmit = () => {
-    if (!selectedFile) return;
+    if (!selectedFile || isPending || step === "uploading") return;
 
+    setErrorMessage(null);
     setStep("uploading"); // W-04.8: Indikator Proses
     startTransition(async () => {
       try {
@@ -96,11 +97,11 @@ export default function DocumentModal({
           onUploadSuccess();
         } else {
           setStep("preview");
-          setErrorMessage(result.message || "Gagal mengunggah dokumen. Silakan coba lagi.");
+          setErrorMessage(result.message || "Dokumen belum terunggah. Silakan coba lagi.");
         }
       } catch {
         setStep("preview");
-        setErrorMessage("Terjadi kendala koneksi saat mengunggah dokumen. Silakan coba lagi.");
+        setErrorMessage("Dokumen belum terunggah. Silakan coba lagi.");
       }
     });
   };
@@ -304,17 +305,31 @@ export default function DocumentModal({
                   </div>
 
                   {errorMessage && (
-                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
-                      <span>(!)</span>
-                      <span>{errorMessage}</span>
+                    <div
+                      role="alert"
+                      className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-start gap-2">
+                        <span aria-hidden="true" className="font-bold text-amber-600">⚠</span>
+                        <span>{errorMessage}</span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={handleUploadSubmit}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-[#0D2063] hover:bg-amber-100/60 shrink-0 cursor-pointer disabled:opacity-50"
+                      >
+                        Coba Lagi
+                      </button>
                     </div>
                   )}
 
                   <div className="pt-2 flex items-center justify-end gap-3">
                     <button
                       type="button"
+                      disabled={isPending}
                       onClick={() => setStep("detail")}
-                      className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
+                      className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition disabled:opacity-50"
                     >
                       Batal
                     </button>
@@ -322,9 +337,9 @@ export default function DocumentModal({
                       type="button"
                       onClick={handleUploadSubmit}
                       disabled={isPending}
-                      className="px-5 py-2.5 bg-[#5170FF] hover:bg-blue-600 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer"
+                      className="px-5 py-2.5 bg-[#5170FF] hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer"
                     >
-                      <span>Kirim Dokumen</span>
+                      <span>{isPending ? "Mengunggah..." : "Kirim Dokumen"}</span>
                     </button>
                   </div>
                 </div>
