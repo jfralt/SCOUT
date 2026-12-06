@@ -1,7 +1,7 @@
 import React from "react";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/modules/auth/utils/session";
-import { getMyDashboardDataAction, DashboardView } from "@/modules/auth";
+import { getMyDashboardDataAction, getMyTierAction, DashboardView } from "@/modules/auth";
 
 export const metadata = {
   title: "Dasbor Penerbit UKM - SCOUT",
@@ -18,10 +18,12 @@ export default async function DashboardPage() {
   if (!dashboardData) {
     redirect("/login");
   }
+  const userTier = await getMyTierAction();
 
   return (
     <DashboardView
       user={user}
+      userTier={userTier}
       profile={dashboardData.profile}
       aggregatedDocs={dashboardData.aggregatedDocs}
       matchmaking={dashboardData.matchmaking}

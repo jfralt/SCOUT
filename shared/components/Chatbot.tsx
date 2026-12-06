@@ -4,14 +4,14 @@ import React, { useMemo, useState } from "react";
 
 const quickQuestions = [
   "Apa itu SCOUT?",
-  "Bedanya Free, Premium, Pro?",
+  "Bedanya Free, Pro, Konsultan?",
   "Dokumen apa saja yang perlu disiapkan?",
   "Bagaimana cara upload dokumen?",
 ];
 
 function answerFor(question: string) {
   const q = question.toLowerCase();
-  if (q.includes("free") || q.includes("premium") || q.includes("pro") || q.includes("paket")) return "Free untuk cek dokumen dasar, Premium untuk pendampingan kurasi dan kecocokan penyelenggara, Pro untuk pendampingan intensif sampai siap listing.";
+  if (q.includes("free") || q.includes("premium") || q.includes("pro") || q.includes("paket")) return "Free cek sendiri: isi profil, upload dokumen, lihat skor dan checklist, detail penyelenggara terkunci. Pro dibantu sistem setelah pembayaran: detail penyelenggara, kecocokan, dan saran perbaikan terbuka. Konsultan didampingi 1-on-1 sampai siap diajukan.";
   if (q.includes("dokumen") || q.includes("upload")) return "Siapkan legalitas usaha, NIB, laporan keuangan, rencana penggunaan dana, dan dokumen pendukung. Setelah login, buka menu Dokumen lalu unggah file pada checklist.";
   if (q.includes("ktp")) return "Verifikasi KTP di SCOUT ini masih dummy untuk demo. Masukkan NIK 16 digit dan unggah foto KTP contoh pada tahap 3 Dokumen di Profil usaha.";
   if (q.includes("penyelenggara") || q.includes("scf")) return "Penyelenggara SCF yang ditampilkan antara lain Bizhare, BCA SCF, Santara, Shafiq, dan LandX. Detailnya bisa dibuka dari menu Penyelenggara.";

@@ -334,19 +334,28 @@ export default function ChecklistDocumentView({
                 Penyelenggara Tujuan
               </div>
               <div className="text-xs font-extrabold text-[#0D2063] flex items-center gap-1.5">
-                <span>{platform?.nama || "Penyelenggara SCF"}</span>
+                <span>{platform?.nama || "Standar Umum SCF"}</span>
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" title="Berizin OJK" />
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={isChangingPlatform}
-                onClick={() => setShowPlatformSelector((prev) => !prev)}
-                className="px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
-              >
-                {isChangingPlatform ? "Menyimpan..." : "Ganti Penyelenggara"}
-              </button>
+              {matchedPlatforms.length > 0 ? (
+                <button
+                  type="button"
+                  disabled={isChangingPlatform}
+                  onClick={() => setShowPlatformSelector((prev) => !prev)}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+                >
+                  {isChangingPlatform ? "Menyimpan..." : "Ganti Penyelenggara"}
+                </button>
+              ) : (
+                <Link
+                  href="/paket"
+                  className="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50/70 text-[11px] font-semibold text-[#5170FF] hover:bg-blue-100/60 transition"
+                >
+                  Pilih Penyelenggara 🔒
+                </Link>
+              )}
               {platform?.id && (
                 <Link
                   href={`/platforms/${platform.id}`}

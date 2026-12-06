@@ -23,6 +23,7 @@ export default async function MatchmakingPage() {
     <MatchmakingView
       user={user}
       isProfileComplete={result.isProfileComplete}
+      isPremium={result.isPremium}
       profile={result.profile}
       matchmaking={result.matchmaking}
     />

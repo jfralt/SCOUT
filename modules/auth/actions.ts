@@ -9,7 +9,9 @@ import { registerSchema, loginSchema, otpVerificationSchema, businessProfileSche
 import { hashPassword, verifyPassword, hashOtp, verifyOtp } from "./utils/hash";
 import {
   findUserByEmail,
+  findUserById,
   createUser,
+  updateUserCredential,
   setUserEmailVerified,
   createEmailOtp,
   getLatestOtpForUser,
@@ -23,6 +25,9 @@ import {
   getAggregatedUserDocuments,
   calculatePlatformMatchmaking,
   computeDashboardMetrics,
+  getLatestUserAssessment,
+  runAiDocumentAssessment,
+  getUserDocuments,
 } from "./utils/db";
 import { setSessionCookie, clearSessionCookie, getSessionUser } from "./utils/session";
 import {
@@ -50,6 +55,19 @@ import {
  */
 function generateSixDigitOtp(): string {
   return "000000";
+}
+
+async function readCookieUserIdForLogin(): Promise<string | null> {
+  try {
+    const cookieStore = await cookies();
+    for (const name of ["scout_profile", "scout_docs", "scout_tier"]) {
+      const raw = cookieStore.get(name)?.value;
+      if (!raw) continue;
+      const parsed = JSON.parse(decodeURIComponent(raw)) as { user_id?: string };
+      if (parsed?.user_id) return parsed.user_id;
+    }
+  } catch {}
+  return null;
 }
 
 /**
@@ -81,7 +99,7 @@ export async function registerAction(
 
   // AC2: Periksa apakah email sudah terdaftar
   const existingUser = findUserByEmail(email);
-  if (existingUser) {
+  if (existingUser && existingUser.password_hash !== "dummy-session-user") {
     return {
       success: false,
       message: "Pendaftaran gagal. Periksa kembali data Anda.",
@@ -93,7 +111,13 @@ export async function registerAction(
 
   // AC5: Password di-hash sebelum disimpan
   const passwordHash = hashPassword(password);
-  const newUser = createUser(nama, email, passwordHash);
+  let newUser;
+  if (existingUser) {
+    updateUserCredential(existingUser.id, email, passwordHash, nama);
+    newUser = { ...existingUser, nama: nama.trim(), email: email.trim().toLowerCase(), password_hash: passwordHash };
+  } else {
+    newUser = createUser(nama, email, passwordHash);
+  }
 
   // Alur OTP: Generate 6 digit OTP & simpan hash
   const rawOtp = generateSixDigitOtp();
@@ -236,14 +260,25 @@ export async function loginAction(
   const { email, password } = validationResult.data;
   const cleanEmail = email.toLowerCase().trim();
   let user = findUserByEmail(cleanEmail) || findUserByEmail(email);
+  const cookieUserId = await readCookieUserIdForLogin();
+  if (!user && cookieUserId) {
+    user = findUserById(cookieUserId);
+  }
 
   if (!user) {
-    // Di Vercel serverless tanpa external database, jika user mencoba login, 
-    // buatkan user otomatis agar penguji bisa langsung masuk ke dashboard
+    // Di Vercel serverless tanpa external database, jika user mencoba login,
+    // buatkan user otomatis agar penguji bisa langsung masuk ke dashboard.
+    // ID dari cookie profil/dokumen dipakai ulang agar data lama tetap nyambung.
     const fallbackNama = cleanEmail.split("@")[0] || "Calon Penerbit";
     const passwordHash = hashPassword(password);
-    user = createUser(fallbackNama, cleanEmail, passwordHash);
+    user = createUser(fallbackNama, cleanEmail, passwordHash, cookieUserId || undefined);
     setUserEmailVerified(user.id);
+  } else if (user.password_hash === "dummy-session-user") {
+    // Baris placeholder dari sesi lama tidak punya hash password asli.
+    // Pulihkan kredensial dummy dengan password yang dimasukkan pengguna.
+    const passwordHash = hashPassword(password);
+    updateUserCredential(user.id, cleanEmail, passwordHash, user.nama || cleanEmail.split("@")[0]);
+    user = { ...user, email: cleanEmail, password_hash: passwordHash, email_terverifikasi: 1 };
   } else {
     const isPasswordValid = verifyPassword(password, user.password_hash);
     if (!isPasswordValid) {
@@ -436,6 +471,35 @@ async function resolveEffectiveTier(userId: string): Promise<ServiceTierCode> {
   }
 }
 
+async function getEffectiveTier(userId: string): Promise<ServiceTierCode> {
+  return resolveEffectiveTier(userId);
+}
+
+function isPaidTier(tier: string): boolean {
+  return tier === "PREMIUM" || tier === "CONSULTING" || tier === "FULL_SERVICE";
+}
+
+function sanitizeAssessmentForTier(assessment: AssessmentResultData | null, isPremium: boolean): AssessmentResultData | null {
+  if (!assessment || isPremium) return assessment;
+  return {
+    ...assessment,
+    details: assessment.details.map((detail) => ({
+      id: detail.id,
+      namaKategori: detail.namaKategori,
+      skorDokumen: detail.skorDokumen,
+      statusDokumen: detail.statusDokumen,
+      temuan: detail.statusDokumen === "Sesuai" ? "Kategori ini sudah sesuai format awal." : "Kategori ini masih perlu dilengkapi.",
+      saran: null,
+    })),
+    needsRevisionDoc: assessment.needsRevisionDoc
+      ? {
+          namaKategori: assessment.needsRevisionDoc.namaKategori,
+          keterangan: "Detail rekomendasi korektif lengkap tersedia di Paket PREMIUM.",
+          rekomendasiAi: "Upgrade ke PREMIUM untuk melihat rekomendasi korektif AI lengkap per kategori dokumen.",
+        }
+      : null,
+  };
+}
 async function syncDocsWithCookie(userId: string): Promise<DocumentWithRequirement[]> {
   const cookieDocs = await readDocsCookie(userId);
   for (const entry of Object.values(cookieDocs)) {
@@ -482,6 +546,33 @@ export async function getMyBusinessProfileAction(): Promise<BusinessProfileRecor
   return getProfileWithCookie(user.id);
 }
 
+async function syncWizardDocuments(userId: string, formData: FormData): Promise<void> {
+  const slotToRequirements: Record<string, string[]> = {
+    nib: ["req-nib"],
+    akta: ["req-akta-sk"],
+    laporan_keuangan: ["req-neraca-lr"],
+    rekening_koran: ["req-rekening-bank"],
+    prospektus: ["req-prospektus", "req-rencana-dana"],
+  };
+  for (const [slot, requirementIds] of Object.entries(slotToRequirements)) {
+    const fileName = formData.get(`dokumen_${slot}_name`)?.toString().trim();
+    if (!fileName) continue;
+    for (const requirementId of requirementIds) {
+      try {
+        saveUserDocument(userId, requirementId, fileName, `/uploads/dummy/${fileName}`, 1, "lengkap", "Dokumen dipilih dari tahap dokumen profil dan sedang dalam antrean kurasi.");
+      } catch {}
+      await writeDocsCookie(userId, {
+        requirement_id: requirementId,
+        nama_file: fileName,
+        ukuran_kb: 1,
+        status: "lengkap",
+        catatan: "Dokumen dipilih dari tahap dokumen profil dan sedang dalam antrean kurasi.",
+        diperbarui_pada: new Date().toISOString(),
+      });
+    }
+  }
+}
+
 /**
  * Server Action: Simpan profil bisnis & target pendanaan (US-02 / US-27)
  */
@@ -521,6 +612,7 @@ export async function saveBusinessProfileAction(
     let saved: BusinessProfileRecord;
     try { saved = saveBusinessProfile(user.id, rawData, true); } catch { saved = { id: `profile-${user.id}`, user_id: user.id, ...rawData, status_draf: 1, platform_tujuan_id: null, diperbarui_pada: new Date().toISOString() } as BusinessProfileRecord; }
     await writeProfileCookie(saved);
+    await syncWizardDocuments(user.id, formData);
     return {
       success: true,
       message: "Draf profil berhasil disimpan sementara.",
@@ -541,7 +633,11 @@ export async function saveBusinessProfileAction(
   let saved: BusinessProfileRecord;
   try { saved = saveBusinessProfile(user.id, validation.data, false); } catch { saved = { id: `profile-${user.id}`, user_id: user.id, ...validation.data, status_draf: 0, platform_tujuan_id: null, diperbarui_pada: new Date().toISOString() } as BusinessProfileRecord; }
   await writeProfileCookie(saved);
+  await syncWizardDocuments(user.id, formData);
   revalidatePath("/dashboard");
+  revalidatePath("/profile");
+  revalidatePath("/checklist");
+  revalidatePath("/pendampingan");
   revalidatePath("/matchmaking");
 
   return {
@@ -688,6 +784,19 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
       profile.kondisi_dokumen &&
       !profile.status_draf
     );
+
+    if (!isPremium) {
+      const requirements = await syncDocsWithCookie(user.id);
+      return {
+        isProfileComplete,
+        platform: null,
+        targetPlatformId: null,
+        requirements,
+        matchedPlatforms: [],
+        userTier,
+        isPremium: false,
+      };
+    }
 
     const matchedPlatforms = calculatePlatformMatchmaking(profile);
     const activePlatformId = specifiedPlatformId || profile?.platform_tujuan_id || (matchedPlatforms.length > 0 ? matchedPlatforms[0].id : "plat-bizhare");
@@ -975,8 +1084,21 @@ export async function getMyDashboardDataAction(): Promise<{
     const aggregatedDocs = await syncDocsWithCookie(user.id);
     const matchmaking = calculatePlatformMatchmaking(profile);
     const metrics = computeDashboardMetrics(profile, aggregatedDocs, matchmaking);
+    let assessment = getLatestUserAssessment(user.id);
+    const latestDocTime = getUserDocuments(user.id).reduce((max, d) => (d.diperbarui_pada && d.diperbarui_pada > max ? d.diperbarui_pada : max), "");
+    if (assessment && latestDocTime && latestDocTime > assessment.selesaiPada) {
+      assessment = runAiDocumentAssessment(user.id);
+    }
+    metrics.hasAssessment = Boolean(assessment);
+    if (assessment) metrics.overallScore = assessment.skor;
+    const tier = await getEffectiveTier(user.id);
+    const isPremium = isPaidTier(tier);
+    if (!isPremium) {
+      metrics.topMatchRate = 0;
+      metrics.platformCocokCount = 0;
+    }
     const { hasConsent } = await getEffectiveConsent(user.id, "pemrosesan_data_pribadi");
-    return { profile, aggregatedDocs, matchmaking, metrics, hasConsent };
+    return { profile, aggregatedDocs, matchmaking: isPremium ? matchmaking : [], metrics, hasConsent };
   } catch {
     return {
       profile: null,
@@ -993,6 +1115,7 @@ export async function getMyDashboardDataAction(): Promise<{
  */
 export async function getMyMatchmakingAction(): Promise<{
   isProfileComplete: boolean;
+  isPremium: boolean;
   profile: BusinessProfileRecord | null;
   matchmaking: MatchmakingPlatformResult[];
 } | null> {
@@ -1011,10 +1134,13 @@ export async function getMyMatchmakingAction(): Promise<{
     profile.kondisi_dokumen
   );
 
-  const matchmaking = isProfileComplete ? calculatePlatformMatchmaking(profile) : [];
+  const tier = await getEffectiveTier(user.id);
+  const isPremium = isPaidTier(tier);
+  const matchmaking = isProfileComplete && isPremium ? calculatePlatformMatchmaking(profile) : [];
 
   return {
     isProfileComplete,
+    isPremium,
     profile,
     matchmaking,
   };
@@ -1031,13 +1157,12 @@ export async function getPlatformDetailAction(platformId: string): Promise<{
   const user = await getSessionUser();
   if (!user) return null;
 
-  const { getPlatformById, getUserTier } = await import("./utils/db");
+  const { getPlatformById } = await import("./utils/db");
   const platform = getPlatformById(platformId);
   if (!platform) return null;
 
-  const cookieTier = await readTierCookie(user.id);
-  const userTier = cookieTier || getUserTier(user.id);
-  const isPremium = userTier !== "FREE";
+  const userTier = await getEffectiveTier(user.id);
+  const isPremium = isPaidTier(userTier);
 
   const profile = await getProfileWithCookie(user.id);
   const isCurrentlySelected = profile?.platform_tujuan_id === platformId;
@@ -1053,11 +1178,14 @@ export async function getPlatformDetailAction(platformId: string): Promise<{
         keunggulan: platform.keunggulan,
         diperbarui_pada: platform.diperbarui_pada,
         // Kolom lengkap disembunyikan di sisi server
+        badan_hukum_diterima: "",
+        dana_minimum: 0,
+        dana_maksimum: 0,
         profil_singkat: null,
         persyaratan_umum: null,
         tahapan_proses: null,
-        estimasi_biaya: platform.estimasi_biaya,
-        jenis_efek_didukung: platform.jenis_efek_didukung,
+        estimasi_biaya: 0,
+        jenis_efek_didukung: "",
       };
 
   return {
@@ -1074,6 +1202,11 @@ export async function selectPlatformAction(platformId: string): Promise<{ succes
   const user = await getSessionUser();
   if (!user) {
     return { success: false, message: "Sesi Anda telah berakhir. Silakan login kembali." };
+  }
+
+  const tier = await getEffectiveTier(user.id);
+  if (!isPaidTier(tier)) {
+    return { success: false, message: "Memilih penyelenggara tujuan tersedia di Paket Pro. Selesaikan pembayaran Pro dulu untuk membuka fitur ini." };
   }
 
   try {
@@ -1244,41 +1377,22 @@ export async function triggerAiAssessmentAction(): Promise<{
 
   let result: AssessmentResultData | null = null;
   try {
-    const { runAiDocumentAssessment } = await import("./utils/db");
+    await syncDocsWithCookie(user.id);
     result = runAiDocumentAssessment(user.id);
   } catch (err) {
-    console.warn("Notice runAiDocumentAssessment fallback:", err);
-    result = {
-      id: `assess-${user.id}`,
-      userId: user.id,
-      status: "selesai",
-      skor: 78,
-      kategori: "Siap Mendaftar",
-      statusTinjauan: "Siap Mendaftar",
-      dibuatPada: new Date().toISOString(),
-      selesaiPada: new Date().toISOString(),
-      details: [
-        { id: "d1", namaKategori: "Profil Usaha", skorDokumen: 88, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan sesuai format.", saran: "Pertahankan profil usaha terkini." },
-        { id: "d2", namaKategori: "Legalitas Usaha", skorDokumen: 92, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan valid.", saran: "Seluruh izin operasional dan KBLI telah terverifikasi." },
-        { id: "d3", namaKategori: "Rencana Usaha", skorDokumen: 58, statusDokumen: "Perlu Diperbaiki", temuan: "Mohon lengkapi bagian strategi bisnis dan proyeksi keuangan secara lebih rinci.", saran: "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda." },
-        { id: "d4", namaKategori: "Laporan Keuangan", skorDokumen: 82, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan sesuai format.", saran: "Neraca dan laba rugi terstruktur rapi." },
-      ],
-      needsRevisionDoc: {
-        namaKategori: "Rencana Usaha",
-        keterangan: "Mohon lengkapi bagian strategi bisnis dan proyeksi keuangan secara lebih rinci.",
-        rekomendasiAi: "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda. Pastikan informasi mencakup strategi pemasaran, proyeksi pertumbuhan, dan rencana pengembangan usaha.",
-      },
-    };
+    console.warn("Notice runAiDocumentAssessment gagal:", err);
+    return { success: false, message: "Penilaian AI belum bisa dijalankan. Coba lagi sebentar." };
   }
 
   revalidatePath("/assessment");
   revalidatePath("/readiness-score");
   revalidatePath("/dashboard");
 
+  const tier = await getEffectiveTier(user.id);
   return {
     success: true,
     message: "Penilaian AI berhasil diselesaikan!",
-    data: result,
+    data: sanitizeAssessmentForTier(result, isPaidTier(tier)),
   };
 }
 
@@ -1301,38 +1415,20 @@ export async function getMyAssessmentResultAction(): Promise<{
 
   let assessment: AssessmentResultData | null = null;
   try {
+    await syncDocsWithCookie(user.id);
     assessment = getLatestUserAssessment(user.id);
-    if (!assessment) {
+    const latestDocTime = getUserDocuments(user.id).reduce((max, d) => (d.diperbarui_pada && d.diperbarui_pada > max ? d.diperbarui_pada : max), "");
+    if (assessment && latestDocTime && latestDocTime > assessment.selesaiPada) {
       assessment = runAiDocumentAssessment(user.id);
     }
   } catch {
-    assessment = {
-      id: `assess-${user.id}`,
-      userId: user.id,
-      status: "selesai",
-      skor: 78,
-      kategori: "Siap Mendaftar",
-      statusTinjauan: "Siap Mendaftar",
-      dibuatPada: new Date().toISOString(),
-      selesaiPada: new Date().toISOString(),
-      details: [
-        { id: "d1", namaKategori: "Profil Usaha", skorDokumen: 88, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan sesuai format.", saran: "Pertahankan profil usaha terkini." },
-        { id: "d2", namaKategori: "Legalitas Usaha", skorDokumen: 92, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan valid.", saran: "Seluruh izin operasional dan KBLI telah terverifikasi." },
-        { id: "d3", namaKategori: "Rencana Usaha", skorDokumen: 58, statusDokumen: "Perlu Diperbaiki", temuan: "Mohon lengkapi bagian strategi bisnis dan proyeksi keuangan secara lebih rinci.", saran: "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda." },
-        { id: "d4", namaKategori: "Laporan Keuangan", skorDokumen: 82, statusDokumen: "Sesuai", temuan: "Dokumen lengkap dan sesuai format.", saran: "Neraca dan laba rugi terstruktur rapi." },
-      ],
-      needsRevisionDoc: {
-        namaKategori: "Rencana Usaha",
-        keterangan: "Mohon lengkapi bagian strategi bisnis dan proyeksi keuangan secara lebih rinci.",
-        rekomendasiAi: "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda. Pastikan informasi mencakup strategi pemasaran, proyeksi pertumbuhan, dan rencana pengembangan usaha.",
-      },
-    };
+    assessment = null;
   }
 
   return {
     hasAssessment: Boolean(assessment),
     isPremium,
-    assessment,
+    assessment: sanitizeAssessmentForTier(assessment, isPremium),
   };
 }
 

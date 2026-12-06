@@ -3,6 +3,7 @@ import { getAllPlatforms } from "@/modules/auth/utils/db";
 import { getSessionUser } from "@/modules/auth/utils/session";
 import { redirect } from "next/navigation";
 import PenyelenggaraListView from "@/modules/auth/components/PenyelenggaraListView";
+import { getMyTierAction } from "@/modules/auth/actions";
 
 export const metadata: Metadata = {
   title: "Daftar Penyelenggara SCF Indonesia Berizin OJK - SCOUT",
@@ -14,5 +15,24 @@ export default async function PenyelenggaraPage() {
   if (!user) redirect("/login");
 
   const platforms = getAllPlatforms(true);
-  return <PenyelenggaraListView platforms={platforms} />;
+  const tier = await getMyTierAction();
+  const isPremium = tier === "PREMIUM" || tier === "CONSULTING" || tier === "FULL_SERVICE";
+  const visiblePlatforms = isPremium
+    ? platforms
+    : platforms.map((platform) => ({
+        id: platform.id,
+        nama: platform.nama,
+        fokus_sektor: platform.fokus_sektor,
+        badan_hukum_diterima: "",
+        dana_minimum: 0,
+        dana_maksimum: 0,
+        jenis_efek_didukung: "",
+        estimasi_biaya: 0,
+        deskripsi: platform.deskripsi,
+        keunggulan: platform.keunggulan,
+        aktif: platform.aktif,
+        diperbarui_pada: platform.diperbarui_pada,
+        dibuat_pada: platform.dibuat_pada,
+      }));
+  return <PenyelenggaraListView platforms={visiblePlatforms} isPremium={isPremium} />;
 }

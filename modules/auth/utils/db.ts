@@ -1169,11 +1169,11 @@ export function findUserById(id: string): UserRecord | null {
   return row || null;
 }
 
-export function createUser(nama: string, email: string, passwordHash: string): UserRecord {
+export function createUser(nama: string, email: string, passwordHash: string, providedId?: string): UserRecord {
   const db = getDatabase();
-  const id = crypto.randomUUID();
-  const now = new Date().toISOString();
   const normalizedEmail = email.trim().toLowerCase();
+  const id = providedId || `user-${crypto.createHash("sha256").update(normalizedEmail).digest("hex").slice(0, 32)}`;
+  const now = new Date().toISOString();
 
   const tableInfo = db.prepare("PRAGMA table_info(users)").all() as Array<{ name: string }>;
   const hasNameCol = tableInfo.some((col) => col.name === "name");
@@ -1212,6 +1212,27 @@ export function setUserEmailVerified(userId: string): void {
     WHERE id = ?
   `);
   update.run(now, userId);
+}
+
+export function updateUserCredential(userId: string, email: string, passwordHash: string, nama?: string): void {
+  const db = getDatabase();
+  const now = new Date().toISOString();
+  const normalizedEmail = email.trim().toLowerCase();
+  const tableInfo = db.prepare("PRAGMA table_info(users)").all() as Array<{ name: string }>;
+  const hasNameCol = tableInfo.some((col) => col.name === "name");
+  if (hasNameCol) {
+    db.prepare(`
+      UPDATE users
+      SET nama = COALESCE(NULLIF(?, ''), nama), name = COALESCE(NULLIF(?, ''), name), email = ?, password_hash = ?, email_terverifikasi = 1, updated_at = ?
+      WHERE id = ?
+    `).run(nama?.trim() || "", nama?.trim() || "", normalizedEmail, passwordHash, now, userId);
+  } else {
+    db.prepare(`
+      UPDATE users
+      SET nama = COALESCE(NULLIF(?, ''), nama), email = ?, password_hash = ?, email_terverifikasi = 1, updated_at = ?
+      WHERE id = ?
+    `).run(nama?.trim() || "", normalizedEmail, passwordHash, now, userId);
+  }
 }
 
 // ==========================================
@@ -1606,72 +1627,12 @@ export function saveUserDocument(
 
 /**
  * Mengambil daftar persyaratan teragregasi dengan dokumen yang diunggah pengguna.
- * Jika pengguna baru dan belum mengunggah berkas apa pun, sediakan inisialisasi dokumen dummy
- * sesuai tampilan mockup agar representatif saat ditinjau pertama kali.
+ * Pengguna baru mulai dari keadaan kosong: semua dokumen berstatus Belum Diunggah
+ * sampai benar-benar ada berkas yang diunggah.
  */
 export function getAggregatedUserDocuments(userId: string): DocumentWithRequirement[] {
   const requirements = getAllDocumentRequirements();
-  let userDocs = getUserDocuments(userId);
-
-  // Jika pengguna belum punya dokumen tersimpan sama sekali, inisialisasi sample data realistis sesuai mockup
-  if (userDocs.length === 0) {
-    const sampleSeed = [
-      {
-        reqId: "req-akta-sk",
-        namaFile: "Akta_Pendirian_PT_Kemenkumham.pdf",
-        ukuranKb: 2450,
-        status: "valid",
-        catatan: "KBLI sesuai dengan kegiatan usaha utama.",
-        diperbarui: "10 Nov 2026",
-      },
-      {
-        reqId: "req-nib",
-        namaFile: "NIB_Berbasis_Risiko_OSS.pdf",
-        ukuranKb: 1120,
-        status: "valid",
-        catatan: "Terverifikasi aktif di sistem OSS RBA.",
-        diperbarui: "08 Nov 2026",
-      },
-      {
-        reqId: "req-neraca-lr",
-        namaFile: "Laporan_Keuangan_2024_2025.pdf",
-        ukuranKb: 4850,
-        status: "perlu_revisi",
-        catatan: "Perlu rincian catatan utang jangka pendek & rekonsiliasi kas bank.",
-        diperbarui: "Kemarin, 14:20",
-      },
-      {
-        reqId: "req-skdu",
-        namaFile: "SKDU_Domisili_Usaha.pdf",
-        ukuranKb: 1840,
-        status: "valid",
-        catatan: "Dokumen telah diperiksa dan sesuai dengan alamat operasional usaha.",
-        diperbarui: "12 Nov 2026",
-      },
-      {
-        reqId: "req-arus-kas",
-        namaFile: "Laporan_Arus_Kas_2026.pdf",
-        ukuranKb: 3270,
-        status: "perlu_revisi",
-        catatan: "KBLI sesuai dengan kegiatan usaha utama, lengkapi catatan mutasi bank.",
-        diperbarui: "10 Nov 2026",
-      },
-    ];
-
-    for (const sample of sampleSeed) {
-      try { saveUserDocument(
-        userId,
-        sample.reqId,
-        sample.namaFile,
-        `/uploads/${sample.namaFile}`,
-        sample.ukuranKb,
-        sample.status,
-        sample.catatan
-      ); } catch {}
-    }
-
-    userDocs = getUserDocuments(userId);
-  }
+  const userDocs = getUserDocuments(userId);
 
   const docMap = new Map<string, DocumentRecord>();
   userDocs.forEach((d) => docMap.set(d.requirement_id, d));
@@ -1855,6 +1816,25 @@ export function calculatePlatformMatchmaking(
 // Dashboard Metrics & SCF Readiness Score
 // ==========================================
 
+
+export function computeReadinessScore(
+  profile: BusinessProfileRecord | null,
+  aggregatedDocs: DocumentWithRequirement[]
+): number {
+  const profileComplete = Boolean(
+    profile && profile.nama_bisnis && profile.badan_hukum && profile.sektor && profile.kebutuhan_dana > 0 && !profile.status_draf
+  );
+  const profileScore = profileComplete ? 25 : profile ? 10 : 0;
+  const total = aggregatedDocs.length || 1;
+  const points = aggregatedDocs.reduce((sum, d) => {
+    if (d.statusKurasi === "Lengkap & Valid") return sum + 1;
+    if (d.statusKurasi === "Perlu Revisi") return sum + 0.4;
+    return sum;
+  }, 0);
+  const docScore = Math.round((points / total) * 75);
+  return Math.max(0, Math.min(100, profileScore + docScore));
+}
+
 export function computeDashboardMetrics(
   profile: BusinessProfileRecord | null,
   aggregatedDocs: DocumentWithRequirement[],
@@ -1865,26 +1845,7 @@ export function computeDashboardMetrics(
   const dokumenRevisi = aggregatedDocs.filter((d) => d.statusKurasi === "Perlu Revisi").length;
   const dokumenKosong = totalDokumen - (dokumenLengkap + dokumenRevisi);
 
-  // Bobot penilaian kelayakan:
-  // - Legalitas dasar (Badan hukum PT = +20, CV = +10)
-  // - Profil terisi lengkap = +15
-  // - Dokumen valid (tiap dokumen valid = +10, revisi = +4)
-  let score = 20; // Base score
-  if (profile?.badan_hukum === "PT") {
-    score += 20;
-  } else if (profile?.badan_hukum === "CV") {
-    score += 10;
-  }
-
-  if (profile && profile.nama_bisnis && profile.kebutuhan_dana > 0) {
-    score += 15;
-  }
-
-  score += dokumenLengkap * 7;
-  score += dokumenRevisi * 3;
-
-  if (score > 100) score = 100;
-  if (score < 10) score = 10;
+  const score = computeReadinessScore(profile, aggregatedDocs);
 
   // Status Kelayakan berdasarkan skor PRD (0-49 Belum Siap, 50-74 Butuh Perbaikan, 75-100 Siap Kurasi)
   let statusKelayakan: "Siap Kurasi" | "Butuh Perbaikan" | "Belum Siap" = "Siap Kurasi";
@@ -1902,8 +1863,8 @@ export function computeDashboardMetrics(
   }
 
   const persentaseSelesai = Math.round((dokumenLengkap / totalDokumen) * 100);
-  const platformCocokCount = matchmaking.filter((m) => m.tingkatKompatibilitas !== "Rendah").length || 3;
-  const topMatchRate = matchmaking[0]?.persentaseKecocokan || 95;
+  const platformCocokCount = matchmaking.filter((m) => m.tingkatKompatibilitas !== "Rendah").length;
+  const topMatchRate = matchmaking[0]?.persentaseKecocokan || 0;
 
   let estimasiWaktuSiap = "1 minggu";
   if (dokumenRevisi > 0) {
@@ -2249,18 +2210,9 @@ export function runAiDocumentAssessment(userId: string): AssessmentResultData {
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
 
-  // Hitung readiness score berdasarkan dokumen yang diunggah
+  const profile = getBusinessProfileByUserId(userId);
   const aggregatedDocs = getAggregatedUserDocuments(userId);
-  let totalScore = 78; // Nilai default realistis sesuai mockup US-32 (78/100)
-
-  // Hitung proporsi jika ada dokumen valid
-  const validCount = aggregatedDocs.filter((d) => d.statusKurasi === "Lengkap & Valid").length;
-  if (validCount >= 4) {
-    totalScore = 84;
-  } else if (validCount <= 1) {
-    totalScore = 55;
-  }
-
+  const totalScore = computeReadinessScore(profile, aggregatedDocs);
   const kategori = totalScore >= 75 ? "siap" : totalScore >= 50 ? "hampir_siap" : "belum_siap";
 
   db.prepare(`
@@ -2268,36 +2220,41 @@ export function runAiDocumentAssessment(userId: string): AssessmentResultData {
     VALUES (?, ?, 'selesai', ?, ?, 'belum_ditinjau', ?, ?)
   `).run(id, userId, totalScore, kategori, now, now);
 
-  // Detail 4 Kategori Utama sesuai Mockup US-32
+  const catScore = (docs: DocumentWithRequirement[]) => {
+    if (docs.length === 0) return 0;
+    const points = docs.reduce((sum, d) => sum + (d.statusKurasi === "Lengkap & Valid" ? 1 : d.statusKurasi === "Perlu Revisi" ? 0.4 : 0), 0);
+    return Math.round((points / docs.length) * 100);
+  };
+  const catDetail = (nama: string, docs: DocumentWithRequirement[]) => {
+    const skor = catScore(docs);
+    const uploaded = docs.filter((d) => d.uploaded).length;
+    const sesuai = skor >= 75;
+    return {
+      kategori: nama,
+      skor,
+      status: sesuai ? "sesuai" : "perlu_diperbaiki",
+      temuan: sesuai
+        ? "Dokumen kategori ini sudah terunggah dan sesuai format awal."
+        : uploaded > 0
+          ? "Sebagian dokumen kategori ini sudah terunggah, sisanya masih perlu dilengkapi."
+          : "Dokumen kategori ini belum diunggah.",
+      saran: sesuai
+        ? "Pertahankan dokumen kategori ini tetap terkini."
+        : "Unggah dokumen kategori ini agar skor kesiapan naik.",
+    };
+  };
+  const profileComplete = Boolean(profile && profile.nama_bisnis && profile.badan_hukum && profile.sektor && profile.kebutuhan_dana > 0 && !profile.status_draf);
   const standardCategories = [
     {
       kategori: "Profil Usaha",
-      skor: 88,
-      status: "sesuai",
-      temuan: "Dokumen lengkap dan sesuai format.",
-      saran: "Pertahankan profil usaha terkini.",
+      skor: profileComplete ? 100 : profile ? 40 : 0,
+      status: profileComplete ? "sesuai" : "perlu_diperbaiki",
+      temuan: profileComplete ? "Profil usaha sudah lengkap." : "Profil usaha belum lengkap.",
+      saran: profileComplete ? "Pertahankan profil usaha terkini." : "Lengkapi profil usaha dan target pendanaan.",
     },
-    {
-      kategori: "Legalitas Usaha",
-      skor: 92,
-      status: "sesuai",
-      temuan: "Dokumen lengkap dan valid.",
-      saran: "Seluruh izin operasional dan KBLI telah terverifikasi.",
-    },
-    {
-      kategori: "Rencana Usaha",
-      skor: 58,
-      status: "perlu_diperbaiki",
-      temuan: "Mohon lengkapi bagian strategi bisnis dan proyeksi keuangan secara lebih rinci.",
-      saran: "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda. Pastikan informasi mencakup strategi pemasaran, proyeksi pertumbuhan, dan rencana pengembangan usaha.",
-    },
-    {
-      kategori: "Laporan Keuangan",
-      skor: 82,
-      status: "sesuai",
-      temuan: "Dokumen lengkap dan sesuai format.",
-      saran: "Neraca dan laba rugi terstruktur rapi.",
-    },
+    catDetail("Legalitas Usaha", aggregatedDocs.filter((d) => d.kategori === "Legalitas")),
+    catDetail("Rencana Usaha", aggregatedDocs.filter((d) => d.kategori === "Prospektus" || d.nama.toLowerCase().includes("rencana") || d.nama.toLowerCase().includes("prospektus"))),
+    catDetail("Laporan Keuangan", aggregatedDocs.filter((d) => d.kategori === "Keuangan")),
   ];
 
   const insertDetail = db.prepare(`
@@ -2319,4 +2276,3 @@ export function runAiDocumentAssessment(userId: string): AssessmentResultData {
 
   return getLatestUserAssessment(userId)!;
 }
-

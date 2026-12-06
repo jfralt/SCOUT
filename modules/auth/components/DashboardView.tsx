@@ -16,6 +16,7 @@ import {
 
 interface Props {
   user: UserProfile;
+  userTier?: string;
   profile: BusinessProfileRecord | null;
   aggregatedDocs: DocumentWithRequirement[];
   matchmaking: MatchmakingPlatformResult[];
@@ -25,6 +26,7 @@ interface Props {
 
 export default function DashboardView({
   user,
+  userTier = "FREE",
   profile,
   aggregatedDocs: initialDocs,
   matchmaking,
@@ -65,9 +67,9 @@ export default function DashboardView({
 
   // Quick action from Langkah Berikutnya
   const handleOpenPriorityDocument = () => {
-    const docToFix = initialDocs.find(
-      (d) => d.statusKurasi === "Perlu Revisi" || d.kategori === "Keuangan"
-    ) || initialDocs[0];
+    const docToFix = initialDocs.find((d) => d.statusKurasi === "Perlu Revisi")
+      || initialDocs.find((d) => !d.uploaded)
+      || initialDocs[0];
     if (docToFix) {
       handleOpenDetail(docToFix);
     }
@@ -86,12 +88,12 @@ export default function DashboardView({
   // Format Nilai Mata Uang
   const kebutuhanDanaDisplay = profile?.kebutuhan_dana
     ? `Rp${profile.kebutuhan_dana.toLocaleString("id-ID")}`
-    : "Rp2.500.000.000";
+    : "Belum diisi";
 
-  const namaBisnisDisplay = profile?.nama_bisnis || "PT Kopi Nusantara Sejahtera";
-  const sektorDisplay = profile?.sektor || "F&B";
-  const badanHukumDisplay = profile?.badan_hukum || "PT";
-  const instrumenDisplay = profile?.jenis_efek || "Saham";
+  const namaBisnisDisplay = profile?.nama_bisnis || "Usaha Anda";
+  const sektorDisplay = profile?.sektor || "Sektor belum diisi";
+  const badanHukumDisplay = profile?.badan_hukum || "-";
+  const instrumenDisplay = profile?.jenis_efek || "-";
   const firstName = user.nama?.split(" ")[0] || "Pengguna";
   const topPlatform = matchmaking[0];
   const checklistPercent = initialMetrics.persentaseSelesai || (initialMetrics.totalDokumen ? Math.round((initialMetrics.dokumenLengkap / initialMetrics.totalDokumen) * 100) : 0);
@@ -100,12 +102,27 @@ export default function DashboardView({
   const legalValidCount = legalDocs.filter((doc) => doc.statusKurasi === "Lengkap & Valid").length;
   const financeNeedsRevision = initialDocs.some((doc) => doc.kategori === "Keuangan" && doc.statusKurasi === "Perlu Revisi") || initialMetrics.dokumenRevisi > 0;
   const prospectusUploaded = initialDocs.some((doc) => (doc.kategori === "Prospektus" || doc.nama.toLowerCase().includes("prospektus")) && doc.uploaded);
+  const chosenPlatform = matchmaking.find((m) => m.id === profile?.platform_tujuan_id);
+  const docsComplete = initialMetrics.dokumenKosong === 0 && initialMetrics.dokumenRevisi === 0 && initialMetrics.totalDokumen > 0;
+  const financeDocs = initialDocs.filter((doc) => doc.kategori === "Keuangan");
+  const financeUploaded = financeDocs.filter((doc) => doc.uploaded).length;
+  const activityItems = initialDocs
+    .filter((doc) => doc.uploaded)
+    .slice(0, 5)
+    .map((doc) => ({
+      text: doc.statusKurasi === "Perlu Revisi" ? `${doc.nama} ditandai perlu revisi` : `${doc.nama} berhasil diunggah`,
+      date: doc.terakhirDiperbaharui || "-",
+      revisi: doc.statusKurasi === "Perlu Revisi",
+    }));
+  const isPremium = userTier === "PREMIUM" || userTier === "CONSULTING" || userTier === "FULL_SERVICE";
+  const isConsulting = userTier === "CONSULTING" || userTier === "FULL_SERVICE";
+  const pendampinganHref = isConsulting ? "/pendampingan" : "/paket#pendampingan";
   const journeySteps = [
-    { title: "Profil usaha", desc: profile ? "Selesai" : "Lengkapi profil", done: Boolean(profile) },
-    { title: "Penilaian AI", desc: `Selesai - skor ${initialMetrics.overallScore}`, done: true },
-    { title: "Pilih penyelenggara", desc: topPlatform ? `Dipilih: ${topPlatform.nama}` : "Belum dipilih", done: Boolean(topPlatform) },
-    { title: "Lengkapi dokumen", desc: `Sedang berjalan - ${initialMetrics.dokumenLengkap} dari ${initialMetrics.totalDokumen}`, done: false },
-    { title: "Ajukan di penyelenggara", desc: "Terbuka setelah dokumen siap", done: false },
+    { title: "Profil usaha", desc: profile && !profile.status_draf ? "Selesai" : "Lengkapi profil", done: Boolean(profile && !profile.status_draf) },
+    { title: "Penilaian AI", desc: initialMetrics.hasAssessment ? `Selesai - skor ${initialMetrics.overallScore}` : "Belum dinilai", done: Boolean(initialMetrics.hasAssessment) },
+    { title: "Pilih penyelenggara", desc: chosenPlatform ? `Dipilih: ${chosenPlatform.nama}` : "Belum dipilih", done: Boolean(chosenPlatform) },
+    { title: "Lengkapi dokumen", desc: docsComplete ? "Semua dokumen lengkap" : `Sedang berjalan - ${initialMetrics.dokumenLengkap} dari ${initialMetrics.totalDokumen} lengkap`, done: docsComplete },
+    { title: "Ajukan di penyelenggara", desc: docsComplete ? "Dokumen siap diajukan" : "Terbuka setelah dokumen siap", done: false },
   ];
 
   return (
@@ -130,7 +147,7 @@ export default function DashboardView({
             </Link>
 
             {/* Nav links */}
-            <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+            <nav className="hidden md:flex lg:hidden items-center gap-6 text-xs font-semibold text-slate-600">
               <Link href="/checklist" className="hover:text-[#5170FF] transition">Dokumen</Link>
               <Link
                 href="/dashboard"
@@ -184,14 +201,16 @@ export default function DashboardView({
                 <Link href="/checklist" className="flex items-center justify-between rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>☑</span>Checklist</span>{initialMetrics.dokumenRevisi + initialMetrics.dokumenKosong > 0 && <span className="rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-slate-900">{initialMetrics.dokumenRevisi + initialMetrics.dokumenKosong}</span>}</Link>
                 <Link href="/assessment" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>✦</span>Penilaian AI</Link>
                 <Link href="/penyelenggara" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▤</span>Penyelenggara</Link>
-                <Link href="/pendampingan" className="flex items-center justify-between rounded-2xl px-4 py-3 text-slate-600 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>♡</span>Pendampingan</span><span>🔒</span></Link>
+                <Link href="/matchmaking" className="flex items-center justify-between rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>◇</span>Kecocokan SCF</span>{!isPremium && <span>🔒</span>}</Link>
+                <Link href="/profile" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>◎</span>Profil & Akun</Link>
+                <Link href="/pendampingan" className="flex items-center justify-between rounded-2xl px-4 py-3 text-slate-600 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>♡</span>Pendampingan</span>{isConsulting ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">Aktif</span> : <span>🔒</span>}</Link>
                 <Link href="/paket" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▣</span>Paket Layanan</Link>
               </nav>
               <div className="rounded-3xl border border-blue-100 bg-blue-50 p-5 text-center">
-                <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Paket Premium</p>
-                <h3 className="mt-3 text-sm font-black text-[#0D2063]">Butuh didampingi konsultan?</h3>
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Upgrade ke CONSULTING untuk pendampingan onboarding.</p>
-                <Link href="/paket" className="mt-4 block rounded-xl bg-[#0D2063] hover:bg-[#081545] transition px-4 py-2.5 text-xs font-bold text-white">Lihat Paket</Link>
+                <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Paket Konsultan</p>
+                <h3 className="mt-3 text-sm font-black text-[#0D2063]">{isConsulting ? "Pendampingan aktif" : "Butuh didampingi konsultan?"}</h3>
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{isConsulting ? "Masuk ruang pendampingan untuk review dokumen 1-on-1." : "Upgrade ke Konsultan untuk pendampingan 1-on-1."}</p>
+                <Link href={pendampinganHref} className="mt-4 block rounded-xl bg-[#0D2063] hover:bg-[#081545] transition px-4 py-2.5 text-xs font-bold text-white">{isConsulting ? "Buka Pendampingan" : "Lihat Paket"}</Link>
               </div>
             </div>
           </aside>
@@ -240,7 +259,7 @@ export default function DashboardView({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Halo, {firstName}</h1>
-            <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">Terakhir diperbarui: 24 Nov 2026</p>
+            <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">Terakhir diperbarui: {activityItems[0]?.date || "belum ada pembaruan"}</p>
           </div>
           <div className="flex items-center gap-2 self-start rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-[10px] font-black text-[#5170FF]">{firstName.slice(0, 2).toUpperCase()}</span>
@@ -283,7 +302,7 @@ export default function DashboardView({
                 </div>
                 <div>
                   <span className="block text-[10px] font-medium text-slate-400">Tujuan pengajuan</span>
-                  <strong className="text-slate-900 font-bold">{topPlatform?.nama || "Bizhare"}</strong>
+                  <strong className="text-slate-900 font-bold">{chosenPlatform?.nama || "Belum dipilih"}</strong>
                 </div>
               </div>
             </div>
@@ -363,7 +382,7 @@ export default function DashboardView({
             <div>
               <span className="block text-[11px] font-medium text-blue-100">Kecocokan platform</span>
               <div className="text-base font-black text-white mt-0.5">
-                {initialMetrics.topMatchRate}% <span className="text-xs font-normal text-blue-100">({initialMetrics.platformCocokCount} platform)</span>
+                {isPremium ? <>{initialMetrics.topMatchRate}% <span className="text-xs font-normal text-blue-100">({initialMetrics.platformCocokCount} platform)</span></> : <>Terkunci <span className="text-xs font-normal text-blue-100">(Pro)</span></>}
               </div>
             </div>
           </div>
@@ -390,7 +409,7 @@ export default function DashboardView({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Link href="/assessment" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Nilai dengan AI</p><p className="mt-1 text-[11px] text-slate-500">Nilai ulang dokumen Anda</p></Link>
             <Link href="/checklist" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"><p className="text-xs font-black text-slate-900">Contoh & template</p><p className="mt-1 text-[11px] text-slate-500">Unduh format dokumen</p></Link>
-            <Link href="/pendampingan" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Pendampingan 🔒</p><p className="mt-1 text-[11px] text-slate-500">Lihat paket CONSULTING</p></Link>
+            <Link href="/pendampingan" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Pendampingan{isConsulting ? "" : " 🔒"}</p><p className="mt-1 text-[11px] text-slate-500">{isConsulting ? "Lihat detail" : "Lihat paket CONSULTING"}</p></Link>
             <Link href="/paket" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 block"><p className="text-xs font-black text-slate-900">Bandingkan paket</p><p className="mt-1 text-[11px] text-slate-500">Lihat fitur tiap paket</p></Link>
           </div>
         </section>
@@ -435,7 +454,7 @@ export default function DashboardView({
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-400 mt-0.5">
-                      Akta pendirian, NIB, dan SKDU tervalidasi
+                      {legalValidCount} dari {legalDocs.length} dokumen legalitas terunggah
                     </p>
                   </div>
                 </div>
@@ -463,11 +482,11 @@ export default function DashboardView({
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-slate-900">Laporan keuangan</span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200">
-                        {financeNeedsRevision ? "⚠ Perlu revisi" : "✔ Lengkap"}
+                        {financeNeedsRevision ? "⚠ Perlu revisi" : financeUploaded > 0 ? "✔ Terunggah" : "• Belum diunggah"}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-400 mt-0.5">
-                      Perincian utang jangka pendek dan rekonsiliasi kas
+                      {financeUploaded} dari {financeDocs.length} dokumen keuangan terunggah
                     </p>
                   </div>
                 </div>
@@ -536,7 +555,7 @@ export default function DashboardView({
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-slate-900">Revisi laporan keuangan</h4>
+                      <h4 className="text-xs font-bold text-slate-900">{initialMetrics.dokumenRevisi > 0 ? "Revisi dokumen" : docsComplete ? "Dokumen lengkap" : "Unggah dokumen berikutnya"}</h4>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                         Prioritas saat ini
                       </span>
@@ -547,7 +566,7 @@ export default function DashboardView({
                         onClick={handleOpenPriorityDocument}
                         className="px-4 py-2 bg-[#5170FF] hover:bg-blue-600 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs flex items-center gap-1.5"
                       >
-                        <span>Perbaiki dokumen</span>
+                        <span>{initialMetrics.dokumenRevisi > 0 ? "Perbaiki dokumen" : "Lihat dokumen"}</span>
                         <span>&gt;</span>
                       </button>
                     </div>
@@ -560,9 +579,9 @@ export default function DashboardView({
                     2
                   </div>
                   <div className="flex items-center justify-between flex-1">
-                    <span className="text-xs text-slate-700 font-medium">Lengkapi prospektus usaha</span>
+                    <span className="text-xs text-slate-700 font-medium">{prospectusUploaded ? "Prospektus sudah terunggah" : "Lengkapi prospektus usaha"}</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-500 font-medium">
-                      Berikutnya
+                      {prospectusUploaded ? "Selesai" : "Berikutnya"}
                     </span>
                   </div>
                 </div>
@@ -575,7 +594,7 @@ export default function DashboardView({
                   <div className="flex items-center justify-between flex-1">
                     <span className="text-xs text-slate-700 font-medium">Tinjau rekomendasi platform</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-500 font-medium">
-                      Setelah dokumen siap
+                      {docsComplete ? "Siap ditinjau" : "Setelah dokumen siap"}
                     </span>
                   </div>
                 </div>
@@ -585,7 +604,7 @@ export default function DashboardView({
             {/* Bottom Tip */}
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-[11px] text-slate-500 leading-relaxed flex items-start gap-2">
               <span className="text-slate-400 text-xs">ⓘ</span>
-              <span>Selesaikan dokumen revisi agar proses kurasi dapat dilanjutkan.</span>
+              <span>{initialMetrics.dokumenRevisi > 0 ? "Selesaikan dokumen revisi agar proses kurasi dapat dilanjutkan." : docsComplete ? "Semua dokumen sudah lengkap, lanjutkan ke pengajuan." : "Unggah dokumen yang belum lengkap agar checklist dan skor ikut terbarui."}</span>
             </div>
           </div>
 
@@ -597,18 +616,21 @@ export default function DashboardView({
               <button type="button" onClick={() => document.getElementById("document-table")?.scrollIntoView({ behavior: "smooth" })} className="text-xs font-semibold text-[#5170FF] hover:underline">Lihat semua</button>
             </div>
             <div className="mt-5 space-y-4 text-xs">
-              <div className="flex gap-3"><span className="mt-1 h-2 w-2 rounded-full bg-amber-400" /><div><p className="font-bold text-slate-800">Laporan arus kas ditandai perlu revisi</p><p className="text-slate-400">10 Nov 2026</p></div></div>
-              <div className="flex gap-3"><span className="mt-1 h-2 w-2 rounded-full bg-emerald-500" /><div><p className="font-bold text-slate-800">Akta pendirian dinyatakan valid</p><p className="text-slate-400">10 Nov 2026</p></div></div>
-              <div className="flex gap-3"><span className="mt-1 h-2 w-2 rounded-full bg-emerald-500" /><div><p className="font-bold text-slate-800">NIB berhasil diverifikasi</p><p className="text-slate-400">08 Nov 2026</p></div></div>
+              {activityItems.length > 0 ? activityItems.map((item, i) => (
+                <div key={i} className="flex gap-3"><span className={`mt-1 h-2 w-2 rounded-full ${item.revisi ? "bg-amber-400" : "bg-emerald-500"}`} /><div><p className="font-bold text-slate-800">{item.text}</p><p className="text-slate-400">{item.date}</p></div></div>
+              )) : (
+                <p className="text-slate-400">Belum ada aktivitas. Unggah dokumen pertama Anda, aktivitas akan muncul di sini.</p>
+              )}
             </div>
           </section>
           <section className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm lg:col-span-5">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Penyelenggara cocok</h3>
-              <Link href="/penyelenggara" className="text-xs font-semibold text-[#5170FF] hover:underline">Lihat semua</Link>
+              <Link href={isPremium ? "/penyelenggara" : "/paket"} className="text-xs font-semibold text-[#5170FF] hover:underline">{isPremium ? "Lihat semua" : "Buka Pro"}</Link>
             </div>
             <div className="mt-5 space-y-4">
-              {matchmaking.slice(0, 3).map((platform, index) => (
+              {!isPremium && <p className="text-xs leading-relaxed text-slate-500">Rekomendasi penyelenggara cocok tersedia di Paket Pro. Paket Free hanya menampilkan cek kesiapan dasar, checklist, dan skor awal.</p>}
+              {isPremium && matchmaking.slice(0, 3).map((platform, index) => (
                 <div key={platform.id} className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[11px] font-black text-[#5170FF]">{platform.nama.slice(0, 2).toUpperCase()}</span>
                   <div className="min-w-0 flex-1">
@@ -618,7 +640,7 @@ export default function DashboardView({
                   <span className="text-xs font-black text-slate-900">{platform.persentaseKecocokan}%</span>
                 </div>
               ))}
-              {matchmaking.length === 0 && <p className="text-xs leading-relaxed text-slate-500">Lengkapi profil usaha untuk melihat rekomendasi penyelenggara.</p>}
+              {isPremium && matchmaking.length === 0 && <p className="text-xs leading-relaxed text-slate-500">Lengkapi profil usaha untuk melihat rekomendasi penyelenggara.</p>}
             </div>
           </section>
         </div>

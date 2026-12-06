@@ -29,6 +29,7 @@ interface ReadinessScoreViewProps {
 }
 
 export default function ReadinessScoreView({
+  isPremium = false,
   assessment,
 }: ReadinessScoreViewProps) {
   const [selectedDetail, setSelectedDetail] = useState<AssessmentDetailItem | null>(null);
@@ -137,10 +138,10 @@ export default function ReadinessScoreView({
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span>Siap Mendaftar</span>
+                  <span>{assessment.skor >= 75 ? "Siap Mendaftar" : assessment.skor >= 50 ? "Butuh Perbaikan" : "Belum Siap"}</span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-sm leading-relaxed">
-                  Dokumen Anda sudah cukup baik! Namun, masih ada beberapa bagian yang perlu diperbaiki.
+                  {assessment.skor >= 75 ? "Dokumen Anda sudah cukup baik! Namun, masih ada beberapa bagian yang perlu diperbaiki." : assessment.skor >= 50 ? "Dokumen Anda hampir siap. Lengkapi bagian yang masih perlu diperbaiki." : "Dokumen Anda belum siap. Lengkapi profil dan unggah dokumen persyaratan."}
                 </p>
               </div>
             </div>
@@ -202,7 +203,7 @@ export default function ReadinessScoreView({
               {assessment.details.map((item) => (
                 <div
                   key={item.id}
-                  onClick={() => setSelectedDetail(item)}
+                  onClick={() => isPremium && setSelectedDetail(item)}
                   className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-4 ${
                     item.statusDokumen === "Perlu Diperbaiki"
                       ? "border-amber-200 bg-amber-50/20 hover:bg-amber-50/40"
@@ -289,8 +290,9 @@ export default function ReadinessScoreView({
                 <span>Rekomendasi dari AI</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                {assessment.needsRevisionDoc?.rekomendasiAi || "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda. Pastikan informasi mencakup strategi pemasaran, proyeksi pertumbuhan, dan rencana pengembangan usaha."}
+                {isPremium ? (assessment.needsRevisionDoc?.rekomendasiAi || "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda. Pastikan informasi mencakup strategi pemasaran, proyeksi pertumbuhan, dan rencana pengembangan usaha.") : "Rekomendasi korektif AI lengkap tersedia di Paket Pro. Paket Free hanya menampilkan skor kesiapan dan status kategori dokumen."}
               </p>
+              {!isPremium && <Link href="/paket" className="inline-flex rounded-xl bg-[#0D2063] px-4 py-2 text-xs font-bold text-white">Buka Rekomendasi Lengkap</Link>}
             </div>
 
             {/* Disclaimer Legal Box (AC4 / BR-01) */}
