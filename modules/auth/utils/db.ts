@@ -926,9 +926,9 @@ export function findUserById(id: string): UserRecord | null {
 
 export function createUser(nama: string, email: string, passwordHash: string, providedId?: string): UserRecord {
   const db = getDatabase();
-  const id = providedId || crypto.randomUUID();
-  const now = new Date().toISOString();
   const normalizedEmail = email.trim().toLowerCase();
+  const id = providedId || `user-${crypto.createHash("sha256").update(normalizedEmail).digest("hex").slice(0, 32)}`;
+  const now = new Date().toISOString();
 
   const tableInfo = db.prepare("PRAGMA table_info(users)").all() as Array<{ name: string }>;
   const hasNameCol = tableInfo.some((col) => col.name === "name");
