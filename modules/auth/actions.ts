@@ -792,6 +792,7 @@ export async function getMyPrivacyConsentStatusAction(): Promise<{
  */
 export async function getChecklistDokumenAction(specifiedPlatformId?: string): Promise<{
   isProfileComplete: boolean;
+  isPremium: boolean;
   platform: PlatformRecord | null;
   targetPlatformId: string | null;
   requirements: DocumentWithRequirement[];
@@ -801,6 +802,7 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
   if (!user) {
     return {
       isProfileComplete: false,
+      isPremium: false,
       platform: null,
       targetPlatformId: null,
       requirements: [],
@@ -827,6 +829,20 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
       profile.kondisi_dokumen &&
       !profile.status_draf
     );
+
+    const tier = await getEffectiveTier(user.id);
+    const isPremium = isPaidTier(tier);
+    if (!isPremium) {
+      const requirements = await syncDocsWithCookie(user.id);
+      return {
+        isProfileComplete,
+        isPremium: false,
+        platform: null,
+        targetPlatformId: null,
+        requirements,
+        matchedPlatforms: [],
+      };
+    }
 
     const matchedPlatforms = calculatePlatformMatchmaking(profile);
     const activePlatformId = specifiedPlatformId || profile?.platform_tujuan_id || (matchedPlatforms.length > 0 ? matchedPlatforms[0].id : "plat-bca");
@@ -860,6 +876,7 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
 
     return {
       isProfileComplete,
+      isPremium: true,
       platform,
       targetPlatformId: activePlatformId,
       requirements: enrichedReqs,
@@ -867,7 +884,7 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
     };
 
   } catch {
-    return { isProfileComplete: false, platform: null, targetPlatformId: null, requirements: [], matchedPlatforms: [] };
+    return { isProfileComplete: false, isPremium: false, platform: null, targetPlatformId: null, requirements: [], matchedPlatforms: [] };
   }
 }
 

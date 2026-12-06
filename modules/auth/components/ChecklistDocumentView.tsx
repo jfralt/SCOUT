@@ -9,6 +9,7 @@ import { UserProfile, PlatformRecord, DocumentWithRequirement, MatchmakingPlatfo
 interface ChecklistDocumentViewProps {
   user: UserProfile;
   isProfileComplete: boolean;
+  isPremium?: boolean;
   platform: PlatformRecord | null;
   targetPlatformId?: string | null;
   requirements: DocumentWithRequirement[];
@@ -18,6 +19,7 @@ interface ChecklistDocumentViewProps {
 export default function ChecklistDocumentView({
   user,
   isProfileComplete,
+  isPremium = false,
   platform,
   requirements,
   matchedPlatforms,
@@ -95,7 +97,7 @@ export default function ChecklistDocumentView({
               <Link href="/checklist" className="px-3.5 py-1.5 rounded-full bg-blue-50 text-[#5170FF] font-bold">
                 Daftar Dokumen
               </Link>
-              <Link href="/matchmaking" className="hover:text-[#5170FF] transition">Kecocokan Platform</Link>
+              <Link href="/matchmaking" className="hover:text-[#5170FF] transition">Kecocokan Platform{!isPremium && " 🔒"}</Link>
               <Link href="/profile" className="hover:text-[#5170FF] transition">Profil Bisnis</Link>
             </nav>
           </div>
@@ -201,12 +203,25 @@ export default function ChecklistDocumentView({
                 Daftar Dokumen
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Berikut adalah dokumen yang dibutuhkan oleh penyelenggara SCF pilihan Anda.
+                {isPremium ? "Berikut adalah dokumen yang dibutuhkan oleh penyelenggara SCF pilihan Anda." : "Berikut adalah checklist dokumen dasar untuk cek kesiapan awal Anda. Persyaratan khusus per penyelenggara dibuka di Paket Pro."}
               </p>
             </div>
 
+            {!isPremium && (
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center font-black text-xl text-[#0D2063] shrink-0">🔒</div>
+                  <div>
+                    <h2 className="text-lg font-extrabold text-[#0D2063]">Penyelenggara Tujuan Terkunci</h2>
+                    <p className="text-xs text-slate-500 mt-1">Paket Free hanya menampilkan checklist dasar. Rekomendasi kecocokan, pilihan penyelenggara, dan persyaratan khusus per platform dibuka setelah pembayaran Pro berhasil.</p>
+                  </div>
+                </div>
+                <Link href="/paket" className="px-4 py-2 rounded-xl bg-[#5170FF] text-white text-xs font-bold">Buka dengan Pro</Link>
+              </div>
+            )}
+
             {/* Platform Selection Banner Card (Persis Mockup US-03) */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            {isPremium && <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center font-black text-xl text-[#0D2063] shrink-0">
                   {platform?.nama ? platform.nama.substring(0, 3).toUpperCase() : "SCF"}
@@ -244,10 +259,10 @@ export default function ChecklistDocumentView({
                   </Link>
                 )}
               </div>
-            </div>
+            </div>}
 
             {/* Modal / Dropdown Pilihan Ganti Penyelenggara (C5) */}
-            {showPlatformSelector && (
+            {isPremium && showPlatformSelector && (
               <div className="bg-white rounded-2xl p-5 border border-blue-200 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -400,13 +415,13 @@ export default function ChecklistDocumentView({
             <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
               <div className="flex items-center gap-3 text-xs text-slate-600">
                 <span className="w-5 h-5 rounded-full bg-blue-100 text-[#5170FF] flex items-center justify-center text-xs font-bold shrink-0">i</span>
-                <span>Dokumen dapat berbeda tergantung pada penyelenggara SCF yang Anda pilih.</span>
+                <span>{isPremium ? "Dokumen dapat berbeda tergantung pada penyelenggara SCF yang Anda pilih." : "Checklist dasar tetap bisa dipakai untuk melacak dokumen. Persyaratan khusus per penyelenggara dibuka di Pro."}</span>
               </div>
               <Link
-                href="/matchmaking"
+                href={isPremium ? "/matchmaking" : "/paket"}
                 className="py-2.5 px-5 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-semibold flex items-center gap-2 transition shrink-0"
               >
-                <span>Kembali ke Pilihan Penyelenggara</span>
+                <span>{isPremium ? "Kembali ke Pilihan Penyelenggara" : "Buka Pilihan Penyelenggara"}</span>
                 <span>→</span>
               </Link>
             </div>

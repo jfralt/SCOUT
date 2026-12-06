@@ -17,5 +17,22 @@ export default async function PenyelenggaraPage() {
   const platforms = getAllPlatforms(true);
   const tier = await getMyTierAction();
   const isPremium = tier === "PREMIUM" || tier === "CONSULTING" || tier === "FULL_SERVICE";
-  return <PenyelenggaraListView platforms={platforms} isPremium={isPremium} />;
+  const visiblePlatforms = isPremium
+    ? platforms
+    : platforms.map((platform) => ({
+        id: platform.id,
+        nama: platform.nama,
+        fokus_sektor: platform.fokus_sektor,
+        badan_hukum_diterima: "",
+        dana_minimum: 0,
+        dana_maksimum: 0,
+        jenis_efek_didukung: "",
+        estimasi_biaya: 0,
+        deskripsi: platform.deskripsi,
+        keunggulan: platform.keunggulan,
+        aktif: platform.aktif,
+        diperbarui_pada: platform.diperbarui_pada,
+        dibuat_pada: platform.dibuat_pada,
+      }));
+  return <PenyelenggaraListView platforms={visiblePlatforms} isPremium={isPremium} />;
 }

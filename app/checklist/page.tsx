@@ -27,6 +27,7 @@ export default async function ChecklistPage({
     <ChecklistDocumentView
       user={JSON.parse(JSON.stringify(user))}
       isProfileComplete={plain.isProfileComplete}
+      isPremium={plain.isPremium}
       platform={plain.platform}
       targetPlatformId={plain.targetPlatformId}
       requirements={plain.requirements}
