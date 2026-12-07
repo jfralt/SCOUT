@@ -1206,7 +1206,7 @@ export async function selectPlatformAction(platformId: string): Promise<{ succes
 
   const tier = await getEffectiveTier(user.id);
   if (!isPaidTier(tier)) {
-    return { success: false, message: "Memilih penyelenggara tujuan tersedia di Paket Pro. Selesaikan pembayaran Pro dulu untuk membuka fitur ini." };
+    return { success: false, message: "Memilih penyelenggara tujuan tersedia di paket PREMIUM atau lebih tinggi. Silakan pilih paket di halaman Paket Layanan." };
   }
 
   try {

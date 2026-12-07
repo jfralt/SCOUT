@@ -95,7 +95,6 @@ export default function DashboardView({
   const badanHukumDisplay = profile?.badan_hukum || "-";
   const instrumenDisplay = profile?.jenis_efek || "-";
   const firstName = user.nama?.split(" ")[0] || "Pengguna";
-  const topPlatform = matchmaking[0];
   const checklistPercent = initialMetrics.persentaseSelesai || (initialMetrics.totalDokumen ? Math.round((initialMetrics.dokumenLengkap / initialMetrics.totalDokumen) * 100) : 0);
   const scoreRingStyle = { background: `conic-gradient(#5170FF ${Math.min(100, Math.max(0, initialMetrics.overallScore)) * 3.6}deg, #E2E8F0 0deg)` };
   const legalDocs = initialDocs.filter((doc) => doc.kategori === "Legalitas");
@@ -116,7 +115,7 @@ export default function DashboardView({
     }));
   const isPremium = userTier === "PREMIUM" || userTier === "CONSULTING" || userTier === "FULL_SERVICE";
   const isConsulting = userTier === "CONSULTING" || userTier === "FULL_SERVICE";
-  const pendampinganHref = isConsulting ? "/pendampingan" : "/paket#pendampingan";
+  const pendampinganHref = "/pendampingan";
   const journeySteps = [
     { title: "Profil usaha", desc: profile && !profile.status_draf ? "Selesai" : "Lengkapi profil", done: Boolean(profile && !profile.status_draf) },
     { title: "Penilaian AI", desc: initialMetrics.hasAssessment ? `Selesai - skor ${initialMetrics.overallScore}` : "Belum dinilai", done: Boolean(initialMetrics.hasAssessment) },
@@ -207,9 +206,9 @@ export default function DashboardView({
                 <Link href="/paket" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▣</span>Paket Layanan</Link>
               </nav>
               <div className="rounded-3xl border border-blue-100 bg-blue-50 p-5 text-center">
-                <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Paket Konsultan</p>
+                <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">Paket CONSULTING &amp; FULL-SERVICE</p>
                 <h3 className="mt-3 text-sm font-black text-[#0D2063]">{isConsulting ? "Pendampingan aktif" : "Butuh didampingi konsultan?"}</h3>
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{isConsulting ? "Masuk ruang pendampingan untuk review dokumen 1-on-1." : "Upgrade ke Konsultan untuk pendampingan 1-on-1."}</p>
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{isConsulting ? "Ajukan permintaan pendampingan onboarding untuk persiapan penerbitan SCF." : "Upgrade ke CONSULTING atau FULL-SERVICE untuk pendampingan onboarding."}</p>
                 <Link href={pendampinganHref} className="mt-4 block rounded-xl bg-[#0D2063] hover:bg-[#081545] transition px-4 py-2.5 text-xs font-bold text-white">{isConsulting ? "Buka Pendampingan" : "Lihat Paket"}</Link>
               </div>
             </div>
@@ -626,10 +625,10 @@ export default function DashboardView({
           <section className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm lg:col-span-5">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Penyelenggara cocok</h3>
-              <Link href={isPremium ? "/penyelenggara" : "/paket"} className="text-xs font-semibold text-[#5170FF] hover:underline">{isPremium ? "Lihat semua" : "Buka Pro"}</Link>
+              <Link href={isPremium ? "/penyelenggara" : "/paket"} className="text-xs font-semibold text-[#5170FF] hover:underline">{isPremium ? "Lihat semua" : "Lihat Paket"}</Link>
             </div>
             <div className="mt-5 space-y-4">
-              {!isPremium && <p className="text-xs leading-relaxed text-slate-500">Rekomendasi penyelenggara cocok tersedia di Paket Pro. Paket Free hanya menampilkan cek kesiapan dasar, checklist, dan skor awal.</p>}
+              {!isPremium && <p className="text-xs leading-relaxed text-slate-500">Rekomendasi penyelenggara cocok tersedia di paket PREMIUM atau lebih tinggi. Paket FREE hanya menampilkan cek kesiapan dasar, checklist, dan skor awal.</p>}
               {isPremium && matchmaking.slice(0, 3).map((platform, index) => (
                 <div key={platform.id} className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[11px] font-black text-[#5170FF]">{platform.nama.slice(0, 2).toUpperCase()}</span>

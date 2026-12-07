@@ -272,17 +272,17 @@ export default function AssessmentLoadingView() {
             <h4 className="text-xs font-bold uppercase tracking-wider mb-3 text-white">Navigasi</h4>
             <ul className="space-y-2 text-xs text-blue-200">
               <li><Link href="/" className="hover:text-white transition">Beranda</Link></li>
-              <li><Link href="/#about" className="hover:text-white transition">Tentang Kami</Link></li>
-              <li><Link href="/#features" className="hover:text-white transition">Layanan</Link></li>
+              <li><Link href="/tentang" className="hover:text-white transition">Tentang Kami</Link></li>
+              <li><Link href="/#fitur" className="hover:text-white transition">Layanan</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider mb-3 text-white">Bantuan</h4>
             <ul className="space-y-2 text-xs text-blue-200">
-              <li><Link href="/help" className="hover:text-white transition">Pusat Bantuan</Link></li>
+              <li><Link href="/#faq" className="hover:text-white transition">Pusat Bantuan</Link></li>
               <li><Link href="/#faq" className="hover:text-white transition">FAQ</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition">Kontak</Link></li>
+              <li><Link href="/#kontak" className="hover:text-white transition">Kontak</Link></li>
             </ul>
           </div>
 

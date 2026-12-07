@@ -86,12 +86,12 @@ export default function MatchmakingView({
                 Rekomendasi Kecocokan Terkunci
               </h1>
               <p className="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
-                Paket Free hanya untuk cek kesiapan dasar. Rekomendasi platform matchmaking 18 penyelenggara dan detail persyaratan dibuka setelah pembayaran Paket Pro berhasil.
+                Paket FREE hanya untuk cek kesiapan dasar. Rekomendasi platform matchmaking 18 penyelenggara SCF berizin OJK dan detail persyaratan tersedia di paket PREMIUM atau lebih tinggi.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
               <Link href="/paket" className="inline-flex items-center justify-center px-8 py-3.5 rounded-2xl bg-[#5170FF] hover:bg-blue-600 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition">
-                Buka dengan Pro
+                Lihat Paket
               </Link>
               <Link href="/dashboard" className="inline-flex items-center justify-center px-8 py-3.5 rounded-2xl border border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider transition">
                 Kembali ke Dasbor

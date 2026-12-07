@@ -11,6 +11,7 @@ const PROTECTED_PAGE_PREFIXES = [
   "/privacy-consent",
   "/paket",
   "/pendampingan",
+  "/template",
 ];
 
 function isProtectedPage(pathname: string): boolean {
@@ -69,6 +70,9 @@ export function proxy(request: NextRequest) {
       loginUrl.searchParams.set("authRequired", "1");
       return applyNoCacheHeaders(NextResponse.redirect(loginUrl));
     }
+    if (pathname === "/template" || pathname.startsWith("/template/")) {
+      return applyNoCacheHeaders(NextResponse.redirect(new URL("/checklist", request.url)));
+    }
     // Pastikan halaman terautentikasi tidak disimpan di cache browser agar tombol Back setelah logout tidak menampilkan data lama
     return applyNoCacheHeaders(NextResponse.next());
   }
@@ -88,6 +92,7 @@ export const config = {
     "/privacy-consent/:path*",
     "/paket/:path*",
     "/pendampingan/:path*",
+    "/template/:path*",
     "/api/templates/:path*",
   ],
 };

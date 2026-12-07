@@ -52,7 +52,7 @@ export default function PlatformDetailView({
             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${
               isPremium ? "bg-amber-100 text-amber-800 border border-amber-300" : "bg-slate-100 text-slate-600"
             }`}>
-              {isPremium ? "◆ PAKET BERBAYAR" : "AKUN FREE"}
+              {isPremium ? "◆ AKSES PREMIUM+" : "AKUN FREE"}
             </span>
           </div>
         </div>
@@ -187,7 +187,7 @@ export default function PlatformDetailView({
                   href="/paket"
                   className="inline-flex px-6 py-2.5 bg-[#5170FF] hover:bg-blue-600 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs"
                 >
-                  Pilih Paket & Bayar Dulu
+                  Lihat Paket
                 </Link>
               </div>
             </div>
@@ -236,7 +236,7 @@ export default function PlatformDetailView({
             </button>
           ) : (
             <Link href="/paket" className="px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider transition cursor-pointer shadow-sm bg-[#0D2063] hover:bg-[#081545] text-white">
-              Buka dengan Pro
+              Lihat Paket
             </Link>
           )}
         </div>

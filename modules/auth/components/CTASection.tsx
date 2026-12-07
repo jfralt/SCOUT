@@ -5,8 +5,8 @@ import Link from "next/link";
 import Visual3DComposition from "./Visual3DComposition";
 
 export default function CTASection() {
-  const scrollToDiagnosa = () => {
-    const el = document.getElementById("diagnosa");
+  const scrollToPricing = () => {
+    const el = document.getElementById("pricing");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
@@ -55,10 +55,10 @@ export default function CTASection() {
               <div className="pt-2">
                 <button
                   type="button"
-                  onClick={scrollToDiagnosa}
+                  onClick={scrollToPricing}
                   className="text-xs text-slate-500 hover:text-[#5170FF] underline transition cursor-pointer"
                 >
-                  Atau coba simulasi kalkulator diagnosa mandiri terlebih dahulu
+                  Atau bandingkan 4 paket layanan SCOUT terlebih dahulu
                 </button>
               </div>
             </div>

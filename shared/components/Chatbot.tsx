@@ -4,18 +4,20 @@ import React, { useMemo, useState } from "react";
 
 const quickQuestions = [
   "Apa itu SCOUT?",
-  "Bedanya Free, Pro, Konsultan?",
+  "Bedanya FREE, PREMIUM, CONSULTING, FULL-SERVICE?",
   "Dokumen apa saja yang perlu disiapkan?",
   "Bagaimana cara upload dokumen?",
 ];
 
 function answerFor(question: string) {
   const q = question.toLowerCase();
-  if (q.includes("free") || q.includes("premium") || q.includes("pro") || q.includes("paket")) return "Free cek sendiri: isi profil, upload dokumen, lihat skor dan checklist, detail penyelenggara terkunci. Pro dibantu sistem setelah pembayaran: detail penyelenggara, kecocokan, dan saran perbaikan terbuka. Konsultan didampingi 1-on-1 sampai siap diajukan.";
-  if (q.includes("dokumen") || q.includes("upload")) return "Siapkan legalitas usaha, NIB, laporan keuangan, rencana penggunaan dana, dan dokumen pendukung. Setelah login, buka menu Dokumen lalu unggah file pada checklist.";
+  if (q.includes("free") || q.includes("premium") || q.includes("consulting") || q.includes("full") || q.includes("paket")) {
+    return "SCOUT memiliki 4 paket: FREE (Gratis, checklist & skor dasar), PREMIUM (Rp3 juta/tahun, AI assessment rinci, matchmaking 18 penyelenggara OJK & templat dokumen), CONSULTING (0,5% target dana min Rp7,5 jt–maks Rp15 jt, review & pendampingan onboarding), serta FULL-SERVICE (1,5% biaya awal min Rp25 jt–maks Rp45 jt + success fee 1%, pendampingan menyeluruh). Pembayaran nyata belum tersedia — upgrade di halaman Paket Layanan bersifat simulasi.";
+  }
+  if (q.includes("dokumen") || q.includes("upload")) return "Siapkan legalitas usaha, NIB, laporan keuangan, rencana penggunaan dana, dan dokumen pendukung. Setelah login, buka menu Checklist untuk melihat rincian & templat (PREMIUM+) serta unggah berkas di Dasbor.";
   if (q.includes("ktp")) return "Verifikasi KTP di SCOUT ini masih dummy untuk demo. Masukkan NIK 16 digit dan unggah foto KTP contoh pada tahap 3 Dokumen di Profil usaha.";
-  if (q.includes("penyelenggara") || q.includes("scf")) return "Penyelenggara SCF yang ditampilkan antara lain Bizhare, BCA SCF, Santara, Shafiq, dan LandX. Detailnya bisa dibuka dari menu Penyelenggara.";
-  return "SCOUT membantu UKM menyiapkan dokumen dan mencocokkan usaha dengan penyelenggara SCF. Ini versi demo untuk tugas, jadi data dan verifikasinya bersifat dummy.";
+  if (q.includes("penyelenggara") || q.includes("scf")) return "Terdapat 18 penyelenggara SCF resmi berizin OJK di Indonesia pada SCOUT, antara lain Bizhare, Santara, SHAFIQ, ICX (ex LandX), Crowddana, Danasaham, FundEx, Ekuid, Udana, LBS Urun Dana, FuLusme, Visiku, Aindo, Vestora, URUN-RI, Danamart, SFUND, dan Prodana.";
+  return "SCOUT membantu UKM menyiapkan dokumen dan mencocokkan usaha dengan 18 penyelenggara SCF resmi berizin OJK. Ini versi demo/simulasi untuk persiapan pra-kurasi.";
 }
 
 export default function Chatbot() {

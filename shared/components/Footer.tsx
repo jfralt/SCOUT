@@ -36,7 +36,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#diagnosa" className="hover:text-[#5170FF] transition-colors">
+                <a href="#fitur" className="hover:text-[#5170FF] transition-colors">
                   Document Assessment
                 </a>
               </li>
@@ -46,8 +46,8 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#dashboard" className="hover:text-[#5170FF] transition-colors">
-                  Dasbor Kerja UKM
+                <a href="#pricing" className="hover:text-[#5170FF] transition-colors">
+                  Paket Layanan SCOUT
                 </a>
               </li>
               <li>
@@ -64,6 +64,7 @@ export default function Footer() {
               Informasi SCF
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600">
+              <li>18 Penyelenggara SCF Berizin OJK</li>
               <li>Maksimal Emisi Rp 10 Miliar</li>
               <li>Instrumen Saham Ekuitas (PT)</li>
               <li>Instrumen Sukuk / Efek Utang</li>

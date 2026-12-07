@@ -11,87 +11,17 @@ import type {
   ServiceTierCode,
   UserProfile,
 } from "../types";
+import {
+  TIER_ORDER,
+  TIER_PRICING_MAP,
+  formatTierDisplayName,
+  formatTargetDanaShort,
+  computeEstimatedCost,
+} from "../utils/packages";
 
 interface PaketViewProps {
   user: UserProfile;
   initialData: PaketPageData;
-}
-
-const TIER_ORDER: Record<ServiceTierCode, number> = {
-  FREE: 1,
-  PREMIUM: 2,
-  CONSULTING: 3,
-  FULL_SERVICE: 4,
-};
-
-interface TierPricingMeta {
-  priceMain: string;
-  priceUnit?: string;
-  priceSub: string;
-  cocokUntuk: string;
-}
-
-const TIER_PRICING_META: Record<ServiceTierCode, TierPricingMeta> = {
-  FREE: {
-    priceMain: "Gratis",
-    priceSub: "Paket dasar untuk mengenal SCOUT",
-    cocokUntuk: "Mengecek kesiapan awal",
-  },
-  PREMIUM: {
-    priceMain: "Rp3 juta",
-    priceUnit: "/ tahun",
-    priceSub: "± Rp250 ribu per bulan",
-    cocokUntuk: "Menyiapkan dokumen sendiri dengan bantuan AI",
-  },
-  CONSULTING: {
-    priceMain: "0,5%",
-    priceUnit: "dari target dana",
-    priceSub: "Min Rp7,5 juta · maks Rp15 juta · tanpa success fee",
-    cocokUntuk: "Butuh bantuan profesional, sebagian proses tetap mandiri",
-  },
-  FULL_SERVICE: {
-    priceMain: "1,5%",
-    priceUnit: "biaya awal",
-    priceSub: "Min Rp25 juta · maks Rp45 juta + success fee 1%",
-    cocokUntuk: "Butuh pendampingan menyeluruh hingga pengajuan",
-  },
-};
-
-function formatTierDisplayName(kode: ServiceTierCode): string {
-  return kode === "FULL_SERVICE" ? "FULL-SERVICE" : kode;
-}
-
-function formatJuta(amountRupiah: number): string {
-  const juta = amountRupiah / 1_000_000;
-  const formatted = Number.isInteger(juta)
-    ? String(juta)
-    : juta.toFixed(1).replace(".", ",");
-  return `Rp${formatted} juta`;
-}
-
-function formatTargetDanaShort(targetDana: number): string {
-  if (targetDana >= 1_000_000_000) {
-    const m = targetDana / 1_000_000_000;
-    const formatted = Number.isInteger(m) ? String(m) : m.toFixed(1).replace(".", ",");
-    return `Rp${formatted} miliar`;
-  }
-  return formatJuta(targetDana);
-}
-
-function computeEstimatedCost(kode: ServiceTierCode, targetDana: number): { main: string; sub?: string } {
-  if (kode === "FREE") return { main: "Rp0" };
-  if (kode === "PREMIUM") return { main: "Rp3 juta / tahun" };
-  if (kode === "CONSULTING") {
-    const raw = targetDana * 0.005;
-    const clamped = Math.min(15_000_000, Math.max(7_500_000, raw));
-    return { main: `± ${formatJuta(clamped)}` };
-  }
-  const raw = targetDana * 0.015;
-  const clamped = Math.min(45_000_000, Math.max(25_000_000, raw));
-  return {
-    main: `± ${formatJuta(clamped)}`,
-    sub: "+ 1% dari dana terhimpun",
-  };
 }
 
 function CheckIcon() {
@@ -333,7 +263,7 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
                       Fitur
                     </th>
                     {packages.map((pkg) => {
-                      const meta = TIER_PRICING_META[pkg.kode];
+                      const meta = TIER_PRICING_MAP[pkg.kode];
                       const pkgOrder = TIER_ORDER[pkg.kode];
                       const isCurrent = pkg.kode === currentTier;
                       const isLower = pkgOrder < currentOrder;
@@ -407,7 +337,7 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
                             isCurrent ? "bg-blue-50/45" : ""
                           }`}
                         >
-                          {TIER_PRICING_META[pkg.kode].cocokUntuk}
+                          {TIER_PRICING_MAP[pkg.kode].cocokUntuk}
                         </td>
                       );
                     })}
@@ -481,7 +411,7 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
             {/* MOBILE STACKED CARDS (Wireframe US-38 Section 6 P3a/P3b) */}
             <div className="md:hidden space-y-4">
               {packages.map((pkg) => {
-                const meta = TIER_PRICING_META[pkg.kode];
+                const meta = TIER_PRICING_MAP[pkg.kode];
                 const pkgOrder = TIER_ORDER[pkg.kode];
                 const isCurrent = pkg.kode === currentTier;
                 const isLower = pkgOrder < currentOrder;
@@ -617,7 +547,7 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
             {/* Penegasan Tidak Ada Pembayaran (Simulasi) */}
             {(() => {
               const est = computeEstimatedCost(confirmTargetPkg.kode, targetDana);
-              const priceMeta = TIER_PRICING_META[confirmTargetPkg.kode];
+              const priceMeta = TIER_PRICING_MAP[confirmTargetPkg.kode];
               return (
                 <div className="rounded-xl bg-[#F4F7FC] border border-slate-200/70 px-4 py-3.5 text-xs text-slate-700 leading-relaxed">
                   <strong className="text-[#0D2063]">Tidak ada pembayaran.</strong>{" "}

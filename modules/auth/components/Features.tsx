@@ -44,14 +44,14 @@ const FEATURES = [
   {
     badge: "PLATFORM MATCHMAKING",
     pilarNumber: "03",
-    title: "Pencocokan Cerdas dengan Penyelenggara SCF Mitra",
-    desc: "Algoritma pencocokan 4 kriteria yang membandingkan sektor bisnis, plafon dana, bentuk badan hukum, dan instrumen efek (saham atau sukuk) dengan katalog platform SCF berizin OJK.",
+    title: "Pencocokan Cerdas dengan 18 Penyelenggara SCF OJK",
+    desc: "Algoritma pencocokan 4 kriteria yang membandingkan sektor bisnis, plafon dana, bentuk badan hukum, dan instrumen efek (saham, obligasi, atau sukuk) dengan 18 penyelenggara SCF resmi berizin OJK.",
     cta: "Lihat Rekomendasi Platform",
     ctaLink: "/matchmaking",
     visual: {
       type: "matchmaking",
       score: "95% Match",
-      label: "Santara, Bizhare, Shafiq",
+      label: "Bizhare, Santara, SHAFIQ, ICX, +14 lainnya",
       items: [
         { name: "Sesuai Plafon Kebutuhan Dana", ok: true },
         { name: "Kesesuaian Sektor Industri Riil", ok: true },

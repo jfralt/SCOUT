@@ -22,6 +22,8 @@ export default function Navbar({ user }: NavbarProps) {
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.location.href = `/#${id}`;
     }
   };
 
@@ -51,12 +53,6 @@ export default function Navbar({ user }: NavbarProps) {
             className="hover:text-[#5170FF] transition-colors cursor-pointer"
           >
             Pilar Fitur
-          </button>
-          <button
-            onClick={() => scrollToSection("diagnosa")}
-            className="hover:text-[#5170FF] transition-colors cursor-pointer"
-          >
-            Kalkulator Diagnosa
           </button>
           <button
             onClick={() => scrollToSection("cara-kerja")}
@@ -159,12 +155,6 @@ export default function Navbar({ user }: NavbarProps) {
             className="block w-full text-left py-2 text-sm font-semibold text-slate-700 hover:text-[#5170FF]"
           >
             Pilar Fitur
-          </button>
-          <button
-            onClick={() => scrollToSection("diagnosa")}
-            className="block w-full text-left py-2 text-sm font-semibold text-slate-700 hover:text-[#5170FF]"
-          >
-            Kalkulator Diagnosa
           </button>
           <button
             onClick={() => scrollToSection("cara-kerja")}

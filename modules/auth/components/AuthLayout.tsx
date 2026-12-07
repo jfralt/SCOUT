@@ -49,15 +49,15 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
       <footer className="w-full max-w-5xl mx-auto px-6 py-6 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200/60 mt-8">
         <div>© 2026 SCOUT. Hak cipta dilindungi.</div>
         <div className="flex items-center gap-4 text-slate-500">
-          <Link href="/privacy" className="hover:text-slate-800 transition-colors">
-            Kebijakan Privacy
+          <Link href="/terms" className="hover:text-slate-800 transition-colors">
+            Kebijakan Privasi
           </Link>
           <span className="text-slate-300">|</span>
           <Link href="/terms" className="hover:text-slate-800 transition-colors">
             Syarat & Ketentuan
           </Link>
           <span className="text-slate-300">|</span>
-          <Link href="/help" className="hover:text-slate-800 transition-colors">
+          <Link href="/#faq" className="hover:text-slate-800 transition-colors">
             Pusat Bantuan
           </Link>
         </div>

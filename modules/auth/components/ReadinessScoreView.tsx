@@ -290,7 +290,7 @@ export default function ReadinessScoreView({
                 <span>Rekomendasi dari AI</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                {isPremium ? (assessment.needsRevisionDoc?.rekomendasiAi || "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda. Pastikan informasi mencakup strategi pemasaran, proyeksi pertumbuhan, dan rencana pengembangan usaha.") : "Rekomendasi korektif AI lengkap tersedia di Paket Pro. Paket Free hanya menampilkan skor kesiapan dan status kategori dokumen."}
+                {isPremium ? (assessment.needsRevisionDoc?.rekomendasiAi || "Lengkapi detail pada dokumen Rencana Usaha untuk meningkatkan skor kesiapan Anda. Pastikan informasi mencakup strategi pemasaran, proyeksi pertumbuhan, dan rencana pengembangan usaha.") : "Rekomendasi korektif AI lengkap tersedia di paket PREMIUM atau lebih tinggi. Paket FREE hanya menampilkan skor kesiapan dan status kategori dokumen."}
               </p>
               {!isPremium && <Link href="/paket" className="inline-flex rounded-xl bg-[#0D2063] px-4 py-2 text-xs font-bold text-white">Buka Rekomendasi Lengkap</Link>}
             </div>
@@ -338,17 +338,17 @@ export default function ReadinessScoreView({
             <h4 className="text-xs font-bold uppercase tracking-wider mb-3 text-white">Navigasi</h4>
             <ul className="space-y-2 text-xs text-blue-200">
               <li><Link href="/" className="hover:text-white transition">Beranda</Link></li>
-              <li><Link href="/#about" className="hover:text-white transition">Tentang Kami</Link></li>
-              <li><Link href="/#features" className="hover:text-white transition">Layanan</Link></li>
+              <li><Link href="/tentang" className="hover:text-white transition">Tentang Kami</Link></li>
+              <li><Link href="/#fitur" className="hover:text-white transition">Layanan</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider mb-3 text-white">Bantuan</h4>
             <ul className="space-y-2 text-xs text-blue-200">
-              <li><Link href="/help" className="hover:text-white transition">Pusat Bantuan</Link></li>
+              <li><Link href="/#faq" className="hover:text-white transition">Pusat Bantuan</Link></li>
               <li><Link href="/#faq" className="hover:text-white transition">FAQ</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition">Kontak</Link></li>
+              <li><Link href="/#kontak" className="hover:text-white transition">Kontak</Link></li>
             </ul>
           </div>
 

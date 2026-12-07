@@ -52,7 +52,7 @@ export default function PenyelenggaraListView({ platforms, isPremium = false }: 
               Seluruh Penyelenggara SCF di Indonesia
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-600">
-              {isPremium ? "Daftar lengkap penyelenggara Layanan Urun Dana (Securities Crowdfunding) berizin OJK di Indonesia. Klik detail untuk melihat fokus sektor, rentang dana, jenis efek, dan persyaratan umum." : "Daftar penyelenggara SCF berizin OJK di Indonesia. Paket Free hanya melihat daftar dasar; detail persyaratan, tahapan, rentang dana, dan jenis efek dibuka di Paket Pro."}
+              {isPremium ? "Daftar lengkap penyelenggara Layanan Urun Dana (Securities Crowdfunding) berizin OJK di Indonesia. Klik detail untuk melihat fokus sektor, rentang dana, jenis efek, dan persyaratan umum." : "Daftar penyelenggara SCF berizin OJK di Indonesia. Paket FREE hanya melihat daftar dasar; detail persyaratan, tahapan, rentang dana, dan jenis efek terbuka di paket PREMIUM atau lebih tinggi."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -158,7 +158,7 @@ export default function PenyelenggaraListView({ platforms, isPremium = false }: 
                         </div>
                       </>
                     ) : (
-                      <div className="rounded-xl bg-slate-50 px-3 py-2 text-slate-500">Detail jenis efek, rentang dana, badan hukum, persyaratan, dan tahapan terkunci di Paket Pro.</div>
+                      <div className="rounded-xl bg-slate-50 px-3 py-2 text-slate-500">Detail jenis efek, rentang dana, badan hukum, persyaratan, dan tahapan terkunci (tersedia di paket PREMIUM atau lebih tinggi).</div>
                     )}
                   </dl>
                 </div>
@@ -167,7 +167,7 @@ export default function PenyelenggaraListView({ platforms, isPremium = false }: 
                   href={`/platforms/${platform.id}`}
                   className="mt-5 inline-flex items-center justify-center rounded-xl bg-[#5170FF] hover:bg-[#3d57e8] px-4 py-2.5 text-xs font-extrabold text-white transition"
                 >
-                  {isPremium ? "Lihat Detail & Persyaratan →" : "Detail Terkunci (Pro) →"}
+                  {isPremium ? "Lihat Detail & Persyaratan →" : "Detail Terkunci (PREMIUM) →"}
                 </Link>
               </article>
             );

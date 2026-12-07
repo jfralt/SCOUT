@@ -246,7 +246,7 @@ export default function RegisterForm() {
                   Syarat & Ketentuan
                 </Link>{" "}
                 dan{" "}
-                <Link href="/privacy" className="font-semibold text-slate-800 hover:text-[#5170FF]">
+                <Link href="/terms" className="font-semibold text-slate-800 hover:text-[#5170FF]">
                   Kebijakan Privasi
                 </Link>
               </span>
