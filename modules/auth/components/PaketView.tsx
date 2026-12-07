@@ -24,6 +24,24 @@ interface PaketViewProps {
   initialData: PaketPageData;
 }
 
+const PAYMENT_METHODS = ["QRIS", "GoPay", "ShopeePay", "Transfer Bank"] as const;
+type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+function computePaymentTotal(kode: ServiceTierCode, targetDana: number): number {
+  if (kode === "PREMIUM") return 3_000_000;
+  if (kode === "CONSULTING") return Math.min(15_000_000, Math.max(7_500_000, Math.round(targetDana * 0.005)));
+  if (kode === "FULL_SERVICE") return Math.min(45_000_000, Math.max(25_000_000, Math.round(targetDana * 0.015)));
+  return 0;
+}
+
+function formatRupiah(amount: number): string {
+  return `Rp${amount.toLocaleString("id-ID")}`;
+}
+
+function createPaymentReference(kode: ServiceTierCode): string {
+  return `SCOUT-${kode}-${String(Date.now()).slice(-6)}`;
+}
+
 function CheckIcon() {
   return (
     <span
@@ -49,6 +67,12 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [hasConflict, setHasConflict] = useState(false);
   const [successUpgradedPkg, setSuccessUpgradedPkg] = useState<PaketLayananRecord | null>(null);
+  const [payStep, setPayStep] = useState<1 | 2 | 3 | 4>(1);
+  const [payMethod, setPayMethod] = useState<PaymentMethod>("QRIS");
+  const [pin, setPin] = useState("");
+  const [simulateFail, setSimulateFail] = useState(false);
+  const [payResult, setPayResult] = useState<"success" | "failed" | null>(null);
+  const [payReference, setPayReference] = useState("");
   const [isSubmitting, startSubmit] = useTransition();
   const [, startLogout] = useTransition();
 
@@ -88,7 +112,21 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
     if (TIER_ORDER[pkg.kode] <= currentOrder) return;
     setConfirmError(null);
     setHasConflict(false);
+    setPayStep(1);
+    setPayMethod("QRIS");
+    setPin("");
+    setSimulateFail(false);
+    setPayResult(null);
+    setPayReference(createPaymentReference(pkg.kode));
     setConfirmTargetPkg(pkg);
+  };
+
+  const closePayment = () => {
+    setConfirmTargetPkg(null);
+    setConfirmError(null);
+    setPin("");
+    setPayResult(null);
+    setPayStep(1);
   };
 
   const handleConfirmUpgrade = () => {
@@ -96,25 +134,54 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
     setConfirmError(null);
     setHasConflict(false);
 
+    if (simulateFail) {
+      setPayResult("failed");
+      setPayStep(4);
+      return;
+    }
+
     startSubmit(async () => {
       try {
         const res = await upgradeTierAction(confirmTargetPkg.kode);
         if (!res.success) {
-          setConfirmError(res.message || "Gagal memproses upgrade simulasi.");
+          setConfirmError(res.message || "Gagal memproses pembayaran simulasi.");
           if (res.conflict && res.currentTier) {
             setHasConflict(true);
             setCurrentTier(res.currentTier);
           }
+          setPayResult("failed");
+          setPayStep(4);
           return;
         }
         const newTier = res.upgradedTo || confirmTargetPkg.kode;
         setCurrentTier(newTier);
-        setSuccessUpgradedPkg(confirmTargetPkg);
-        setConfirmTargetPkg(null);
+        setPayResult("success");
+        setPayStep(4);
         router.refresh();
       } catch {
-        setConfirmError("Koneksi terputus saat mengonfirmasi upgrade simulasi. Silakan coba lagi.");
+        setConfirmError("Koneksi terputus saat memproses pembayaran simulasi. Silakan coba lagi.");
+        setPayResult("failed");
+        setPayStep(4);
       }
+    });
+  };
+
+  const handlePinKey = (key: string) => {
+    if (isSubmitting) return;
+    if (key === "reset") {
+      setPin("");
+      return;
+    }
+    if (key === "delete") {
+      setPin((prev) => prev.slice(0, -1));
+      return;
+    }
+    setPin((prev) => {
+      const next = `${prev}${key}`.slice(0, 6);
+      if (next.length === 6) {
+        window.setTimeout(() => handleConfirmUpgrade(), 250);
+      }
+      return next;
     });
   };
 
@@ -216,7 +283,7 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
           </span>
           <span>
             <strong className="text-[#0D2063]">Pembayaran nyata belum tersedia.</strong>{" "}
-            Upgrade di halaman ini hanya simulasi: tingkat akun berubah tanpa pembayaran.
+            Pembayaran di halaman ini simulasi prototipe: paket aktif hanya setelah tahap PIN berhasil.
           </span>
         </div>
 
@@ -511,103 +578,127 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
           aria-labelledby="upgrade-confirm-title"
         >
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6">
-            <h2 id="upgrade-confirm-title" className="text-xl font-extrabold text-[#0D2063]">
-              Ringkasan upgrade
-            </h2>
+            <div className="space-y-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5170FF]">Tahap {payStep} / 4</p>
+              <h2 id="upgrade-confirm-title" className="text-xl font-extrabold text-[#0D2063]">
+                {payStep === 1 ? "Pilih Metode Pembayaran" : payStep === 2 ? "Konfirmasi Rincian" : payStep === 3 ? "Masukkan PIN" : payResult === "success" ? "Pembayaran Berhasil" : "Pembayaran Belum Berhasil"}
+              </h2>
+            </div>
 
-            {/* Transisi Paket saat ini -> Paket baru */}
             <div className="flex items-center gap-4 flex-wrap">
               <div>
                 <div className="text-[11px] font-medium text-slate-500">Paket saat ini</div>
-                <div className="text-base sm:text-lg font-black text-[#0D2063]">
-                  {formatTierDisplayName(currentTier)}
-                </div>
+                <div className="text-base sm:text-lg font-black text-[#0D2063]">{formatTierDisplayName(currentTier)}</div>
               </div>
               <span className="text-slate-400 text-lg font-bold" aria-hidden="true">→</span>
               <div>
                 <div className="text-[11px] font-medium text-slate-500">Paket baru</div>
-                <div className="text-base sm:text-lg font-black text-[#0D2063]">
-                  {confirmTargetPkg.nama}
-                </div>
+                <div className="text-base sm:text-lg font-black text-[#0D2063]">{confirmTargetPkg.nama}</div>
               </div>
             </div>
 
-            {/* Fitur yang Terbuka */}
-            <div className="space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                FITUR YANG TERBUKA
-              </div>
-              <ul className="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-slate-700">
-                {unlockedFeaturesForTarget.map((f) => (
-                  <li key={f.id}>{f.nama_fitur}</li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Penegasan Tidak Ada Pembayaran (Simulasi) */}
-            {(() => {
-              const est = computeEstimatedCost(confirmTargetPkg.kode, targetDana);
-              const priceMeta = TIER_PRICING_MAP[confirmTargetPkg.kode];
-              return (
+            {payStep === 1 && (
+              <div className="space-y-4">
                 <div className="rounded-xl bg-[#F4F7FC] border border-slate-200/70 px-4 py-3.5 text-xs text-slate-700 leading-relaxed">
-                  <strong className="text-[#0D2063]">Tidak ada pembayaran.</strong>{" "}
-                  Tingkat akun Anda akan berubah untuk simulasi.{" "}
-                  {confirmTargetPkg.kode === "PREMIUM"
-                    ? `Perkiraan biaya ${priceMeta.priceMain} ${priceMeta.priceUnit} tidak ditagih.`
-                    : `Perkiraan biaya ${priceMeta.priceMain} ${priceMeta.priceUnit} (${est.main}) tidak ditagih.`}
+                  Total pembayaran simulasi: <strong className="text-[#0D2063]">{formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana))}</strong>. Paket belum aktif sebelum PIN berhasil.
                 </div>
-              );
-            })()}
+                <div className="grid grid-cols-2 gap-3">
+                  {PAYMENT_METHODS.map((method) => (
+                    <button key={method} type="button" onClick={() => setPayMethod(method)} className={`rounded-xl border px-4 py-3 text-xs font-bold transition cursor-pointer ${payMethod === method ? "border-[#5170FF] bg-blue-50 text-[#0D2063]" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300"}`}>
+                      {method}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-slate-500">Simulasi prototipe, tidak terhubung ke merchant asli.</p>
+              </div>
+            )}
 
-            {confirmError && (
-              <div
-                role="alert"
-                className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900 flex items-center justify-between gap-3"
-              >
+            {payStep === 2 && (
+              <div className="space-y-4">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-xs space-y-2">
+                  <div className="flex justify-between gap-3"><span className="text-slate-500">Paket</span><strong className="text-[#0D2063]">{confirmTargetPkg.nama}</strong></div>
+                  <div className="flex justify-between gap-3"><span className="text-slate-500">Metode</span><strong className="text-[#0D2063]">{payMethod}</strong></div>
+                  <div className="flex justify-between gap-3"><span className="text-slate-500">Nomor referensi</span><strong className="text-[#0D2063]">{payReference}</strong></div>
+                  <div className="flex justify-between gap-3 border-t border-slate-200 pt-2"><span className="text-slate-500">Total</span><strong className="text-[#0D2063]">{formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana))}</strong></div>
+                </div>
+                <div className="space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">FITUR YANG TERBUKA</div>
+                  <ul className="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-slate-700">
+                    {unlockedFeaturesForTarget.map((f) => (<li key={f.id}>{f.nama_fitur}</li>))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {payStep === 3 && (
+              <div className="space-y-4">
+                <div className="text-center">
+                  <div className="text-2xl font-black tracking-[0.5em] text-[#0D2063]">{pin.padEnd(6, "•")}</div>
+                  <p className="mt-1 text-[11px] text-slate-500">{pin.length}/6 digit · {payMethod} · {formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana))}</p>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "reset", "0", "delete"].map((key) => (
+                    <button key={key} type="button" onClick={() => handlePinKey(key)} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-bold text-[#0D2063] hover:bg-slate-50 cursor-pointer">
+                      {key === "reset" ? "Reset" : key === "delete" ? "⌫" : key}
+                    </button>
+                  ))}
+                </div>
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                  <input type="checkbox" checked={simulateFail} onChange={(e) => setSimulateFail(e.target.checked)} className="h-4 w-4 accent-[#0D2063]" />
+                  Simulasikan pembayaran gagal
+                </label>
+                {isSubmitting && <p className="text-xs font-semibold text-slate-500">Memproses pembayaran...</p>}
+              </div>
+            )}
+
+            {payStep === 4 && (
+              <div className="space-y-4 text-center">
+                <div className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full text-2xl font-black ${payResult === "success" ? "bg-emerald-50 text-emerald-600 border border-emerald-200" : "bg-rose-50 text-rose-600 border border-rose-200"}`}>{payResult === "success" ? "✓" : "!"}</div>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {payResult === "success" ? `Paket ${confirmTargetPkg.nama} sudah aktif.` : "Paket belum aktif. Silakan coba lagi atau batalkan pembayaran."}
+                </p>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-left text-xs space-y-2">
+                  <div className="flex justify-between gap-3"><span className="text-slate-500">Nomor referensi</span><strong className="text-[#0D2063]">{payReference}</strong></div>
+                  <div className="flex justify-between gap-3"><span className="text-slate-500">Metode</span><strong className="text-[#0D2063]">{payMethod}</strong></div>
+                  <div className="flex justify-between gap-3"><span className="text-slate-500">Total</span><strong className="text-[#0D2063]">{formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana))}</strong></div>
+                </div>
+              </div>
+            )}
+
+            {confirmError && payStep !== 4 && (
+              <div role="alert" className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900 flex items-center justify-between gap-3">
                 <span>{confirmError}</span>
                 {hasConflict && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setConfirmTargetPkg(null);
-                      handleReloadData();
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-[#0D2063] shrink-0 cursor-pointer"
-                  >
-                    Muat Ulang
-                  </button>
+                  <button type="button" onClick={() => { closePayment(); handleReloadData(); }} className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 font-bold text-[#0D2063] shrink-0 cursor-pointer">Muat Ulang</button>
                 )}
               </div>
             )}
 
-            {/* Tombol Aksi Modal P4 */}
             <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-1">
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => {
-                  setConfirmTargetPkg(null);
-                  setConfirmError(null);
-                }}
-                className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-[#0D2063] transition cursor-pointer disabled:opacity-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={handleConfirmUpgrade}
-                className="px-6 py-2.5 rounded-xl bg-[#0D2063] hover:bg-[#081545] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold transition cursor-pointer flex items-center justify-center gap-2"
-              >
-                {isSubmitting ? (
-                  <>
-                    <span className="inline-block w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                    <span>Memproses...</span>
-                  </>
-                ) : (
-                  <span>Konfirmasi Upgrade simulasi</span>
-                )}
-              </button>
+              {payStep === 1 && (
+                <>
+                  <button type="button" disabled={isSubmitting} onClick={closePayment} className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-[#0D2063] transition cursor-pointer disabled:opacity-50">Batal</button>
+                  <button type="button" onClick={() => setPayStep(2)} className="px-6 py-2.5 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-bold transition cursor-pointer">Lanjutkan</button>
+                </>
+              )}
+              {payStep === 2 && (
+                <>
+                  <button type="button" onClick={() => setPayStep(1)} className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-[#0D2063] transition cursor-pointer">Kembali</button>
+                  <button type="button" onClick={() => setPayStep(3)} className="px-6 py-2.5 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-bold transition cursor-pointer">Lanjutkan</button>
+                </>
+              )}
+              {payStep === 3 && (
+                <button type="button" disabled={isSubmitting} onClick={() => { setPin(""); setPayStep(2); }} className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-[#0D2063] transition cursor-pointer disabled:opacity-50">Kembali</button>
+              )}
+              {payStep === 4 && payResult === "failed" && (
+                <>
+                  <button type="button" onClick={closePayment} className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-[#0D2063] transition cursor-pointer">Batal</button>
+                  <button type="button" onClick={() => { setPin(""); setPayResult(null); setConfirmError(null); setPayStep(3); }} className="px-6 py-2.5 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-bold transition cursor-pointer">Coba Lagi</button>
+                </>
+              )}
+              {payStep === 4 && payResult === "success" && (
+                <button type="button" onClick={closePayment} className="px-6 py-2.5 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-bold transition cursor-pointer">Selesai</button>
+              )}
             </div>
           </div>
         </div>

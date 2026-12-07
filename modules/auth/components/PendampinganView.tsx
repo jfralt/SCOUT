@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { logoutAction, submitAssistanceRequestAction } from "../actions";
@@ -33,6 +33,22 @@ function formatRupiah(amount?: number | null): string {
   return `Rp${amount.toLocaleString("id-ID")}`;
 }
 
+interface ConsultantChatMessage {
+  id: string;
+  from: "konsultan" | "user";
+  text: string;
+}
+
+function consultantReply(text: string, businessName?: string | null): string {
+  const lower = text.toLowerCase();
+  const business = businessName || "usaha Anda";
+  if (lower.includes("legal") || lower.includes("akta") || lower.includes("nib")) return `Untuk legalitas ${business}, saya cek dulu akta, SK Kemenkumham, dan NIB-nya. Pastikan nama usaha dan data penanggung jawab konsisten di semua dokumen ya.`;
+  if (lower.includes("keuangan") || lower.includes("neraca") || lower.includes("rekening") || lower.includes("laba")) return `Untuk keuangan, saya akan cocokkan neraca, laba rugi, arus kas, dan mutasi rekening ${business}. Kalau ada selisih angka, nanti saya tandai bagian yang perlu dirapikan.`;
+  if (lower.includes("prospektus") || lower.includes("pitch") || lower.includes("presentasi")) return `Untuk prospektus dan pitch deck ${business}, fokuskan pada kebutuhan dana, penggunaan dana, dan proyeksi pertumbuhan yang realistis. Saya bantu review urutan ceritanya sebelum diajukan.`;
+  if (lower.includes("jadwal") || lower.includes("kapan") || lower.includes("review")) return `Boleh, saya jadwalkan review berikutnya setelah dokumen prioritas lengkap. Sementara itu, lengkapi dulu dokumen yang statusnya masih perlu perbaikan di checklist.`;
+  return `Siap, pesan Anda sudah saya terima. Saya bantu review ${business} dari sisi legalitas, keuangan, prospektus, dan pitch deck. Silakan tulis bagian yang ingin dibahas dulu.`;
+}
+
 export default function PendampinganView({ user, initialData }: PendampinganViewProps) {
   const router = useRouter();
   const {
@@ -61,6 +77,43 @@ export default function PendampinganView({ user, initialData }: PendampinganView
 
   const [isSubmitting, startSubmit] = useTransition();
   const [isLoggingOut, startLogout] = useTransition();
+  const consultantStorageKey = `scout_consultant_chat_${user.id}`;
+  const [consultantMessages, setConsultantMessages] = useState<ConsultantChatMessage[]>([
+    { id: "konsultan-welcome", from: "konsultan", text: `Halo ${user.nama}, saya konsultan pendamping Anda. Silakan chat di sini kalau ingin membahas legalitas, keuangan, prospektus, atau pitch deck ${profile?.nama_bisnis || "usaha Anda"}.` },
+  ]);
+  const [consultantDraft, setConsultantDraft] = useState("");
+  const [isConsultantTyping, setIsConsultantTyping] = useState(false);
+  const consultantBottomRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const raw = localStorage.getItem(consultantStorageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw) as ConsultantChatMessage[];
+          if (Array.isArray(parsed) && parsed.length > 0) setConsultantMessages(parsed);
+        }
+      } catch {}
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [consultantStorageKey]);
+
+  useEffect(() => {
+    try { localStorage.setItem(consultantStorageKey, JSON.stringify(consultantMessages)); } catch {}
+    consultantBottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [consultantMessages, consultantStorageKey]);
+
+  const sendConsultantMessage = (text: string) => {
+    const clean = text.trim();
+    if (!clean || isConsultantTyping) return;
+    setConsultantMessages((prev) => [...prev, { id: `user-${Date.now()}`, from: "user", text: clean }]);
+    setConsultantDraft("");
+    setIsConsultantTyping(true);
+    window.setTimeout(() => {
+      setConsultantMessages((prev) => [...prev, { id: `konsultan-${Date.now()}`, from: "konsultan", text: consultantReply(clean, profile?.nama_bisnis) }]);
+      setIsConsultantTyping(false);
+    }, 700);
+  };
 
   const toggleNeed = (need: string) => {
     setFieldErrors((prev) => ({ ...prev, kebutuhan: undefined }));
@@ -533,6 +586,31 @@ export default function PendampinganView({ user, initialData }: PendampinganView
                     </div>
                   </form>
                 )}
+
+                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+                  <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0D2063] text-xs font-black text-white">KS</div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#0D2063]">Chat dengan Konsultan</h3>
+                      <p className="text-[11px] font-semibold text-emerald-600">Konsultan pendamping aktif</p>
+                    </div>
+                  </div>
+                  <div className="h-[320px] space-y-3 overflow-y-auto bg-slate-50/70 px-4 py-4">
+                    {consultantMessages.map((message) => (
+                      <div key={message.id} className={`flex ${message.from === "user" ? "justify-end" : "justify-start"}`}>
+                        <div className={`max-w-[82%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-xs ${message.from === "user" ? "bg-[#5170FF] text-white rounded-br-md" : "bg-white text-slate-700 border border-slate-200 rounded-bl-md"}`}>
+                          {message.text}
+                        </div>
+                      </div>
+                    ))}
+                    {isConsultantTyping && <div className="text-xs font-semibold text-slate-400">Konsultan sedang mengetik...</div>}
+                    <div ref={consultantBottomRef} />
+                  </div>
+                  <form onSubmit={(e) => { e.preventDefault(); sendConsultantMessage(consultantDraft); }} className="flex gap-2 border-t border-slate-100 px-4 py-4">
+                    <input value={consultantDraft} onChange={(e) => setConsultantDraft(e.target.value)} placeholder="Tulis pesan untuk konsultan..." className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3.5 py-3 text-xs focus:border-[#5170FF] focus:outline-none" />
+                    <button type="submit" disabled={isConsultantTyping || !consultantDraft.trim()} className="rounded-xl bg-[#0D2063] px-5 py-3 text-xs font-bold text-white disabled:opacity-50 cursor-pointer">Kirim</button>
+                  </form>
+                </div>
 
                 {/* Riwayat Permintaan Sebelumnya (User-scoped) */}
                 {requests.length > 0 && (

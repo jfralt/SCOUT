@@ -451,6 +451,15 @@ export default function ChecklistDocumentView({
                 );
               })}
             </div>
+
+            <Link href="/bantuan" className="block rounded-2xl border border-blue-200 bg-blue-50/70 p-4 transition hover:bg-blue-100/60">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[#0D2063]">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] text-[#5170FF]">?</span>
+                <span>Butuh Bantuan?</span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600">Klik untuk chat dengan Customer Service SCOUT.</p>
+              <span className="mt-2 inline-flex text-xs font-bold text-[#5170FF]">Hubungi CS ↗</span>
+            </Link>
           </aside>
 
           {/* KOLOM KANAN: Rincian Dokumen Terpilih + Area Templat US-09 */}
