@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import Visual3DComposition from "./Visual3DComposition";
 
 export default function Hero() {
-  const [viewMode, setViewMode] = useState<"visual3d" | "growth">("visual3d");
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -15,11 +14,24 @@ export default function Hero() {
   };
 
   const partnerLogos = [
-    { name: "Bizhare SCF", label: "BIZHARE", ojk: "Berizin OJK" },
-    { name: "Santara SCF", label: "SANTARA", ojk: "Berizin OJK" },
-    { name: "Shafiq Syariah", label: "SHAFIQ", ojk: "Berizin OJK & DSN" },
-    { name: "ICX (ex LandX) SCF", label: "ICX (ex LandX)", ojk: "Berizin OJK" },
-    { name: "ALUDI", label: "ALUDI", ojk: "Asosiasi Resmi" },
+    { name: "Bizhare", label: "BIZHARE", ojk: "Berizin OJK" },
+    { name: "Santara", label: "SANTARA", ojk: "Berizin OJK" },
+    { name: "SHAFIQ", label: "SHAFIQ", ojk: "Berizin OJK & DSN" },
+    { name: "ICX (ex LandX)", label: "ICX (ex LandX)", ojk: "Berizin OJK" },
+    { name: "Crowddana", label: "CROWDDANA", ojk: "Berizin OJK" },
+    { name: "Danasaham", label: "DANASAHAM", ojk: "Berizin OJK" },
+    { name: "FundEx", label: "FUNDEX", ojk: "Berizin OJK" },
+    { name: "Ekuid", label: "EKUID", ojk: "Berizin OJK" },
+    { name: "Udana", label: "UDANA", ojk: "Berizin OJK" },
+    { name: "LBS Urun Dana", label: "LBS URUN DANA", ojk: "Berizin OJK & DSN" },
+    { name: "FuLusme", label: "FULUSME", ojk: "Berizin OJK" },
+    { name: "Visiku", label: "VISIKU", ojk: "Berizin OJK" },
+    { name: "Angel Investor Indonesia (Aindo)", label: "Angel Investor Indonesia (Aindo)", ojk: "Berizin OJK" },
+    { name: "Vestora", label: "VESTORA", ojk: "Berizin OJK & DSN" },
+    { name: "URUN-RI", label: "URUN-RI", ojk: "Berizin OJK & DSN" },
+    { name: "Danamart", label: "DANAMART", ojk: "Berizin OJK" },
+    { name: "SFUND", label: "SFUND", ojk: "Berizin OJK" },
+    { name: "Prodana", label: "PRODANA", ojk: "Berizin OJK" },
   ];
 
   return (
@@ -101,38 +113,9 @@ export default function Hero() {
 
           {/* Right Column: Visual SaaS 3D */}
           <div className="lg:col-span-5 relative flex flex-col items-center">
-            <div className="mb-4 inline-flex items-center bg-white/90 backdrop-blur-md p-1 rounded-2xl border border-slate-200 shadow-sm z-20">
-              <button
-                type="button"
-                onClick={() => setViewMode("visual3d")}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  viewMode === "visual3d" ? "bg-[#5170FF] text-white shadow-xs" : "text-slate-600 hover:text-black"
-                }`}
-              >
-                3D Ekosistem
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("growth")}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  viewMode === "growth" ? "bg-[#5170FF] text-white shadow-xs" : "text-slate-600 hover:text-black"
-                }`}
-              >
-                Pertumbuhan UKM
-              </button>
+            <div className="w-full flex justify-center">
+              <Visual3DComposition variant="hero" />
             </div>
-
-            {viewMode === "visual3d" && (
-              <div className="w-full flex justify-center">
-                <Visual3DComposition variant="hero" />
-              </div>
-            )}
-
-            {viewMode === "growth" && (
-              <div className="w-full flex justify-center">
-                <Visual3DComposition variant="growth" />
-              </div>
-            )}
           </div>
         </div>
 
@@ -141,11 +124,11 @@ export default function Hero() {
           <p className="text-center text-xs font-bold uppercase tracking-wider text-slate-500 mb-6">
             Selaras dengan Ekosistem 18 Penyelenggara SCF Berizin OJK Indonesia
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 transition-all duration-300">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 transition-all duration-300">
             {partnerLogos.map((logo) => (
               <div
                 key={logo.name}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/90 border border-slate-200/80 text-slate-900 shadow-2xs hover:border-blue-300 transition"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-slate-200/80 text-slate-900 shadow-2xs hover:border-blue-300 transition"
               >
                 <div className="w-2 h-2 rounded-full bg-[#5170FF]" />
                 <span className="text-xs font-black tracking-wider text-slate-800">{logo.label}</span>

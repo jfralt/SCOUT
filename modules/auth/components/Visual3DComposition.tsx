@@ -208,7 +208,7 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
   if (variant === "tracking") {
     return (
       <div className={`relative flex items-center justify-center select-none ${className}`}>
-        <svg viewBox="0 0 400 300" className="w-full h-auto drop-shadow-xl" fill="none">
+        <svg viewBox="0 0 400 300" className="w-full max-w-[300px] h-auto drop-shadow-xl" fill="none">
           <defs>
             <linearGradient id="trackBlue" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#5170FF" />
@@ -235,7 +235,8 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
           </g>
 
           {/* Main Top Focus Dossier File (Front Clean Blue) */}
-          <g transform="translate(75, 60)" filter="url(#trackShadow)" className="animate-float-slow">
+          <g transform="translate(75, 60)" filter="url(#trackShadow)">
+            <g className="animate-float-slow">
             <rect width="260" height="195" rx="22" fill="#FFFFFF" stroke="#5170FF" strokeWidth="2" />
             
             {/* Top Dossier Tab */}
@@ -267,12 +268,15 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
               <path d="M13.5 14 L15.5 16 L18.5 12" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
               <text x="32" y="18" fontSize="10" fontWeight="bold" fill="#0F172A">Laporan Keuangan SAK EMKM 2 Thn</text>
             </g>
+            </g>
           </g>
 
           {/* Floating Verified Seal Badge */}
-          <g transform="translate(290, 35)" className="animate-float-reverse">
-            <circle cx="30" cy="30" r="26" fill="#10B981" stroke="#FFFFFF" strokeWidth="3" filter="drop-shadow(0 6px 12px rgba(16, 185, 129, 0.3))" />
-            <path d="M22 30 L27 35 L38 24" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <g transform="translate(290, 35)">
+            <g className="animate-float-reverse">
+              <circle cx="30" cy="30" r="26" fill="#10B981" stroke="#FFFFFF" strokeWidth="3" filter="drop-shadow(0 6px 12px rgba(16, 185, 129, 0.3))" />
+              <path d="M22 30 L27 35 L38 24" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
           </g>
         </svg>
       </div>
@@ -283,7 +287,7 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
   if (variant === "assessment") {
     return (
       <div className={`relative flex items-center justify-center select-none ${className}`}>
-        <svg viewBox="0 0 400 300" className="w-full h-auto drop-shadow-xl" fill="none">
+        <svg viewBox="0 0 400 300" className="w-full max-w-[300px] h-auto drop-shadow-xl" fill="none">
           <defs>
             <radialGradient id="assessRadarGlow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#5170FF" stopOpacity="0.25" />
@@ -313,22 +317,28 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
           </g>
 
           {/* Metric Satellite Badges in SCOUT Palette */}
-          <g transform="translate(30, 60)" className="animate-float-slow">
-            <rect width="125" height="34" rx="17" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" filter="drop-shadow(0 4px 10px rgba(0,0,0,0.06))" />
-            <circle cx="18" cy="17" r="4.5" fill="#10B981" />
-            <text x="30" y="21" fontSize="9.5" fontWeight="bold" fill="#0F172A">Rasio DER: Sehat</text>
+          <g transform="translate(30, 60)">
+            <g className="animate-float-slow">
+              <rect width="125" height="34" rx="17" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" filter="drop-shadow(0 4px 10px rgba(0,0,0,0.06))" />
+              <circle cx="18" cy="17" r="4.5" fill="#10B981" />
+              <text x="30" y="21" fontSize="9.5" fontWeight="bold" fill="#0F172A">Rasio DER: Sehat</text>
+            </g>
           </g>
 
-          <g transform="translate(245, 55)" className="animate-float-reverse">
-            <rect width="125" height="34" rx="17" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" filter="drop-shadow(0 4px 10px rgba(0,0,0,0.06))" />
-            <circle cx="18" cy="17" r="4.5" fill="#5170FF" />
-            <text x="30" y="21" fontSize="9.5" fontWeight="bold" fill="#0F172A">SAK EMKM: Sesuai</text>
+          <g transform="translate(245, 55)">
+            <g className="animate-float-reverse">
+              <rect width="125" height="34" rx="17" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" filter="drop-shadow(0 4px 10px rgba(0,0,0,0.06))" />
+              <circle cx="18" cy="17" r="4.5" fill="#5170FF" />
+              <text x="30" y="21" fontSize="9.5" fontWeight="bold" fill="#0F172A">SAK EMKM: Sesuai</text>
+            </g>
           </g>
 
-          <g transform="translate(240, 225)" className="animate-float-slow">
-            <rect width="130" height="34" rx="17" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" filter="drop-shadow(0 4px 10px rgba(0,0,0,0.06))" />
-            <circle cx="18" cy="17" r="4.5" fill="#10B981" />
-            <text x="30" y="21" fontSize="9.5" fontWeight="bold" fill="#0F172A">Siap Kurasi Efek</text>
+          <g transform="translate(240, 225)">
+            <g className="animate-float-slow">
+              <rect width="130" height="34" rx="17" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" filter="drop-shadow(0 4px 10px rgba(0,0,0,0.06))" />
+              <circle cx="18" cy="17" r="4.5" fill="#10B981" />
+              <text x="30" y="21" fontSize="9.5" fontWeight="bold" fill="#0F172A">Siap Kurasi Efek</text>
+            </g>
           </g>
         </svg>
       </div>
@@ -339,9 +349,14 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
   if (variant === "matchmaking") {
     return (
       <div className={`relative flex items-center justify-center select-none ${className}`}>
-        <svg viewBox="0 0 400 300" className="w-full h-auto drop-shadow-xl" fill="none">
+        <svg viewBox="0 0 400 300" className="w-full max-w-[300px] h-auto drop-shadow-xl" fill="none">
           {/* Orbital Guidelines */}
           <ellipse cx="200" cy="150" rx="140" ry="85" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="5 5" />
+
+          {/* Connecting Laser Beams (di belakang node pusat agar tidak menimpa teks PROFIL UKM) */}
+          <line x1="200" y1="150" x2="90" y2="84" stroke="#5170FF" strokeWidth="2" strokeDasharray="4 4" opacity="0.7" />
+          <line x1="200" y1="150" x2="310" y2="84" stroke="#5170FF" strokeWidth="2" strokeDasharray="4 4" opacity="0.7" />
+          <line x1="200" y1="150" x2="200" y2="244" stroke="#5170FF" strokeWidth="2" strokeDasharray="4 4" opacity="0.7" />
 
           {/* Center UKM Node (Black & Blue) */}
           <g filter="drop-shadow(0 8px 16px rgba(15, 23, 42, 0.25))">
@@ -350,33 +365,34 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
             <text x="200" y="160" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#60A5FA">UKM</text>
           </g>
 
-          {/* Connecting Laser Beams */}
-          <line x1="200" y1="150" x2="85" y2="85" stroke="#5170FF" strokeWidth="2" strokeDasharray="4 4" opacity="0.7" />
-          <line x1="200" y1="150" x2="315" y2="85" stroke="#5170FF" strokeWidth="2" strokeDasharray="4 4" opacity="0.7" />
-          <line x1="200" y1="150" x2="200" y2="245" stroke="#5170FF" strokeWidth="2" strokeDasharray="4 4" opacity="0.7" />
-
           {/* Platform 1: Bizhare */}
-          <g transform="translate(45, 55)" className="animate-float-slow">
-            <rect width="90" height="58" rx="16" fill="#FFFFFF" stroke="#5170FF" strokeWidth="1.5" filter="drop-shadow(0 6px 14px rgba(0,0,0,0.08))" />
-            <text x="45" y="26" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#0F172A">BIZHARE</text>
-            <rect x="18" y="36" width="54" height="13" rx="6.5" fill="#ECFDF5" />
-            <text x="45" y="45.5" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#059669">95% Match</text>
+          <g transform="translate(45, 55)">
+            <g className="animate-float-slow">
+              <rect width="90" height="58" rx="16" fill="#FFFFFF" stroke="#5170FF" strokeWidth="1.5" filter="drop-shadow(0 6px 14px rgba(0,0,0,0.08))" />
+              <text x="45" y="26" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#0F172A">BIZHARE</text>
+              <rect x="18" y="36" width="54" height="13" rx="6.5" fill="#ECFDF5" />
+              <text x="45" y="45.5" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#059669">95% Match</text>
+            </g>
           </g>
 
           {/* Platform 2: Santara */}
-          <g transform="translate(265, 55)" className="animate-float-reverse">
-            <rect width="90" height="58" rx="16" fill="#FFFFFF" stroke="#5170FF" strokeWidth="1.5" filter="drop-shadow(0 6px 14px rgba(0,0,0,0.08))" />
-            <text x="45" y="26" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#0F172A">SANTARA</text>
-            <rect x="18" y="36" width="54" height="13" rx="6.5" fill="#ECFDF5" />
-            <text x="45" y="45.5" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#059669">92% Match</text>
+          <g transform="translate(265, 55)">
+            <g className="animate-float-reverse">
+              <rect width="90" height="58" rx="16" fill="#FFFFFF" stroke="#5170FF" strokeWidth="1.5" filter="drop-shadow(0 6px 14px rgba(0,0,0,0.08))" />
+              <text x="45" y="26" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#0F172A">SANTARA</text>
+              <rect x="18" y="36" width="54" height="13" rx="6.5" fill="#ECFDF5" />
+              <text x="45" y="45.5" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#059669">92% Match</text>
+            </g>
           </g>
 
           {/* Platform 3: Shafiq (Sukuk Syariah) */}
-          <g transform="translate(155, 215)" className="animate-float-slow">
-            <rect width="95" height="58" rx="16" fill="#FFFFFF" stroke="#5170FF" strokeWidth="1.5" filter="drop-shadow(0 6px 14px rgba(0,0,0,0.08))" />
-            <text x="47.5" y="26" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#0F172A">SHAFIQ</text>
-            <rect x="18" y="36" width="60" height="13" rx="6.5" fill="#EFF6FF" />
-            <text x="47.5" y="45.5" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#2563EB">Sukuk 98%</text>
+          <g transform="translate(155, 215)">
+            <g className="animate-float-slow">
+              <rect width="95" height="58" rx="16" fill="#FFFFFF" stroke="#5170FF" strokeWidth="1.5" filter="drop-shadow(0 6px 14px rgba(0,0,0,0.08))" />
+              <text x="47.5" y="26" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#0F172A">SHAFIQ</text>
+              <rect x="18" y="36" width="60" height="13" rx="6.5" fill="#EFF6FF" />
+              <text x="47.5" y="45.5" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#2563EB">Sukuk 98%</text>
+            </g>
           </g>
         </svg>
       </div>
@@ -419,39 +435,50 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
     );
   }
 
-  // 6. CTA VARIANT (Khusus CTA Bottom Banner - 3D Vault / Launchpad Emisi Modal)
+  // 6. CTA VARIANT (Khusus CTA Bottom Banner - Kartu Ringkasan Kesiapan SCF SCOUT)
   if (variant === "cta") {
     return (
       <div className={`relative flex items-center justify-center select-none ${className}`}>
-        <svg viewBox="0 0 380 300" className="w-full max-w-[380px] h-auto drop-shadow-2xl animate-float-slow" fill="none">
-          {/* Deep Dark Launchpad Card */}
-          <rect x="20" y="20" width="340" height="260" rx="28" fill="#0F172A" stroke="#1E293B" strokeWidth="2" />
-          
-          {/* Glowing Ambient Core */}
-          <circle cx="190" cy="140" r="70" fill="#5170FF" opacity="0.2" filter="blur(25px)" />
+        <svg viewBox="0 0 380 290" className="w-full max-w-[360px] h-auto drop-shadow-xl" fill="none">
+          {/* Kartu Putih Bersih Ringkasan Persiapan */}
+          <rect x="16" y="14" width="348" height="262" rx="24" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
 
-          {/* 3D Shield / Trophy Vault */}
-          <g transform="translate(190, 130)">
-            <circle cx="0" cy="0" r="44" fill="#1E293B" stroke="#5170FF" strokeWidth="3" />
-            <circle cx="0" cy="0" r="34" fill="#5170FF" />
-            <text x="0" y="8" textAnchor="middle" fontSize="24" fill="#FFFFFF">🚀</text>
+          {/* Header Biru Muda */}
+          <rect x="34" y="34" width="176" height="26" rx="13" fill="#EEF2FF" />
+          <circle cx="48" cy="47" r="4.5" fill="#5170FF" />
+          <text x="60" y="51" fontSize="10" fontWeight="bold" fill="#3730A3">PERSIAPAN EMISI SCF</text>
+
+          {/* Baris 1: Checklist */}
+          <g transform="translate(34, 76)">
+            <rect width="312" height="42" rx="12" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1" />
+            <circle cx="22" cy="21" r="8" fill="#10B981" />
+            <path d="M18.5 21 L21 23.5 L25.5 18.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="40" y="19" fontSize="11" fontWeight="bold" fill="#0F172A">1. Checklist Dokumen Legal & Keuangan</text>
+            <text x="40" y="32" fontSize="9.5" fill="#64748B">Akta PT, NIB OSS RBA, dan Laporan SAK EMKM</text>
           </g>
 
-          {/* Top Tag */}
-          <g transform="translate(110, 42)">
-            <rect width="160" height="28" rx="14" fill="#1E293B" stroke="#334155" />
-            <circle cx="18" cy="14" r="4" fill="#10B981" />
-            <text x="30" y="18" fontSize="10" fontWeight="bold" fill="#FFFFFF">LANGKAH EMISI SCF</text>
+          {/* Baris 2: Readiness Score */}
+          <g transform="translate(34, 128)">
+            <rect width="312" height="42" rx="12" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1" />
+            <circle cx="22" cy="21" r="8" fill="#5170FF" />
+            <path d="M18.5 21 L21 23.5 L25.5 18.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="40" y="19" fontSize="11" fontWeight="bold" fill="#0F172A">2. Evaluasi SCF Readiness Score (0–100)</text>
+            <text x="40" y="32" fontSize="9.5" fill="#64748B">Deteksi kesiapan usaha & catatan perbaikan</text>
           </g>
 
-          {/* Bottom Floating Stats Pill */}
-          <g transform="translate(65, 205)" className="animate-float-reverse">
-            <rect width="250" height="42" rx="21" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.5" />
-            <circle cx="22" cy="21" r="9" fill="#5170FF" />
-            <text x="22" y="24" textAnchor="middle" fontSize="10" fill="#FFFFFF" fontWeight="900">Rp</text>
-            <text x="40" y="19" fontSize="11" fontWeight="900" fill="#0F172A">Plafon s.d Rp 10 Miliar</text>
-            <text x="40" y="32" fontSize="9" fontWeight="bold" fill="#10B981">Ekuitas Saham & Sukuk Syariah</text>
+          {/* Baris 3: Matchmaking 18 Penyelenggara */}
+          <g transform="translate(34, 180)">
+            <rect width="312" height="42" rx="12" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1" />
+            <circle cx="22" cy="21" r="8" fill="#0F172A" />
+            <path d="M18.5 21 L21 23.5 L25.5 18.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="40" y="19" fontSize="11" fontWeight="bold" fill="#0F172A">3. Pencocokan 18 Penyelenggara OJK</text>
+            <text x="40" y="32" fontSize="9.5" fill="#64748B">Saham, Obligasi, dan Sukuk hingga Rp10 Miliar</text>
           </g>
+
+          {/* Footer Regulasi */}
+          <text x="190" y="250" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#5170FF">
+            Mengacu POJK No. 57/POJK.04/2020
+          </text>
         </svg>
       </div>
     );
@@ -480,18 +507,22 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
           <text x="212" y="275" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#5170FF">Target SCF</text>
 
           {/* Floating Coin / Value Tag */}
-          <g transform="translate(255, 70)" className="animate-float-reverse">
-            <circle cx="50" cy="50" r="42" fill="#0F172A" stroke="#5170FF" strokeWidth="3" />
-            <text x="50" y="46" textAnchor="middle" fontSize="16" fontWeight="900" fill="#FFFFFF">Rp</text>
-            <text x="50" y="64" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#60A5FA">10 M</text>
+          <g transform="translate(255, 70)">
+            <g className="animate-float-reverse">
+              <circle cx="50" cy="50" r="42" fill="#0F172A" stroke="#5170FF" strokeWidth="3" />
+              <text x="50" y="46" textAnchor="middle" fontSize="16" fontWeight="900" fill="#FFFFFF">Rp</text>
+              <text x="50" y="64" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#60A5FA">10 M</text>
+            </g>
           </g>
 
-          <g transform="translate(245, 185)" className="animate-float-slow">
-            <rect width="145" height="68" rx="18" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.5" />
-            <text x="14" y="24" fontSize="10" fontWeight="bold" fill="#64748B">Terkumpul (Raised)</text>
-            <text x="14" y="44" fontSize="13.5" fontWeight="900" fill="#0F172A">Rp 8.500.000.000</text>
-            <rect x="14" y="52" width="118" height="6" rx="3" fill="#E2E8F0" />
-            <rect x="14" y="52" width="102" height="6" rx="3" fill="#5170FF" />
+          <g transform="translate(245, 185)">
+            <g className="animate-float-slow">
+              <rect width="145" height="68" rx="18" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.5" />
+              <text x="14" y="24" fontSize="10" fontWeight="bold" fill="#64748B">Terkumpul (Raised)</text>
+              <text x="14" y="44" fontSize="13.5" fontWeight="900" fill="#0F172A">Rp 8.500.000.000</text>
+              <rect x="14" y="52" width="118" height="6" rx="3" fill="#E2E8F0" />
+              <rect x="14" y="52" width="102" height="6" rx="3" fill="#5170FF" />
+            </g>
           </g>
         </svg>
       </div>
@@ -512,31 +543,39 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
         <text x="230" y="159" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#BFDBFE">HUB</text>
 
         {/* Nodes */}
-        <g transform="translate(140, 110)" className="animate-float-slow">
-          <line x1="0" y1="0" x2="90" y2="40" stroke="#60A5FA" strokeWidth="2" strokeDasharray="3 3" />
-          <circle cx="0" cy="0" r="7" fill="#38BDF8" />
-          <rect x="-35" y="-28" width="70" height="20" rx="10" fill="#1E293B" stroke="#334155" />
-          <text x="0" y="-15" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#F8FAFC">DKI Jakarta</text>
+        <g transform="translate(140, 110)">
+          <g className="animate-float-slow">
+            <line x1="0" y1="0" x2="90" y2="40" stroke="#60A5FA" strokeWidth="2" strokeDasharray="3 3" />
+            <circle cx="0" cy="0" r="7" fill="#38BDF8" />
+            <rect x="-35" y="-28" width="70" height="20" rx="10" fill="#1E293B" stroke="#334155" />
+            <text x="0" y="-15" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#F8FAFC">DKI Jakarta</text>
+          </g>
         </g>
 
-        <g transform="translate(320, 170)" className="animate-float-reverse">
-          <line x1="0" y1="0" x2="-90" y2="-20" stroke="#60A5FA" strokeWidth="2" strokeDasharray="3 3" />
-          <circle cx="0" cy="0" r="7" fill="#5170FF" />
-          <rect x="-35" y="-28" width="70" height="20" rx="10" fill="#1E293B" stroke="#334155" />
-          <text x="0" y="-15" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#F8FAFC">Surabaya</text>
+        <g transform="translate(320, 170)">
+          <g className="animate-float-reverse">
+            <line x1="0" y1="0" x2="-90" y2="-20" stroke="#60A5FA" strokeWidth="2" strokeDasharray="3 3" />
+            <circle cx="0" cy="0" r="7" fill="#5170FF" />
+            <rect x="-35" y="-28" width="70" height="20" rx="10" fill="#1E293B" stroke="#334155" />
+            <text x="0" y="-15" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#F8FAFC">Surabaya</text>
+          </g>
         </g>
 
-        <g transform="translate(180, 220)" className="animate-float-slow">
-          <line x1="0" y1="0" x2="50" y2="-70" stroke="#818CF8" strokeWidth="2" strokeDasharray="3 3" />
-          <circle cx="0" cy="0" r="7" fill="#818CF8" />
-          <rect x="-30" y="-28" width="60" height="18" rx="9" fill="#1E293B" stroke="#334155" />
-          <text x="0" y="-16" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#F8FAFC">Bandung</text>
+        <g transform="translate(180, 220)">
+          <g className="animate-float-slow">
+            <line x1="0" y1="0" x2="50" y2="-70" stroke="#818CF8" strokeWidth="2" strokeDasharray="3 3" />
+            <circle cx="0" cy="0" r="7" fill="#818CF8" />
+            <rect x="-30" y="-28" width="60" height="18" rx="9" fill="#1E293B" stroke="#334155" />
+            <text x="0" y="-16" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#F8FAFC">Bandung</text>
+          </g>
         </g>
 
-        <g transform="translate(260, 30)" className="animate-float-slow">
-          <rect width="170" height="34" rx="17" fill="#1E293B" stroke="#5170FF" strokeWidth="1" />
-          <circle cx="16" cy="17" r="4" fill="#10B981" />
-          <text x="28" y="21" fontSize="10" fontWeight="bold" fill="#FFFFFF">2.400+ UKM Siap Kurasi</text>
+        <g transform="translate(260, 30)">
+          <g className="animate-float-slow">
+            <rect width="170" height="34" rx="17" fill="#1E293B" stroke="#5170FF" strokeWidth="1" />
+            <circle cx="16" cy="17" r="4" fill="#10B981" />
+            <text x="28" y="21" fontSize="10" fontWeight="bold" fill="#FFFFFF">2.400+ UKM Siap Kurasi</text>
+          </g>
         </g>
       </svg>
     </div>

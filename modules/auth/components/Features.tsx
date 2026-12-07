@@ -138,10 +138,10 @@ export default function Features() {
                     </div>
 
                     {/* 3D Visual Illustration Graphic */}
-                    <div className="pt-2 pb-1 flex justify-center">
+                    <div className="pt-4 pb-2 flex justify-center">
                       <Visual3DComposition
                         variant={feat.visual.type as "tracking" | "assessment" | "matchmaking"}
-                        className="w-full max-h-56"
+                        className="w-full"
                       />
                     </div>
 

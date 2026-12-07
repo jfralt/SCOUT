@@ -63,10 +63,10 @@ export default function CTASection() {
               </div>
             </div>
 
-            {/* Right Column: 3D Visual Artwork Spesifik CTA */}
+            {/* Right Column: Visual Ringkasan CTA */}
             <div className="lg:col-span-5 flex justify-center">
               <div className="w-full max-w-md flex flex-col items-center">
-                <Visual3DComposition variant="cta" className="w-full max-h-72" />
+                <Visual3DComposition variant="cta" className="w-full" />
                 <div className="mt-3 text-center">
                   <span className="text-[11px] font-semibold text-slate-500 bg-white/80 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-2xs">
                     Gratis • Tanpa Komitmen Awal • 100% Data Terenkripsi
