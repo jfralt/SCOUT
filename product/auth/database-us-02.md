@@ -19,6 +19,10 @@ Jawabannya: profil bisnis tiap pemilik UKM, yaitu bentuk badan hukum, sektor usa
 | rencana_penggunaan | string | Kategori rencana penggunaan dana |
 | penjelasan_penggunaan | string | Uraian rinci rencana penggunaan dana |
 | dokumen_pendukung_url | string | Path / URL dokumen pendukung (opsional) |
+| lokasi_bisnis | string | Alamat lokasi usaha (revisi 8 Des 2026) |
+| link_maps | string | Link Google Maps lokasi usaha, boleh kosong (revisi 8 Des 2026) |
+| foto_bisnis | string | Nama file foto bisnis dummy, boleh kosong (revisi 8 Des 2026) |
+| target_pasar | string | Segmen pelanggan yang dituju (revisi 8 Des 2026) |
 | status_draf | boolean | true jika simpan draf sementara |
 | platform_tujuan_id | uuid | Penyelenggara tujuan (platforms.id), boleh kosong, diisi lewat US-35 |
 | diperbarui_pada | Date | Waktu profil terakhir disimpan |

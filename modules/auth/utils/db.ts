@@ -135,6 +135,10 @@ export function getDatabase(): DatabaseSync {
       sektor TEXT NOT NULL,
       kebutuhan_dana REAL NOT NULL,
       kondisi_dokumen TEXT NOT NULL,
+      lokasi_bisnis TEXT DEFAULT '',
+      link_maps TEXT,
+      foto_bisnis TEXT,
+      target_pasar TEXT DEFAULT '',
       jenis_efek TEXT DEFAULT 'SAHAM',
       jangka_waktu_bulan INTEGER DEFAULT 12,
       tujuan_pendanaan TEXT DEFAULT 'Pengembangan Usaha',
@@ -154,6 +158,10 @@ export function getDatabase(): DatabaseSync {
     const bpInfo = db.prepare("PRAGMA table_info(business_profiles)").all() as Array<{ name: string }>;
     const bpCols = bpInfo.map((col) => col.name);
     const bpColumns: Record<string, string> = {
+      lokasi_bisnis: "TEXT DEFAULT ''",
+      link_maps: "TEXT",
+      foto_bisnis: "TEXT",
+      target_pasar: "TEXT DEFAULT ''",
       jenis_efek: "TEXT DEFAULT 'SAHAM'",
       jangka_waktu_bulan: "INTEGER DEFAULT 12",
       tujuan_pendanaan: "TEXT DEFAULT 'Pengembangan Usaha'",
@@ -1349,6 +1357,10 @@ export function saveBusinessProfile(
     sektor: string;
     kebutuhan_dana: number;
     kondisi_dokumen: string;
+    lokasi_bisnis?: string;
+    link_maps?: string | null;
+    foto_bisnis?: string | null;
+    target_pasar?: string;
     jenis_efek?: string;
     jangka_waktu_bulan?: number;
     tujuan_pendanaan?: string;
@@ -1371,6 +1383,10 @@ export function saveBusinessProfile(
         sektor = ?,
         kebutuhan_dana = ?,
         kondisi_dokumen = ?,
+        lokasi_bisnis = ?,
+        link_maps = ?,
+        foto_bisnis = ?,
+        target_pasar = ?,
         jenis_efek = ?,
         jangka_waktu_bulan = ?,
         tujuan_pendanaan = ?,
@@ -1388,6 +1404,10 @@ export function saveBusinessProfile(
       data.sektor || "",
       data.kebutuhan_dana || 0,
       data.kondisi_dokumen || "",
+      data.lokasi_bisnis || "",
+      data.link_maps || null,
+      data.foto_bisnis || null,
+      data.target_pasar || "",
       data.jenis_efek || "SAHAM",
       data.jangka_waktu_bulan || 12,
       data.tujuan_pendanaan || "Pengembangan Usaha",
@@ -1402,6 +1422,10 @@ export function saveBusinessProfile(
     return {
       ...existing,
       ...data,
+      lokasi_bisnis: data.lokasi_bisnis || "",
+      link_maps: data.link_maps || null,
+      foto_bisnis: data.foto_bisnis || null,
+      target_pasar: data.target_pasar || "",
       jenis_efek: data.jenis_efek || "SAHAM",
       jangka_waktu_bulan: data.jangka_waktu_bulan || 12,
       tujuan_pendanaan: data.tujuan_pendanaan || "Pengembangan Usaha",
@@ -1417,9 +1441,9 @@ export function saveBusinessProfile(
   const insert = db.prepare(`
     INSERT INTO business_profiles (
       id, user_id, nama_bisnis, badan_hukum, sektor, kebutuhan_dana,
-      kondisi_dokumen, jenis_efek, jangka_waktu_bulan, tujuan_pendanaan, rencana_penggunaan,
+      kondisi_dokumen, lokasi_bisnis, link_maps, foto_bisnis, target_pasar, jenis_efek, jangka_waktu_bulan, tujuan_pendanaan, rencana_penggunaan,
       penjelasan_penggunaan, dokumen_pendukung_url, status_draf, diperbarui_pada
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   insert.run(
@@ -1430,6 +1454,10 @@ export function saveBusinessProfile(
     data.sektor || "",
     data.kebutuhan_dana || 0,
     data.kondisi_dokumen || "",
+    data.lokasi_bisnis || "",
+    data.link_maps || null,
+    data.foto_bisnis || null,
+    data.target_pasar || "",
     data.jenis_efek || "SAHAM",
     data.jangka_waktu_bulan || 12,
     data.tujuan_pendanaan || "Pengembangan Usaha",
@@ -1448,6 +1476,10 @@ export function saveBusinessProfile(
     sektor: data.sektor || "",
     kebutuhan_dana: data.kebutuhan_dana || 0,
     kondisi_dokumen: data.kondisi_dokumen || "",
+    lokasi_bisnis: data.lokasi_bisnis || "",
+    link_maps: data.link_maps || null,
+    foto_bisnis: data.foto_bisnis || null,
+    target_pasar: data.target_pasar || "",
     jenis_efek: data.jenis_efek || "SAHAM",
     jangka_waktu_bulan: data.jangka_waktu_bulan || 12,
     tujuan_pendanaan: data.tujuan_pendanaan || "Pengembangan Usaha",

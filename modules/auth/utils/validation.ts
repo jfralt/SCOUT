@@ -73,6 +73,19 @@ export const businessProfileSchema = z.object({
   kondisi_dokumen: z
     .string()
     .min(1, "Kondisi dokumen wajib dipilih."),
+  // Revisi 8 Des 2026 (request client): lokasi maps, foto bisnis, target pasar.
+  lokasi_bisnis: z
+    .string()
+    .trim()
+    .min(1, "Lokasi bisnis wajib diisi.")
+    .min(2, "Lokasi bisnis minimal 2 karakter."),
+  link_maps: z.string().trim().optional(),
+  foto_bisnis: z.string().nullable().optional(),
+  target_pasar: z
+    .string()
+    .trim()
+    .min(1, "Target pasar wajib diisi.")
+    .min(2, "Target pasar minimal 2 karakter."),
   jenis_efek: z
     .string()
     .optional()

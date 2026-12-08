@@ -49,6 +49,14 @@ export interface BusinessProfileRecord {
   sektor: string;
   kebutuhan_dana: number;
   kondisi_dokumen: string;
+  /** Lokasi bisnis — revisi 8 Des 2026 (request client): alamat usaha. */
+  lokasi_bisnis?: string;
+  /** Link Google Maps — revisi 8 Des 2026: opsional, boleh kosong. */
+  link_maps?: string | null;
+  /** Foto bisnis — revisi 8 Des 2026: nama file dummy, opsional (pola sama seperti dokumen). */
+  foto_bisnis?: string | null;
+  /** Target pasar — revisi 8 Des 2026: segmen pelanggan yang dituju. */
+  target_pasar?: string;
   jenis_efek?: string;
   jangka_waktu_bulan: number;
   tujuan_pendanaan: string;

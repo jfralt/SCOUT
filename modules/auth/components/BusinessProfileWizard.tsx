@@ -21,6 +21,13 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
   const [badanHukum, setBadanHukum] = useState(initialData?.badan_hukum || "PT");
   const [sektor, setSektor] = useState(initialData?.sektor || "F&B / Kuliner");
   const [kondisiDokumen, setKondisiDokumen] = useState(initialData?.kondisi_dokumen || "Lengkap & Siap Audit");
+
+  // Step 1 Fields — revisi 8 Des 2026 (request client): lokasi maps, foto bisnis, target pasar
+  const [lokasiBisnis, setLokasiBisnis] = useState(initialData?.lokasi_bisnis || "");
+  const [linkMaps, setLinkMaps] = useState(initialData?.link_maps || "");
+  const [fotoBisnis, setFotoBisnis] = useState(initialData?.foto_bisnis || "");
+  const [fotoPreview, setFotoPreview] = useState<string | null>(null);
+  const [targetPasar, setTargetPasar] = useState(initialData?.target_pasar || "");
   
   // Step 2 Fields
   const [kebutuhanDanaDisplay, setKebutuhanDanaDisplay] = useState(
@@ -102,6 +109,12 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
     if (!kondisiDokumen.trim()) {
       errs.kondisi_dokumen = "Kondisi dokumen saat ini wajib dipilih.";
     }
+    if (!lokasiBisnis.trim() || lokasiBisnis.trim().length < 2) {
+      errs.lokasi_bisnis = "Lokasi bisnis wajib diisi (minimal 2 karakter).";
+    }
+    if (!targetPasar.trim() || targetPasar.trim().length < 2) {
+      errs.target_pasar = "Target pasar wajib diisi (minimal 2 karakter).";
+    }
     setClientErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -132,6 +145,13 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
   const hasSavedProfile = Boolean(initialData?.nama_bisnis && !initialData.status_draf);
   const [isEditingProfile, setIsEditingProfile] = useState(!hasSavedProfile);
   const savedDocumentCount = selectedDocumentSummary ? selectedDocumentSummary.split(",").map((item) => item.trim()).filter(Boolean).length : 0;
+
+  // Link "Buka di Google Maps": pakai link yang diisi user, atau pencarian dari alamat.
+  const mapsHref = linkMaps.trim().startsWith("http")
+    ? linkMaps.trim()
+    : lokasiBisnis.trim()
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasiBisnis.trim())}`
+      : "";
 
   const [state, formAction, isPending] = useActionState<ProfileActionResult | null, FormData>(
     saveBusinessProfileAction,
@@ -182,6 +202,9 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
               ["Badan Hukum", badanHukum],
               ["Sektor Industri", sektor],
               ["Kondisi Dokumen", kondisiDokumen],
+              ["Lokasi Bisnis", lokasiBisnis || "Belum diisi"],
+              ["Target Pasar", targetPasar || "Belum diisi"],
+              ["Foto Bisnis", fotoBisnis || "Belum ada foto"],
               ["Target Pendanaan", `Rp ${kebutuhanDanaDisplay}`],
               ["Instrumen", jenisEfek],
               ["Jangka Waktu", `${jangkaWaktu} Bulan`],
@@ -195,6 +218,14 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
               </div>
             ))}
           </div>
+
+          {mapsHref && (
+            <div className="mt-4">
+              <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#0D2063] transition hover:bg-slate-50">
+                Buka lokasi di Google Maps ↗
+              </a>
+            </div>
+          )}
 
           {penjelasanPenggunaan && (
             <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
@@ -267,6 +298,10 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
           <input type="hidden" name="badan_hukum" value={badanHukum} />
           <input type="hidden" name="sektor" value={sektor} />
           <input type="hidden" name="kondisi_dokumen" value={kondisiDokumen} />
+          <input type="hidden" name="lokasi_bisnis" value={lokasiBisnis} />
+          <input type="hidden" name="link_maps" value={linkMaps} />
+          <input type="hidden" name="foto_bisnis" value={fotoBisnis} />
+          <input type="hidden" name="target_pasar" value={targetPasar} />
           <input type="hidden" name="rencana_penggunaan" value={rencanaPenggunaan} />
           <input type="hidden" name="penjelasan_penggunaan" value={penjelasanPenggunaan} />
 
@@ -360,6 +395,99 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
                     <option value="Sebagian Tersedia (Butuh Perapian)">Sebagian Tersedia (Butuh Bantuan Perapian)</option>
                     <option value="Belum Ada / Baru Memulai">Belum Lengkap / Baru Memulai Persiapan</option>
                   </select>
+                </div>
+
+                {/* Lokasi Bisnis */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-2">
+                    Lokasi Bisnis (Alamat) *
+                  </label>
+                  <input
+                    type="text"
+                    value={lokasiBisnis}
+                    onChange={(e) => {
+                      setLokasiBisnis(e.target.value);
+                      clearFieldError("lokasi_bisnis");
+                    }}
+                    placeholder="Contoh: Jl. Merdeka No. 10, Bandung"
+                    className={`w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm focus:outline-none focus:border-[#5170FF] ${
+                      clientErrors.lokasi_bisnis || state?.errors?.lokasi_bisnis
+                        ? "border-rose-400 bg-rose-50/30"
+                        : "border-slate-300"
+                    }`}
+                  />
+                  {(clientErrors.lokasi_bisnis || state?.errors?.lokasi_bisnis) && (
+                    <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                      {clientErrors.lokasi_bisnis || state?.errors?.lokasi_bisnis?.[0]}
+                    </p>
+                  )}
+                </div>
+
+                {/* Link Google Maps */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-2">
+                    Link Google Maps <span className="font-normal text-slate-400">(opsional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={linkMaps}
+                    onChange={(e) => setLinkMaps(e.target.value)}
+                    placeholder="Contoh: https://maps.google.com/..."
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#5170FF]"
+                  />
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Tempel link Maps lokasi usaha. Kalau kosong, alamat di atas tetap bisa dibuka lewat pencarian Google Maps.
+                  </p>
+                </div>
+
+                {/* Target Pasar */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-2">
+                    Target Pasar *
+                  </label>
+                  <input
+                    type="text"
+                    value={targetPasar}
+                    onChange={(e) => {
+                      setTargetPasar(e.target.value);
+                      clearFieldError("target_pasar");
+                    }}
+                    placeholder="Contoh: Ibu rumah tangga di Jabodetabek"
+                    className={`w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm focus:outline-none focus:border-[#5170FF] ${
+                      clientErrors.target_pasar || state?.errors?.target_pasar
+                        ? "border-rose-400 bg-rose-50/30"
+                        : "border-slate-300"
+                    }`}
+                  />
+                  {(clientErrors.target_pasar || state?.errors?.target_pasar) && (
+                    <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                      {clientErrors.target_pasar || state?.errors?.target_pasar?.[0]}
+                    </p>
+                  )}
+                </div>
+
+                {/* Foto Bisnis */}
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-semibold text-slate-700 mb-2">
+                    Foto Bisnis <span className="font-normal text-slate-400">(opsional)</span>
+                  </label>
+                  <div className="flex items-center gap-4 rounded-xl border border-slate-300 bg-slate-50/60 p-3">
+                    {fotoPreview ? (
+                      <img src={fotoPreview} alt="Foto bisnis" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+                    ) : (
+                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-lg font-bold text-teal-800">
+                        {namaBisnis ? namaBisnis.trim().charAt(0).toUpperCase() : "S"}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-medium text-slate-700">{fotoBisnis || "Belum ada foto dipilih"}</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Foto tempat usaha / produk. Untuk demo, nama file hanya dicatat sebagai dummy.</p>
+                    </div>
+                    <label className="shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                      {fotoBisnis ? "Ganti Foto" : "Pilih Foto"}
+                      <input type="file" accept=".jpg,.jpeg,.png,.webp" className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; if (file) { setFotoBisnis(file.name); setFotoPreview(URL.createObjectURL(file)); } e.currentTarget.value = ""; }} />
+                    </label>
+                  </div>
                 </div>
               </div>
 
@@ -666,12 +794,20 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
               </div>
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs space-y-3">
                 <div className="flex justify-between gap-4"><span className="text-slate-500">Nama Bisnis</span><span className="font-semibold text-slate-900">{namaBisnis || "UKM Mitra"}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-slate-500">Lokasi Bisnis</span><span className="font-semibold text-slate-900">{lokasiBisnis || "Belum diisi"}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-slate-500">Target Pasar</span><span className="font-semibold text-slate-900">{targetPasar || "Belum diisi"}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-slate-500">Foto Bisnis</span><span className="font-semibold text-slate-900">{fotoBisnis || "Belum ada foto"}</span></div>
                 <div className="flex justify-between gap-4"><span className="text-slate-500">Target Dana</span><span className="font-bold text-[#5170FF]">Rp {kebutuhanDanaDisplay}</span></div>
                 <div className="flex justify-between gap-4"><span className="text-slate-500">Instrumen</span><span className="font-semibold text-slate-900">{jenisEfek}</span></div>
                 <div className="flex justify-between gap-4"><span className="text-slate-500">Jangka Waktu</span><span className="font-semibold text-slate-900">{jangkaWaktu} Bulan</span></div>
                 <div className="flex justify-between gap-4"><span className="text-slate-500">Dokumen Dipilih</span><span className="font-semibold text-slate-900">{Object.values(documentNames).filter(Boolean).length} dari {documentSlots.length}</span></div>
                 <p className="border-t border-slate-200 pt-3 leading-relaxed text-slate-500">{selectedDocumentSummary || "Belum ada dokumen dipilih. Anda tetap bisa mengirim pengajuan dummy atau kembali ke tahap dokumen."}</p>
               </div>
+              {mapsHref && (
+                <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-[#0D2063] underline underline-offset-4 hover:text-[#081545]">
+                  Buka lokasi di Google Maps ↗
+                </a>
+              )}
               <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
                 <button type="button" onClick={() => setCurrentStep(3)} className="px-6 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">← Kembali</button>
                 <div className="flex items-center gap-3">
@@ -710,6 +846,14 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
                 <div className="flex justify-between">
                   <span className="text-slate-500">Sektor Industri:</span>
                   <span className="font-semibold text-black">{sektor}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Lokasi Bisnis:</span>
+                  <span className="font-semibold text-black">{lokasiBisnis || "Belum diisi"}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Target Pasar:</span>
+                  <span className="font-semibold text-black">{targetPasar || "Belum diisi"}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Kebutuhan Dana:</span>
