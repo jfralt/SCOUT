@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { UserProfile, BusinessProfileRecord, MatchmakingPlatformResult } from "../types";
+import ScoutLoader from "./ScoutLoader";
 
 interface Props {
   user: UserProfile;
@@ -103,7 +104,7 @@ export default function MatchmakingView({
         {/* LAYAR W-KC.3: Memproses Kecocokan */}
         {isProfileComplete && isPremium && isProcessing && (
           <div className="bg-white rounded-3xl p-10 sm:p-14 border border-slate-200 shadow-sm text-center space-y-6 my-8">
-            <div className="w-16 h-16 rounded-full border-4 border-slate-100 border-t-[#5170FF] animate-spin mx-auto" />
+            <ScoutLoader size="md" className="justify-center" />
             <div className="space-y-2">
               <h2 className="text-xl font-bold text-slate-900">
                 Mencocokkan profil Anda dengan data penyelenggara...

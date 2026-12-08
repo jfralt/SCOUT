@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import { OtpVerificationForm, AuthLayout } from "@/modules/auth";
+import ScoutLoader from "@/modules/auth/components/ScoutLoader";
 
 export const metadata = {
   title: "Verifikasi Email OTP - SCOUT",
@@ -12,7 +13,7 @@ export default function VerifyOtpPage() {
       <Suspense
         fallback={
           <div className="w-full max-w-lg mx-auto bg-white rounded-3xl p-12 text-center text-slate-500">
-            <div className="animate-spin h-6 w-6 border-2 border-[#0D2063] border-t-transparent rounded-full mx-auto mb-4" />
+            <ScoutLoader size="md" className="justify-center mb-4" />
             <p className="text-sm">Memuat formulir verifikasi...</p>
           </div>
         }

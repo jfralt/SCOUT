@@ -3,6 +3,7 @@
 import React, { useState, useTransition, useRef } from "react";
 import { uploadDocumentAction, giveConsentAction } from "../actions";
 import { DocumentWithRequirement } from "../types";
+import ScoutLoader from "./ScoutLoader";
 
 interface DocumentModalProps {
   document: DocumentWithRequirement | null;
@@ -348,7 +349,7 @@ export default function DocumentModal({
               {/* Step Uploading: W-04.8 */}
               {step === "uploading" && (
                 <div className="py-8 text-center space-y-4">
-                  <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-slate-200 border-t-[#5170FF]" />
+                  <ScoutLoader size="md" className="justify-center" />
                   <div>
                     <h4 className="text-sm font-bold text-slate-900">
                       Mengunggah dokumen...

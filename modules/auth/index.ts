@@ -14,6 +14,7 @@ export { default as BusinessProfileWizard } from "./components/BusinessProfileWi
 // Dashboard & Document Tracking Components
 export { default as DashboardView } from "./components/DashboardView";
 export { default as DocumentModal } from "./components/DocumentModal";
+export { default as ScoutLoader } from "./components/ScoutLoader";
 
 // Matchmaking Components (US-05 / US-35)
 export { default as MatchmakingView } from "./components/MatchmakingView";

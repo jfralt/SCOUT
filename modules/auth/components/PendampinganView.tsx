@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { logoutAction, submitAssistanceRequestAction } from "../actions";
+import ScoutLoader from "./ScoutLoader";
 import { ASSISTANCE_NEED_OPTIONS } from "../utils/validation";
 import type {
   AssistancePageData,
@@ -576,7 +577,7 @@ export default function PendampinganView({ user, initialData }: PendampinganView
                       >
                         {isSubmitting ? (
                           <>
-                            <span className="inline-block w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                            <ScoutLoader variant="dots" tone="light" />
                             <span>Mengirim...</span>
                           </>
                         ) : (
