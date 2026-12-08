@@ -632,7 +632,7 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#5170FF] bg-white cursor-pointer"
                     >
                       <option value="SAHAM">Saham Ekuitas (Kepemilikan Saham UKM)</option>
-                      <option value="SUKUK">Sukuk Syariah (Akad Mudharabah / Musyarakah)</option>
+                      <option value="SUKUK">Sukuk (Akad Mudharabah / Musyarakah)</option>
                       <option value="OBLIGASI">Obligasi / Efek Utang Bagi Hasil</option>
                     </select>
                   </div>
