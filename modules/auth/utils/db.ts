@@ -1035,7 +1035,7 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
       kode_fitur: "F-06",
       nama_fitur: "AI Document Assessment (Penilaian dokumen terperinci)",
       tingkat_penuh: "PREMIUM",
-      versi_dasar_free: 0,
+      versi_dasar_free: 1,
       urutan: 3,
     },
     {
@@ -1063,28 +1063,12 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
       urutan: 6,
     },
     {
-      id: "fit-c1",
-      kode_fitur: "F-38-C1",
-      nama_fitur: "Persiapan, peninjauan & perbaikan oleh konsultan",
+      id: "fit-f38",
+      kode_fitur: "F-38",
+      nama_fitur: "Pendampingan konsultan profesional",
       tingkat_penuh: "CONSULTING",
       versi_dasar_free: 0,
       urutan: 7,
-    },
-    {
-      id: "fit-c2",
-      kode_fitur: "F-11",
-      nama_fitur: "Pendampingan onboarding (Assisted onboarding)",
-      tingkat_penuh: "CONSULTING",
-      versi_dasar_free: 0,
-      urutan: 8,
-    },
-    {
-      id: "fit-fs",
-      kode_fitur: "F-38-FS",
-      nama_fitur: "Pendampingan menyeluruh & koordinasi penyelenggara",
-      tingkat_penuh: "FULL_SERVICE",
-      versi_dasar_free: 0,
-      urutan: 9,
     },
   ];
 
@@ -1099,8 +1083,11 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
   `);
 
   // Bersihkan kode lama F-38-C2 jika sebelumnya pernah terseed sebelum diganti menjadi F-11
+  // Bersihkan juga tiga baris pendampingan lama (F-38-C1, F-11, F-38-FS) yang
+  // digabung jadi satu baris "Pendampingan konsultan profesional" (F-38) 8 Des 2026
   try {
     db.prepare("DELETE FROM fitur_tingkat WHERE kode_fitur = 'F-38-C2'").run();
+    db.prepare("DELETE FROM fitur_tingkat WHERE kode_fitur IN ('F-38-C1', 'F-11', 'F-38-FS')").run();
   } catch {}
 
   for (const f of defaultFeatures) {

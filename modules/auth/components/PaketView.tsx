@@ -15,8 +15,6 @@ import {
   TIER_ORDER,
   TIER_PRICING_MAP,
   formatTierDisplayName,
-  formatTargetDanaShort,
-  computeEstimatedCost,
 } from "../utils/packages";
 
 interface PaketViewProps {
@@ -445,32 +443,6 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
                     );
                   })}
 
-                  {/* Baris Perkiraan Biaya Indikatif (Simulasi) */}
-                  <tr className="border-t border-slate-200 bg-slate-50/40">
-                    <td className="px-6 py-5 sticky left-0 bg-slate-50/95 z-10">
-                      <div className="font-bold text-[#0D2063]">
-                        Perkiraan biaya untuk target {formatTargetDanaShort(targetDana)}
-                      </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">Indikatif, simulasi</div>
-                    </td>
-                    {packages.map((pkg) => {
-                      const est = computeEstimatedCost(pkg.kode, targetDana);
-                      const isCurrent = pkg.kode === currentTier;
-                      return (
-                        <td
-                          key={pkg.id}
-                          className={`px-5 py-5 text-center ${
-                            isCurrent ? "bg-blue-50/55" : ""
-                          }`}
-                        >
-                          <div className="font-extrabold text-[#0D2063] text-xs">{est.main}</div>
-                          {est.sub && (
-                            <div className="text-[11px] text-slate-500 mt-0.5">{est.sub}</div>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
                 </tbody>
               </table>
             </div>
@@ -483,7 +455,6 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
                 const isCurrent = pkg.kode === currentTier;
                 const isLower = pkgOrder < currentOrder;
                 const isHigher = pkgOrder > currentOrder;
-                const est = computeEstimatedCost(pkg.kode, targetDana);
 
                 return (
                   <div
@@ -543,11 +514,6 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
                         );
                       })}
                     </ul>
-
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <span className="text-slate-500">Perkiraan biaya (simulasi):</span>
-                      <span className="font-extrabold text-[#0D2063]">{est.main}</span>
-                    </div>
 
                     {isHigher && (
                       <button
