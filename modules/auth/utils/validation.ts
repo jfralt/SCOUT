@@ -79,7 +79,7 @@ export const businessProfileSchema = z.object({
     .trim()
     .min(1, "Lokasi bisnis wajib diisi.")
     .min(2, "Lokasi bisnis minimal 2 karakter."),
-  link_maps: z.string().trim().optional(),
+  link_maps: z.string().trim().nullable().optional(),
   foto_bisnis: z.string().nullable().optional(),
   target_pasar: z
     .string()
