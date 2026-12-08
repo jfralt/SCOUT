@@ -11,6 +11,7 @@ import {
   buildTemplatePdfBuffer,
   buildTemplatePreviewData,
 } from "@/modules/auth/utils/templates";
+import { getTemplateFile } from "@/modules/auth/utils/templateFiles";
 
 async function resolveEffectiveTier(userId: string): Promise<string> {
   const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
@@ -85,6 +86,22 @@ export async function GET(
   const mode = request.nextUrl.searchParams.get("mode");
   if (mode === "preview") {
     return NextResponse.json({ success: true, preview }, { status: 200 });
+  }
+
+  // Templat Excel asli dari client (8 Des 2026): sajikan file .xlsx apa adanya.
+  // Bila belum ada file Excel untuk requirement ini, fallback ke PDF hasil generate.
+  const xlsx = getTemplateFile(tpl.requirement_id);
+  if (xlsx) {
+    const bytes = Buffer.from(xlsx.base64, "base64");
+    return new NextResponse(new Uint8Array(bytes), {
+      status: 200,
+      headers: {
+        "Content-Type": xlsx.mimeType,
+        "Content-Disposition": `attachment; filename="${xlsx.fileName}"`,
+        "Cache-Control": "private, no-store, max-age=0",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
   }
 
   const pdfBuffer = buildTemplatePdfBuffer(preview);

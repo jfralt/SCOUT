@@ -25,8 +25,10 @@ interface PaketViewProps {
 const PAYMENT_METHODS = ["QRIS", "GoPay", "ShopeePay", "Transfer Bank"] as const;
 type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
-function computePaymentTotal(kode: ServiceTierCode, targetDana: number): number {
-  if (kode === "PREMIUM") return 3_000_000;
+type BillingCycle = "BULANAN" | "TAHUNAN";
+
+function computePaymentTotal(kode: ServiceTierCode, targetDana: number, cycle: BillingCycle = "TAHUNAN"): number {
+  if (kode === "PREMIUM") return cycle === "BULANAN" ? 299_000 : 3_000_000;
   if (kode === "CONSULTING") return Math.min(15_000_000, Math.max(7_500_000, Math.round(targetDana * 0.005)));
   if (kode === "FULL_SERVICE") return Math.min(45_000_000, Math.max(25_000_000, Math.round(targetDana * 0.015)));
   return 0;
@@ -67,6 +69,7 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
   const [successUpgradedPkg, setSuccessUpgradedPkg] = useState<PaketLayananRecord | null>(null);
   const [payStep, setPayStep] = useState<1 | 2 | 3 | 4>(1);
   const [payMethod, setPayMethod] = useState<PaymentMethod>("QRIS");
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>("TAHUNAN");
   const [pin, setPin] = useState("");
   const [simulateFail, setSimulateFail] = useState(false);
   const [payResult, setPayResult] = useState<"success" | "failed" | null>(null);
@@ -112,6 +115,7 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
     setHasConflict(false);
     setPayStep(1);
     setPayMethod("QRIS");
+    setBillingCycle("TAHUNAN");
     setPin("");
     setSimulateFail(false);
     setPayResult(null);
@@ -566,8 +570,26 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
             {payStep === 1 && (
               <div className="space-y-4">
                 <div className="rounded-xl bg-[#F4F7FC] border border-slate-200/70 px-4 py-3.5 text-xs text-slate-700 leading-relaxed">
-                  Total pembayaran simulasi: <strong className="text-[#0D2063]">{formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana))}</strong>. Paket belum aktif sebelum PIN berhasil.
+                  Total pembayaran simulasi: <strong className="text-[#0D2063]">{formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana, billingCycle))}</strong>{confirmTargetPkg.kode === "PREMIUM" && billingCycle === "BULANAN" ? " / bulan" : confirmTargetPkg.kode === "PREMIUM" ? " / tahun" : ""}. Paket belum aktif sebelum PIN berhasil.
                 </div>
+                {confirmTargetPkg.kode === "PREMIUM" ? (
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Periode Pembayaran</div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button type="button" onClick={() => setBillingCycle("BULANAN")} className={`rounded-xl border px-4 py-3 text-xs font-bold transition cursor-pointer ${billingCycle === "BULANAN" ? "border-[#5170FF] bg-blue-50 text-[#0D2063]" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300"}`}>
+                        Bulanan
+                        <span className="block mt-0.5 font-semibold">Rp299.000 / bulan</span>
+                      </button>
+                      <button type="button" onClick={() => setBillingCycle("TAHUNAN")} className={`rounded-xl border px-4 py-3 text-xs font-bold transition cursor-pointer ${billingCycle === "TAHUNAN" ? "border-[#5170FF] bg-blue-50 text-[#0D2063]" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300"}`}>
+                        Tahunan
+                        <span className="block mt-0.5 font-semibold">Rp3.000.000 / tahun</span>
+                        <span className="block mt-0.5 text-[10px] font-semibold text-emerald-600">Hemat Rp588.000</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-slate-500">Biaya satu kali sesuai target dana (bukan langganan bulanan).</p>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   {PAYMENT_METHODS.map((method) => (
                     <button key={method} type="button" onClick={() => setPayMethod(method)} className={`rounded-xl border px-4 py-3 text-xs font-bold transition cursor-pointer ${payMethod === method ? "border-[#5170FF] bg-blue-50 text-[#0D2063]" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300"}`}>
@@ -584,8 +606,9 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
                 <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-xs space-y-2">
                   <div className="flex justify-between gap-3"><span className="text-slate-500">Paket</span><strong className="text-[#0D2063]">{confirmTargetPkg.nama}</strong></div>
                   <div className="flex justify-between gap-3"><span className="text-slate-500">Metode</span><strong className="text-[#0D2063]">{payMethod}</strong></div>
+                  <div className="flex justify-between gap-3"><span className="text-slate-500">Periode</span><strong className="text-[#0D2063]">{confirmTargetPkg.kode === "PREMIUM" ? (billingCycle === "BULANAN" ? "Bulanan" : "Tahunan") : "Sekali bayar"}</strong></div>
                   <div className="flex justify-between gap-3"><span className="text-slate-500">Nomor referensi</span><strong className="text-[#0D2063]">{payReference}</strong></div>
-                  <div className="flex justify-between gap-3 border-t border-slate-200 pt-2"><span className="text-slate-500">Total</span><strong className="text-[#0D2063]">{formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana))}</strong></div>
+                  <div className="flex justify-between gap-3 border-t border-slate-200 pt-2"><span className="text-slate-500">Total</span><strong className="text-[#0D2063]">{formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana, billingCycle))}</strong></div>
                 </div>
                 <div className="space-y-2">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">FITUR YANG TERBUKA</div>
@@ -600,7 +623,7 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
               <div className="space-y-4">
                 <div className="text-center">
                   <div className="text-2xl font-black tracking-[0.5em] text-[#0D2063]">{pin.padEnd(6, "•")}</div>
-                  <p className="mt-1 text-[11px] text-slate-500">{pin.length}/6 digit · {payMethod} · {formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana))}</p>
+                  <p className="mt-1 text-[11px] text-slate-500">{pin.length}/6 digit · {payMethod} · {formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana, billingCycle))}</p>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   {["1", "2", "3", "4", "5", "6", "7", "8", "9", "reset", "0", "delete"].map((key) => (
@@ -626,7 +649,8 @@ export default function PaketView({ user, initialData }: PaketViewProps) {
                 <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-left text-xs space-y-2">
                   <div className="flex justify-between gap-3"><span className="text-slate-500">Nomor referensi</span><strong className="text-[#0D2063]">{payReference}</strong></div>
                   <div className="flex justify-between gap-3"><span className="text-slate-500">Metode</span><strong className="text-[#0D2063]">{payMethod}</strong></div>
-                  <div className="flex justify-between gap-3"><span className="text-slate-500">Total</span><strong className="text-[#0D2063]">{formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana))}</strong></div>
+                  <div className="flex justify-between gap-3"><span className="text-slate-500">Periode</span><strong className="text-[#0D2063]">{confirmTargetPkg.kode === "PREMIUM" ? (billingCycle === "BULANAN" ? "Bulanan" : "Tahunan") : "Sekali bayar"}</strong></div>
+                  <div className="flex justify-between gap-3"><span className="text-slate-500">Total</span><strong className="text-[#0D2063]">{formatRupiah(computePaymentTotal(confirmTargetPkg.kode, targetDana, billingCycle))}</strong></div>
                 </div>
               </div>
             )}

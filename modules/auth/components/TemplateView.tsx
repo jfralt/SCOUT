@@ -3,7 +3,13 @@
 import React from "react";
 import Link from "next/link";
 
-const TEMPLATES = [
+const TEMPLATES: {
+  id: string;
+  nama: string;
+  kategori: string;
+  requirementId?: string;
+  isi: string;
+}[] = [
   {
     id: "akta",
     nama: "Checklist Akta Pendirian & SK Kemenkumham",
@@ -20,24 +26,27 @@ const TEMPLATES = [
     id: "keuangan",
     nama: "Format Laporan Keuangan SAK EMKM",
     kategori: "Keuangan",
+    requirementId: "req-neraca-lr",
     isi: "FORMAT LAPORAN KEUANGAN (SAK EMKM)\n\n1. Laporan posisi keuangan (neraca)\n2. Laporan laba rugi\n3. Catatan atas laporan keuangan\n\nPeriode: 2 tahun terakhir. Sertakan rincian utang jangka pendek dan rekonsiliasi kas bank.",
   },
   {
     id: "dana",
     nama: "Format Rencana Penggunaan Dana SCF",
     kategori: "Prospektus",
+    requirementId: "req-rencana-dana",
     isi: "RENCANA PENGGUNAAN DANA\n\n1. Tujuan pendanaan\n2. Rincian penggunaan dana per pos\n3. Jadwal penggunaan dana\n4. Proyeksi dampak terhadap usaha",
   },
   {
     id: "prospektus",
     nama: "Kerangka Prospektus Ringkas",
     kategori: "Prospektus",
+    requirementId: "req-prospektus",
     isi: "KERANGKA PROSPEKTUS RINGKAS\n\n1. Profil usaha\n2. Struktur kepemilikan\n3. Rencana usaha dan strategi pemasaran\n4. Proyeksi keuangan\n5. Risiko usaha",
   },
 ];
 
 export default function TemplateView() {
-  const unduh = (t: (typeof TEMPLATES)[number]) => {
+  const unduhTxt = (t: (typeof TEMPLATES)[number]) => {
     const blob = new Blob([t.isi], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -45,6 +54,33 @@ export default function TemplateView() {
     a.download = `template-${t.id}.txt`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  // Kartu yang punya file Excel asli dari client: coba unduh Excel lewat API
+  // (tetap di balik gate PREMIUM); bila gagal/terkunci, fallback ke panduan teks.
+  const unduh = async (t: (typeof TEMPLATES)[number]) => {
+    if (!t.requirementId) {
+      unduhTxt(t);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/templates/${encodeURIComponent(t.requirementId)}`, {
+        method: "GET",
+        credentials: "same-origin",
+      });
+      if (!res.ok) throw new Error("locked");
+      const blob = await res.blob();
+      const cd = res.headers.get("Content-Disposition") || "";
+      const m = cd.match(/filename="?([^"]+)"?/);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = m?.[1] || `template-${t.id}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      unduhTxt(t);
+    }
   };
   return (
     <div className="min-h-screen bg-[#F0F4FA] text-slate-800 font-sans pb-20">
@@ -65,6 +101,9 @@ export default function TemplateView() {
               <p className="text-[10px] font-black uppercase tracking-wider text-[#5170FF]">{t.kategori}</p>
               <h2 className="mt-1 text-sm font-black text-slate-900">{t.nama}</h2>
               <button type="button" onClick={() => unduh(t)} className="mt-4 px-4 py-2 bg-[#5170FF] hover:bg-blue-600 text-white text-xs font-bold rounded-xl transition cursor-pointer">Unduh template</button>
+              {t.requirementId && (
+                <p className="mt-2 text-[11px] text-slate-400">Format Excel tersedia di paket PREMIUM — akun Free mengunduh panduan teks.</p>
+              )}
             </div>
           ))}
         </div>
