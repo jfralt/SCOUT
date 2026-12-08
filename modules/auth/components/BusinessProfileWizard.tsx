@@ -4,15 +4,17 @@ import React, { useState, useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { saveBusinessProfileAction } from "../actions";
 import KtpVerificationCard from "./KtpVerificationCard";
+import BiometricVerificationCard from "./BiometricVerificationCard";
 import { BusinessProfileRecord, DocumentWithRequirement, ProfileActionResult } from "../types";
 
 interface Props {
   initialData: BusinessProfileRecord | null;
   initialDocuments?: DocumentWithRequirement[];
   initialKtpVerified?: boolean;
+  initialBiometricVerified?: boolean;
 }
 
-export default function BusinessProfileWizard({ initialData, initialDocuments = [], initialKtpVerified = false }: Props) {
+export default function BusinessProfileWizard({ initialData, initialDocuments = [], initialKtpVerified = false, initialBiometricVerified = false }: Props) {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState<number>(1);
 
@@ -760,6 +762,7 @@ export default function BusinessProfileWizard({ initialData, initialDocuments = 
                 <p className="text-xs sm:text-sm text-slate-500 mt-1.5">Tahap 3 dari 4. Unggah dokumen seperti KTP, NIB, akta, laporan keuangan, rekening koran, dan prospektus. Untuk demo, nama file hanya dicatat sebagai dummy.</p>
               </div>
               <KtpVerificationCard initialVerified={initialKtpVerified} />
+              <BiometricVerificationCard initialVerified={initialBiometricVerified} />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {documentSlots.map((slot) => (
                   <div key={slot.key} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">

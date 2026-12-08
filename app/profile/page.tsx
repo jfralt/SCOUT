@@ -19,10 +19,11 @@ export default async function ProfilePage() {
   const dashboardData = await getMyDashboardDataAction();
   const cookieStore = await cookies();
   const initialKtpVerified = cookieStore.get("scout_ktp_dummy_verified")?.value === "1";
+  const initialBiometricVerified = cookieStore.get("scout_biometric_dummy_verified")?.value === "1";
 
   return (
     <AuthLayout>
-      <BusinessProfileWizard initialData={initialProfile} initialDocuments={dashboardData?.aggregatedDocs ?? []} initialKtpVerified={initialKtpVerified} />
+      <BusinessProfileWizard initialData={initialProfile} initialDocuments={dashboardData?.aggregatedDocs ?? []} initialKtpVerified={initialKtpVerified} initialBiometricVerified={initialBiometricVerified} />
     </AuthLayout>
   );
 }
