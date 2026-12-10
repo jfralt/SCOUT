@@ -1099,6 +1099,15 @@ export async function uploadDocumentAction(
 
   const requirementId = formData.get("requirementId")?.toString();
   const file = formData.get("file") as File | null;
+  // Jalur dummy (modal unggah): metadata file saja, tanpa byte isi file.
+  // Byte file 1-5 MB menabrak batas body Server Action (default 1 MB) dan
+  // payload function Vercel (~4,5 MB) padahal ketentuan menjanjikan 5 MB,
+  // dan isi file memang tidak disimpan di serverless.
+  const metaFileName = formData.get("fileName")?.toString().trim() || "";
+  const metaFileSize = Number(formData.get("fileSize") || 0);
+  const hasRealFile = Boolean(file && typeof file !== "string" && file.size > 0);
+  const fileName = hasRealFile ? (file as File).name : metaFileName;
+  const fileSize = hasRealFile ? (file as File).size : metaFileSize;
 
   if (!requirementId) {
     return {
@@ -1107,7 +1116,7 @@ export async function uploadDocumentAction(
     };
   }
 
-  if (!file || typeof file === "string" || file.size === 0) {
+  if (!fileName || !Number.isFinite(fileSize) || fileSize <= 0) {
     return {
       success: false,
       message: "Pilih file yang ingin diunggah terlebih dahulu.",
@@ -1115,7 +1124,6 @@ export async function uploadDocumentAction(
   }
 
   // US-04 AC4 & W-04.6: Validasi format (PDF, JPG, PNG) & ukuran maksimal 5 MB (5 * 1024 * 1024)
-  const fileName = file.name;
   const ext = path.extname(fileName).toLowerCase();
   const allowedExts = [".pdf", ".jpg", ".jpeg", ".png"];
 
@@ -1127,25 +1135,25 @@ export async function uploadDocumentAction(
   }
 
   const maxSizeBytes = 5 * 1024 * 1024; // 5 MB
-  if (file.size > maxSizeBytes) {
+  if (fileSize > maxSizeBytes) {
     return {
       success: false,
       message: "Ukuran file melebihi 5 MB. Pilih file yang lebih kecil.",
     };
   }
 
-  const ukuranKb = Math.round(file.size / 1024);
+  const ukuranKb = Math.round(fileSize / 1024);
 
   // Simpan metadata dokumen. Di Vercel filesystem bersifat read-only, jadi file dummy tidak wajib ditulis ke disk.
   try {
     const safeFileName = `${user.id}_${Date.now()}_${fileName.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
     let lokasiFile = `/uploads/dummy/${safeFileName}`;
     const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
-    if (!isServerless) {
+    if (!isServerless && hasRealFile) {
       try {
         const uploadDir = path.resolve(process.cwd(), "public", "uploads");
         if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-        const bytes = await file.arrayBuffer();
+        const bytes = await (file as File).arrayBuffer();
         fs.writeFileSync(path.join(uploadDir, safeFileName), Buffer.from(bytes));
         lokasiFile = `/uploads/${safeFileName}`;
       } catch {}

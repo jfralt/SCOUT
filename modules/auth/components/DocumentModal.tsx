@@ -89,7 +89,14 @@ export default function DocumentModal({
       try {
         const formData = new FormData();
         formData.append("requirementId", document.id);
-        formData.append("file", selectedFile);
+        // Demo dummy: yang dicatat hanya metadata file (nama + ukuran),
+        // sama seperti tahap dokumen wizard, KTP, dan foto bisnis. Isi file
+        // tidak disimpan server (filesystem Vercel read-only), dan mengirim
+        // byte file >1 MB menabrak batas body Server Action/Vercel sehingga
+        // unggahan 1-5 MB selalu gagal generik.
+        formData.append("fileName", selectedFile.name);
+        formData.append("fileSize", String(selectedFile.size));
+        formData.append("fileType", selectedFile.type);
 
         const result = await uploadDocumentAction(null, formData);
 
