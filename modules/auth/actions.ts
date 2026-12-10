@@ -25,8 +25,8 @@ import {
   getAggregatedUserDocuments,
   calculatePlatformMatchmaking,
   computeDashboardMetrics,
+  buildAssessmentResult,
   getLatestUserAssessment,
-  runAiDocumentAssessment,
   getUserDocuments,
 } from "./utils/db";
 import { setSessionCookie, clearSessionCookie, getSessionUser } from "./utils/session";
@@ -57,14 +57,50 @@ function generateSixDigitOtp(): string {
   return "000000";
 }
 
-async function readCookieUserIdForLogin(): Promise<string | null> {
+/**
+ * Model state demo SCOUT di serverless:
+ * SQLite di Vercel bersifat per-instance (salinan /tmp sendiri-sendiri), jadi
+ * state per-akun (profil, dokumen, tier, consent, flag penilaian) disimpan di
+ * cookie sebagai sumber kebenaran. Database instance hanya cache + data statis
+ * (persyaratan, platform, paket, template). Cookie scout_identity mengikat
+ * state tersebut ke email pemiliknya agar akun lain di browser yang sama
+ * tidak mewarisi dokumen/skor akun sebelumnya.
+ */
+const STATE_COOKIE_NAMES = ["scout_profile", "scout_docs", "scout_tier", "scout_consent", "scout_assessment"] as const;
+const STATE_COOKIE_OPTS = { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 } as const;
+
+async function readIdentityCookie(): Promise<{ user_id: string; email: string } | null> {
+  try {
+    const raw = (await cookies()).get("scout_identity")?.value;
+    if (!raw) return null;
+    const parsed = JSON.parse(decodeURIComponent(raw)) as { user_id?: string; email?: string };
+    return parsed?.user_id && parsed?.email ? { user_id: parsed.user_id, email: parsed.email.toLowerCase() } : null;
+  } catch { return null; }
+}
+
+async function writeIdentityCookie(userId: string, email: string): Promise<void> {
+  try {
+    (await cookies()).set("scout_identity", encodeURIComponent(JSON.stringify({ user_id: userId, email: email.toLowerCase() })), STATE_COOKIE_OPTS);
+  } catch {}
+}
+
+async function clearStateCookies(): Promise<void> {
+  try {
+    const cookieStore = await cookies();
+    for (const name of STATE_COOKIE_NAMES) cookieStore.delete(name);
+  } catch {}
+}
+
+async function readCookieUserIdForLogin(): Promise<{ userId: string; email: string | null } | null> {
+  const identity = await readIdentityCookie();
+  if (identity) return { userId: identity.user_id, email: identity.email };
   try {
     const cookieStore = await cookies();
     for (const name of ["scout_profile", "scout_docs", "scout_tier"]) {
       const raw = cookieStore.get(name)?.value;
       if (!raw) continue;
       const parsed = JSON.parse(decodeURIComponent(raw)) as { user_id?: string };
-      if (parsed?.user_id) return parsed.user_id;
+      if (parsed?.user_id) return { userId: parsed.user_id, email: null };
     }
   } catch {}
   return null;
@@ -96,6 +132,13 @@ export async function registerAction(
   }
 
   const { nama, email, password } = validationResult.data;
+  const cleanEmail = email.trim().toLowerCase();
+
+  // Akun baru di browser yang sama tidak boleh mewarisi state akun sebelumnya.
+  const identity = await readIdentityCookie();
+  if (identity && identity.email !== cleanEmail) {
+    await clearStateCookies();
+  }
 
   // AC2: Periksa apakah email sudah terdaftar
   const existingUser = findUserByEmail(email);
@@ -115,9 +158,14 @@ export async function registerAction(
   if (existingUser) {
     updateUserCredential(existingUser.id, email, passwordHash, nama);
     newUser = { ...existingUser, nama: nama.trim(), email: email.trim().toLowerCase(), password_hash: passwordHash };
+  } else if (identity && identity.email === cleanEmail) {
+    // Registrasi ulang email yang sama di instance lain: pakai id lama agar
+    // state cookie (profil/dokumen) tetap nyambung ke akun yang sama.
+    newUser = createUser(nama, email, passwordHash, identity.user_id);
   } else {
     newUser = createUser(nama, email, passwordHash);
   }
+  await writeIdentityCookie(newUser.id, newUser.email);
 
   // Alur OTP: Generate 6 digit OTP & simpan hash
   const rawOtp = generateSixDigitOtp();
@@ -201,6 +249,7 @@ export async function verifyOtpAction(
     email: user.email,
     email_terverifikasi: true,
   });
+  await writeIdentityCookie(user.id, user.email);
 
   return {
     success: true,
@@ -260,7 +309,16 @@ export async function loginAction(
   const { email, password } = validationResult.data;
   const cleanEmail = email.toLowerCase().trim();
   let user = findUserByEmail(cleanEmail) || findUserByEmail(email);
-  const cookieUserId = await readCookieUserIdForLogin();
+  const cookieIdentity = await readCookieUserIdForLogin();
+  // State cookie hanya boleh dipakai ulang oleh pemiliknya (email sama).
+  // Cookie lama tanpa email tetap diterima sekali agar akun existing tidak putus.
+  const cookieUserId =
+    cookieIdentity && (!cookieIdentity.email || cookieIdentity.email === cleanEmail)
+      ? cookieIdentity.userId
+      : null;
+  if (cookieIdentity?.email && cookieIdentity.email !== cleanEmail) {
+    await clearStateCookies();
+  }
   if (!user && cookieUserId) {
     user = findUserById(cookieUserId);
   }
@@ -298,10 +356,19 @@ export async function loginAction(
     email_terverifikasi: isVerified,
   });
 
+  await writeIdentityCookie(user.id, user.email);
+
   try {
-    const { getUserTier } = await import("./utils/db");
+    // Jangan turunkan tier cookie dari database instance yang mungkin kosong:
+    // ambil tier tertinggi antara cookie (sumber kebenaran) dan database.
+    const { getUserTier, getTierOrder, normalizeTierCode } = await import("./utils/db");
     const dbTier = getUserTier(user.id);
-    await writeTierCookie(user.id, dbTier);
+    const cookieTier = await readTierCookie(user.id);
+    const effectiveTier =
+      cookieTier && getTierOrder(cookieTier) > getTierOrder(dbTier)
+        ? normalizeTierCode(cookieTier)
+        : dbTier;
+    await writeTierCookie(user.id, effectiveTier);
   } catch {}
 
   return {
@@ -315,17 +382,15 @@ export async function loginAction(
 
 /**
  * Server Action: Keluar Akun / Logout (US-13)
- * Menghapus sesi dan seluruh cookie data pengguna, lalu mengarahkan ke halaman login.
+ * Hanya menghapus sesi. Cookie state (profil/dokumen/tier/consent) SENGAJA
+ * dipertahankan: di serverless cookie adalah satu-satunya penyimpanan state
+ * akun yang konsisten antar-instance, dan pembacanya selalu memeriksa
+ * user_id + email pemilik, jadi akun lain tidak bisa melihatnya. Menghapus
+ * cookie state saat logout adalah penyebab dokumen/skor "hilang" setelah
+ * login kembali.
  */
 export async function logoutAction(): Promise<void> {
   await clearSessionCookie();
-  try {
-    const cookieStore = await cookies();
-    cookieStore.delete("scout_profile");
-    cookieStore.delete("scout_consent");
-    cookieStore.delete("scout_docs");
-    cookieStore.delete("scout_tier");
-  } catch {}
   revalidatePath("/", "layout");
   redirect("/login?loggedOut=1");
 }
@@ -347,7 +412,16 @@ async function readProfileCookie(userId: string): Promise<BusinessProfileRecord 
 }
 
 async function getProfileWithCookie(userId: string): Promise<BusinessProfileRecord | null> {
-  try { return getBusinessProfileByUserId(userId) || (await readProfileCookie(userId)); } catch { return readProfileCookie(userId); }
+  const cookieProfile = await readProfileCookie(userId);
+  let dbProfile: BusinessProfileRecord | null = null;
+  try { dbProfile = getBusinessProfileByUserId(userId); } catch {}
+  if (!cookieProfile) return dbProfile;
+  if (!dbProfile) return cookieProfile;
+  // Cookie adalah sumber kebenaran; database instance bisa berisi versi lama.
+  // Ambil yang paling baru agar profil tidak berubah-ubah antar-instance.
+  const cookieTime = cookieProfile.diperbarui_pada || "";
+  const dbTime = dbProfile.diperbarui_pada || "";
+  return cookieTime >= dbTime ? cookieProfile : dbProfile;
 }
 
 async function writeProfileCookie(profile: BusinessProfileRecord): Promise<void> {
@@ -385,19 +459,48 @@ type StoredDocEntry = {
 };
 
 async function readDocsCookie(userId: string): Promise<Record<string, StoredDocEntry>> {
+  return (await readDocsCookieState(userId)).docs;
+}
+
+/**
+ * `present` membedakan "belum ada cookie dokumen" (pakai database instance
+ * sebagai fallback lama) dari "cookie ada" (cookie adalah daftar dokumen
+ * yang sebenarnya — dokumen yang hanya ada di database instance lain tidak
+ * boleh tiba-tiba muncul).
+ */
+async function readDocsCookieState(userId: string): Promise<{ present: boolean; docs: Record<string, StoredDocEntry> }> {
   try {
     const raw = (await cookies()).get("scout_docs")?.value;
-    if (!raw) return {};
+    if (!raw) return { present: false, docs: {} };
     const parsed = JSON.parse(decodeURIComponent(raw)) as { user_id?: string; docs?: Record<string, StoredDocEntry> };
-    return parsed?.user_id === userId && parsed.docs ? parsed.docs : {};
-  } catch { return {}; }
+    if (parsed?.user_id !== userId) return { present: false, docs: {} };
+    return { present: true, docs: parsed.docs || {} };
+  } catch { return { present: false, docs: {} }; }
 }
 
 async function writeDocsCookie(userId: string, entry: StoredDocEntry): Promise<void> {
   try {
-    const existing = await readDocsCookie(userId);
+    const state = await readDocsCookieState(userId);
+    let existing = state.docs;
+    if (!state.present) {
+      // Penulisan pertama: bawa dokumen lama dari database instance ini ke
+      // cookie agar tidak hilang saat cookie mulai jadi sumber kebenaran.
+      existing = {};
+      try {
+        for (const doc of getUserDocuments(userId)) {
+          existing[doc.requirement_id] = {
+            requirement_id: doc.requirement_id,
+            nama_file: doc.nama_file,
+            ukuran_kb: doc.ukuran_kb,
+            status: doc.status,
+            catatan: doc.catatan || "",
+            diperbarui_pada: doc.diperbarui_pada || doc.diunggah_pada || new Date().toISOString(),
+          };
+        }
+      } catch {}
+    }
     existing[entry.requirement_id] = entry;
-    (await cookies()).set("scout_docs", encodeURIComponent(JSON.stringify({ user_id: userId, docs: existing })), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
+    (await cookies()).set("scout_docs", encodeURIComponent(JSON.stringify({ user_id: userId, docs: existing })), STATE_COOKIE_OPTS);
   } catch {}
 }
 
@@ -458,16 +561,16 @@ async function writeTierCookie(userId: string, tier: string): Promise<void> {
 
 async function resolveEffectiveTier(userId: string): Promise<ServiceTierCode> {
   const { getUserTier, normalizeTierCode } = await import("./utils/db");
-  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
   const cookieTier = await readTierCookie(userId);
 
-  if (isServerless && cookieTier) {
+  // Cookie tier adalah sumber kebenaran (konsisten antar-instance).
+  if (cookieTier) {
     return normalizeTierCode(cookieTier);
   }
   try {
     return getUserTier(userId);
   } catch {
-    return normalizeTierCode(cookieTier || "FREE");
+    return "FREE";
   }
 }
 
@@ -500,24 +603,42 @@ function sanitizeAssessmentForTier(assessment: AssessmentResultData | null, isPr
       : null,
   };
 }
+/**
+ * Daftar dokumen efektif pengguna — satu-satunya sumber yang dipakai
+ * dashboard, checklist, penilaian AI, dan readiness score.
+ *
+ * Bila cookie dokumen ada, cookie adalah kebenaran: dokumen hanya yang
+ * tercatat di cookie, persis sama di instance mana pun. Dokumen yang hanya
+ * tersimpan di SQLite satu instance tidak dimunculkan (itu penyebab dokumen
+ * "tiba-tiba muncul/hilang"). Tanpa cookie (akun lama / dev lokal), pakai
+ * agregasi database seperti sebelumnya.
+ */
 async function syncDocsWithCookie(userId: string): Promise<DocumentWithRequirement[]> {
-  const cookieDocs = await readDocsCookie(userId);
-  for (const entry of Object.values(cookieDocs)) {
+  const { present, docs: cookieDocs } = await readDocsCookieState(userId);
+  if (!present) {
     try {
-      saveUserDocument(userId, entry.requirement_id, entry.nama_file, `/uploads/dummy/${entry.nama_file}`, entry.ukuran_kb, entry.status, entry.catatan);
+      const docs = getAggregatedUserDocuments(userId);
+      if (docs.length > 0) return docs;
     } catch {}
   }
-  try {
-    const docs = getAggregatedUserDocuments(userId);
-    if (docs.length > 0) return docs;
-  } catch {}
-  const { getAllDocumentRequirements } = await import("./utils/db");
+  const { getAllDocumentRequirements, getAllDocumentTemplates } = await import("./utils/db");
   const reqs = getAllDocumentRequirements();
+  const templateMap = new Map<string, { nama_file: string; diperbarui_pada: string }>();
+  try {
+    getAllDocumentTemplates().forEach((tpl) => templateMap.set(tpl.requirement_id, tpl));
+  } catch {}
   return reqs.map((req) => {
+    const tpl = templateMap.get(req.id);
+    const templateMeta = {
+      hasTemplate: Boolean(tpl),
+      templateFileName: tpl?.nama_file || null,
+      templateUpdatedAt: tpl?.diperbarui_pada || null,
+    };
     const c = cookieDocs[req.id];
     if (!c) {
       return {
         ...req,
+        ...templateMeta,
         uploaded: false,
         statusKurasi: "Belum Diunggah" as const,
         terakhirDiperbaharui: "-",
@@ -526,6 +647,7 @@ async function syncDocsWithCookie(userId: string): Promise<DocumentWithRequireme
     }
     return {
       ...req,
+      ...templateMeta,
       documentId: `doc-${req.id}`,
       uploaded: true,
       namaFile: c.nama_file,
@@ -535,6 +657,45 @@ async function syncDocsWithCookie(userId: string): Promise<DocumentWithRequireme
       catatanTindakan: c.catatan,
     };
   });
+}
+
+/**
+ * Flag "penilaian AI pernah dijalankan" disimpan di cookie agar konsisten
+ * antar-instance. Skornya sendiri selalu dihitung ulang deterministik dari
+ * profil + dokumen efektif, bukan dibaca dari baris assessments per-instance.
+ */
+async function readAssessmentFlag(userId: string): Promise<string | null> {
+  try {
+    const raw = (await cookies()).get("scout_assessment")?.value;
+    if (!raw) return null;
+    const parsed = JSON.parse(decodeURIComponent(raw)) as { user_id?: string; ran_at?: string };
+    return parsed?.user_id === userId && parsed.ran_at ? parsed.ran_at : null;
+  } catch { return null; }
+}
+
+async function writeAssessmentFlag(userId: string, ranAt: string): Promise<void> {
+  try {
+    (await cookies()).set("scout_assessment", encodeURIComponent(JSON.stringify({ user_id: userId, ran_at: ranAt })), STATE_COOKIE_OPTS);
+  } catch {}
+}
+
+async function hasRunAssessment(userId: string): Promise<boolean> {
+  if (await readAssessmentFlag(userId)) return true;
+  try { return Boolean(getLatestUserAssessment(userId)); } catch { return false; }
+}
+
+/** Timestamp deterministik dari state: perubahan terakhir profil/dokumen. */
+async function effectiveStateTimestamp(
+  userId: string,
+  profile: BusinessProfileRecord | null
+): Promise<string> {
+  const { docs } = await readDocsCookieState(userId);
+  const times = [
+    profile?.diperbarui_pada || "",
+    ...Object.values(docs).map((d) => d.diperbarui_pada || ""),
+    (await readAssessmentFlag(userId)) || "",
+  ].filter(Boolean).sort();
+  return times[times.length - 1] || new Date().toISOString();
 }
 
 /**
@@ -766,11 +927,9 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
 
   try {
     const {
-      getBusinessProfileByUserId,
       getPlatformById,
       calculatePlatformMatchmaking,
       getPlatformDocumentRequirements,
-      getUserDocuments,
       getAllDocumentTemplates,
       isAtLeastPremiumTier,
     } = await import("./utils/db");
@@ -779,7 +938,7 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
     const isPremium = isAtLeastPremiumTier(userTier);
 
     let profile = null;
-    try { profile = getBusinessProfileByUserId(user.id) || (await readProfileCookie(user.id)); } catch { profile = await readProfileCookie(user.id); }
+    try { profile = await getProfileWithCookie(user.id); } catch { profile = await readProfileCookie(user.id); }
     const isProfileComplete = Boolean(
       profile &&
       profile.badan_hukum &&
@@ -806,38 +965,27 @@ export async function getChecklistDokumenAction(specifiedPlatformId?: string): P
     const activePlatformId = specifiedPlatformId || profile?.platform_tujuan_id || (matchedPlatforms.length > 0 ? matchedPlatforms[0].id : "plat-bizhare");
     const platform = getPlatformById(activePlatformId) || null;
 
-    // Pastikan dokumen awal & cookie tersinkronisasi agar status kurasi & catatan tindakan tampil akurat
+    // Dokumen efektif dari cookie adalah satu-satunya sumber status unggahan;
+    // dokumen yang hanya ada di SQLite instance ini tidak dimunculkan.
     const syncedDocs = await syncDocsWithCookie(user.id);
     const syncedMap = new Map(syncedDocs.map((d) => [d.id, d]));
 
     const requirements = getPlatformDocumentRequirements(activePlatformId);
-    const userDocs = getUserDocuments(user.id);
-    const userDocMap = new Map(userDocs.map((d) => [d.requirement_id, d]));
     const templateMap = new Map(getAllDocumentTemplates().map((tpl) => [tpl.requirement_id, tpl]));
 
     const enrichedReqs: DocumentWithRequirement[] = requirements.map((req) => {
-      const doc = userDocMap.get(req.id);
       const synced = syncedMap.get(req.id);
       const tpl = templateMap.get(req.id);
 
-      let statusKurasi: "Lengkap & Valid" | "Perlu Revisi" | "Belum Diunggah" = synced?.statusKurasi || "Belum Diunggah";
-      if (doc) {
-        if (doc.status === "valid" || doc.status === "lengkap") {
-          statusKurasi = "Lengkap & Valid";
-        } else if (doc.status === "perlu_revisi") {
-          statusKurasi = "Perlu Revisi";
-        }
-      }
-
       return {
         ...req,
-        documentId: doc?.id || synced?.documentId,
-        uploaded: Boolean(doc || synced?.uploaded),
-        namaFile: doc?.nama_file || synced?.namaFile,
-        ukuranKb: doc?.ukuran_kb ?? synced?.ukuranKb,
-        statusKurasi,
-        terakhirDiperbaharui: doc?.diperbarui_pada || synced?.terakhirDiperbaharui,
-        catatanTindakan: doc?.catatan || synced?.catatanTindakan || undefined,
+        documentId: synced?.documentId,
+        uploaded: Boolean(synced?.uploaded),
+        namaFile: synced?.namaFile,
+        ukuranKb: synced?.ukuranKb,
+        statusKurasi: synced?.statusKurasi || "Belum Diunggah",
+        terakhirDiperbaharui: synced?.terakhirDiperbaharui,
+        catatanTindakan: synced?.catatanTindakan || undefined,
         hasTemplate: Boolean(tpl),
         templateFileName: tpl?.nama_file || null,
         templateUpdatedAt: tpl?.diperbarui_pada || null,
@@ -1060,13 +1208,32 @@ export async function updateDocumentStatusAction(
 
   const db = (await import("./utils/db")).getDatabase();
   const now = new Date().toISOString();
-  db.prepare(`
-    UPDATE documents 
-    SET status = ?, catatan = ?, diperbarui_pada = ? 
-    WHERE id = ? AND user_id = ?
-  `).run(newStatus, catatan || null, now, documentId, user.id);
+  try {
+    db.prepare(`
+      UPDATE documents
+      SET status = ?, catatan = ?, diperbarui_pada = ?
+      WHERE id = ? AND user_id = ?
+    `).run(newStatus, catatan || null, now, documentId, user.id);
+  } catch {}
+
+  // Cookie dokumen adalah sumber kebenaran: perbarui status di sana juga
+  // agar tidak berubah lagi saat request pindah instance.
+  const { present, docs } = await readDocsCookieState(user.id);
+  if (present) {
+    const requirementId = documentId.startsWith("doc-") ? documentId.slice(4) : documentId;
+    const entry = docs[requirementId];
+    if (entry) {
+      await writeDocsCookie(user.id, {
+        ...entry,
+        status: newStatus,
+        catatan: catatan || entry.catatan,
+        diperbarui_pada: now,
+      });
+    }
+  }
 
   revalidatePath("/dashboard");
+  revalidatePath("/checklist");
   return { success: true, message: "Status kurasi berhasil diperbarui." };
 }
 
@@ -1087,14 +1254,10 @@ export async function getMyDashboardDataAction(): Promise<{
     const profile = await getProfileWithCookie(user.id);
     const aggregatedDocs = await syncDocsWithCookie(user.id);
     const matchmaking = calculatePlatformMatchmaking(profile);
+    // Skor selalu dari rumus yang sama atas profil + dokumen efektif,
+    // identik dengan halaman penilaian dan readiness score.
     const metrics = computeDashboardMetrics(profile, aggregatedDocs, matchmaking);
-    let assessment = getLatestUserAssessment(user.id);
-    const latestDocTime = getUserDocuments(user.id).reduce((max, d) => (d.diperbarui_pada && d.diperbarui_pada > max ? d.diperbarui_pada : max), "");
-    if (assessment && latestDocTime && latestDocTime > assessment.selesaiPada) {
-      assessment = runAiDocumentAssessment(user.id);
-    }
-    metrics.hasAssessment = Boolean(assessment);
-    if (assessment) metrics.overallScore = assessment.skor;
+    metrics.hasAssessment = await hasRunAssessment(user.id);
     const tier = await getEffectiveTier(user.id);
     const isPremium = isPaidTier(tier);
     if (!isPremium) {
@@ -1315,7 +1478,6 @@ export async function getPaketPageDataAction(): Promise<PaketPageData> {
   const {
     getAllPaketLayanan,
     getAllFiturTingkat,
-    getBusinessProfileByUserId,
   } = await import("./utils/db");
 
   const packages = getAllPaketLayanan();
@@ -1334,7 +1496,7 @@ export async function getPaketPageDataAction(): Promise<PaketPageData> {
 
   let targetDana: number | null = null;
   try {
-    const profile = getBusinessProfileByUserId(user.id) || (await readProfileCookie(user.id));
+    const profile = await getProfileWithCookie(user.id);
     if (profile?.kebutuhan_dana && profile.kebutuhan_dana > 0) {
       targetDana = profile.kebutuhan_dana;
     }
@@ -1381,10 +1543,13 @@ export async function triggerAiAssessmentAction(): Promise<{
 
   let result: AssessmentResultData | null = null;
   try {
-    await syncDocsWithCookie(user.id);
-    result = runAiDocumentAssessment(user.id);
+    const profile = await getProfileWithCookie(user.id);
+    const aggregatedDocs = await syncDocsWithCookie(user.id);
+    const ranAt = new Date().toISOString();
+    result = buildAssessmentResult(user.id, profile, aggregatedDocs, ranAt);
+    await writeAssessmentFlag(user.id, ranAt);
   } catch (err) {
-    console.warn("Notice runAiDocumentAssessment gagal:", err);
+    console.warn("Notice penilaian AI gagal:", err);
     return { success: false, message: "Penilaian AI belum bisa dijalankan. Coba lagi sebentar." };
   }
 
@@ -1413,17 +1578,17 @@ export async function getMyAssessmentResultAction(): Promise<{
     return { hasAssessment: false, isPremium: false, assessment: null };
   }
 
-  const { getLatestUserAssessment, runAiDocumentAssessment, isAtLeastPremiumTier } = await import("./utils/db");
+  const { isAtLeastPremiumTier } = await import("./utils/db");
   const tier = await resolveEffectiveTier(user.id);
   const isPremium = isAtLeastPremiumTier(tier);
 
   let assessment: AssessmentResultData | null = null;
   try {
-    await syncDocsWithCookie(user.id);
-    assessment = getLatestUserAssessment(user.id);
-    const latestDocTime = getUserDocuments(user.id).reduce((max, d) => (d.diperbarui_pada && d.diperbarui_pada > max ? d.diperbarui_pada : max), "");
-    if (assessment && latestDocTime && latestDocTime > assessment.selesaiPada) {
-      assessment = runAiDocumentAssessment(user.id);
+    if (await hasRunAssessment(user.id)) {
+      const profile = await getProfileWithCookie(user.id);
+      const aggregatedDocs = await syncDocsWithCookie(user.id);
+      const timestamp = await effectiveStateTimestamp(user.id, profile);
+      assessment = buildAssessmentResult(user.id, profile, aggregatedDocs, timestamp);
     }
   } catch {
     assessment = null;
@@ -1446,7 +1611,6 @@ export async function getPendampinganPageDataAction(): Promise<AssistancePageDat
   const {
     isConsultingOrHigherTier,
     getAllPlatforms,
-    getBusinessProfileByUserId,
     getUserAssistanceRequests,
   } = await import("./utils/db");
 
@@ -1456,7 +1620,7 @@ export async function getPendampinganPageDataAction(): Promise<AssistancePageDat
   const platforms = getAllPlatforms(true);
   let profile: BusinessProfileRecord | null = null;
   try {
-    profile = getBusinessProfileByUserId(user.id) || (await readProfileCookie(user.id));
+    profile = await getProfileWithCookie(user.id);
   } catch {
     profile = await readProfileCookie(user.id);
   }

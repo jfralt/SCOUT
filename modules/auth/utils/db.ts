@@ -1854,6 +1854,81 @@ export function computeReadinessScore(
   return Math.max(0, Math.min(100, profileScore + docScore));
 }
 
+/**
+ * Bangun hasil penilaian AI secara deterministik dari profil + dokumen efektif.
+ * Fungsi murni: input sama selalu menghasilkan skor dan detail yang sama,
+ * di instance serverless mana pun. Dipakai dashboard, halaman penilaian,
+ * dan readiness score agar tidak ada lagi skor yang berubah sendiri.
+ */
+export function buildAssessmentResult(
+  userId: string,
+  profile: BusinessProfileRecord | null,
+  aggregatedDocs: DocumentWithRequirement[],
+  timestamp: string
+): AssessmentResultData {
+  const totalScore = computeReadinessScore(profile, aggregatedDocs);
+
+  const catScore = (docs: DocumentWithRequirement[]) => {
+    if (docs.length === 0) return 0;
+    const points = docs.reduce((sum, d) => sum + (d.statusKurasi === "Lengkap & Valid" ? 1 : d.statusKurasi === "Perlu Revisi" ? 0.4 : 0), 0);
+    return Math.round((points / docs.length) * 100);
+  };
+  const catDetail = (nama: string, docs: DocumentWithRequirement[]) => {
+    const skor = catScore(docs);
+    const uploaded = docs.filter((d) => d.uploaded).length;
+    const sesuai = skor >= 75;
+    return {
+      id: `detail-${nama.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      namaKategori: nama,
+      skorDokumen: skor,
+      statusDokumen: (sesuai ? "Sesuai" : "Perlu Diperbaiki") as "Sesuai" | "Perlu Diperbaiki",
+      temuan: sesuai
+        ? "Dokumen kategori ini sudah terunggah dan sesuai format awal."
+        : uploaded > 0
+          ? "Sebagian dokumen kategori ini sudah terunggah, sisanya masih perlu dilengkapi."
+          : "Dokumen kategori ini belum diunggah.",
+      saran: sesuai
+        ? "Pertahankan dokumen kategori ini tetap terkini."
+        : "Unggah dokumen kategori ini agar skor kesiapan naik.",
+    };
+  };
+  const profileComplete = Boolean(profile && profile.nama_bisnis && profile.badan_hukum && profile.sektor && profile.kebutuhan_dana > 0 && !profile.status_draf);
+  const details = [
+    {
+      id: "detail-profil-usaha",
+      namaKategori: "Profil Usaha",
+      skorDokumen: profileComplete ? 100 : profile ? 40 : 0,
+      statusDokumen: (profileComplete ? "Sesuai" : "Perlu Diperbaiki") as "Sesuai" | "Perlu Diperbaiki",
+      temuan: profileComplete ? "Profil usaha sudah lengkap." : "Profil usaha belum lengkap.",
+      saran: profileComplete ? "Pertahankan profil usaha terkini." : "Lengkapi profil usaha dan target pendanaan.",
+    },
+    catDetail("Legalitas Usaha", aggregatedDocs.filter((d) => d.kategori === "Legalitas")),
+    catDetail("Rencana Usaha", aggregatedDocs.filter((d) => d.kategori === "Prospektus" || d.nama.toLowerCase().includes("rencana") || d.nama.toLowerCase().includes("prospektus"))),
+    catDetail("Laporan Keuangan", aggregatedDocs.filter((d) => d.kategori === "Keuangan")),
+  ];
+  const revDoc = [...details].sort((a, b) => a.skorDokumen - b.skorDokumen).find((d) => d.statusDokumen === "Perlu Diperbaiki");
+
+  return {
+    id: `assessment-${userId}`,
+    userId,
+    platformId: profile?.platform_tujuan_id ?? null,
+    status: "selesai",
+    skor: totalScore,
+    kategori: totalScore >= 75 ? "Siap Mendaftar" : totalScore >= 50 ? "Butuh Perbaikan" : "Belum Siap",
+    statusTinjauan: "Siap Mendaftar",
+    dibuatPada: timestamp,
+    selesaiPada: timestamp,
+    details,
+    needsRevisionDoc: revDoc
+      ? {
+          namaKategori: revDoc.namaKategori,
+          keterangan: revDoc.temuan,
+          rekomendasiAi: revDoc.saran,
+        }
+      : null,
+  };
+}
+
 export function computeDashboardMetrics(
   profile: BusinessProfileRecord | null,
   aggregatedDocs: DocumentWithRequirement[],
