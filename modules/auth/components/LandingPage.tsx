@@ -9,11 +9,13 @@ import FAQ from "./FAQ";
 import ContactSection from "./ContactSection";
 import CTASection from "./CTASection";
 import MovingBackground from "./MovingBackground";
+import ReadinessScoreSection from "./ReadinessScoreSection";
 
 export default function LandingPage() {
   return (
     <div className="relative">
       <MovingBackground />
+      <ReadinessScoreSection />
       <Hero />
       <PricingSection />
       <CrowdfundingCategories />
