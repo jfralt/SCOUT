@@ -48,7 +48,18 @@ import {
   PaketPageData,
   AssistancePageData,
   AssistanceRequestRecord,
+  ScoutActivityEvent,
+  ScoutActivityType,
+  CertificateRecord,
+  CertificateEligibility,
+  TimelineStage,
+  AssessmentReportData,
 } from "./types";
+import {
+  buildAssessmentReport,
+  buildTimeline,
+  checkCertificateEligibility,
+} from "./utils/progress";
 
 /**
  * Helper untuk men-generate kode OTP 6-digit (Fixed Dummy: 000000)
@@ -66,7 +77,7 @@ function generateSixDigitOtp(): string {
  * state tersebut ke email pemiliknya agar akun lain di browser yang sama
  * tidak mewarisi dokumen/skor akun sebelumnya.
  */
-const STATE_COOKIE_NAMES = ["scout_profile", "scout_docs", "scout_tier", "scout_consent", "scout_assessment"] as const;
+const STATE_COOKIE_NAMES = ["scout_profile", "scout_docs", "scout_tier", "scout_consent", "scout_assessment", "scout_progress"] as const;
 const STATE_COOKIE_OPTS = { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 } as const;
 
 async function readIdentityCookie(): Promise<{ user_id: string; email: string } | null> {
@@ -684,6 +695,55 @@ async function hasRunAssessment(userId: string): Promise<boolean> {
   try { return Boolean(getLatestUserAssessment(userId)); } catch { return false; }
 }
 
+/**
+ * State progress US-39/40/41 di cookie scout_progress: event aktivitas
+ * bertanggal (timeline) + pengajuan sertifikat + salinan permintaan
+ * pendampingan. Sama seperti state lain, cookie adalah sumber kebenaran
+ * antar-instance serverless dan terikat user_id pemiliknya.
+ */
+type StoredProgress = {
+  user_id: string;
+  events: ScoutActivityEvent[];
+  certificate: CertificateRecord | null;
+  assistance: AssistanceRequestRecord[];
+};
+
+async function readProgress(userId: string): Promise<StoredProgress> {
+  const empty: StoredProgress = { user_id: userId, events: [], certificate: null, assistance: [] };
+  try {
+    const raw = (await cookies()).get("scout_progress")?.value;
+    if (!raw) return empty;
+    const parsed = JSON.parse(decodeURIComponent(raw)) as Partial<StoredProgress>;
+    if (parsed?.user_id !== userId) return empty;
+    return {
+      user_id: userId,
+      events: Array.isArray(parsed.events) ? parsed.events : [],
+      certificate: parsed.certificate || null,
+      assistance: Array.isArray(parsed.assistance) ? parsed.assistance : [],
+    };
+  } catch { return empty; }
+}
+
+async function writeProgress(progress: StoredProgress): Promise<void> {
+  try {
+    (await cookies()).set("scout_progress", encodeURIComponent(JSON.stringify(progress)), STATE_COOKIE_OPTS);
+  } catch {}
+}
+
+/** Catat event aktivitas bertanggal. Event tahap sekali-jalan tidak diduplikat. */
+async function recordActivity(
+  userId: string,
+  type: ScoutActivityType,
+  label: string,
+  at: string = new Date().toISOString()
+): Promise<void> {
+  const onceTypes: ScoutActivityType[] = ["penyelenggara_list_viewed", "matchmaking_viewed"];
+  const progress = await readProgress(userId);
+  if (onceTypes.includes(type) && progress.events.some((e) => e.type === type)) return;
+  progress.events = [...progress.events, { type, label, at }].slice(-60);
+  await writeProgress(progress);
+}
+
 /** Timestamp deterministik dari state: perubahan terakhir profil/dokumen. */
 async function effectiveStateTimestamp(
   userId: string,
@@ -722,14 +782,16 @@ async function syncWizardDocuments(userId: string, formData: FormData): Promise<
       try {
         saveUserDocument(userId, requirementId, fileName, `/uploads/dummy/${fileName}`, 1, "lengkap", "Dokumen dipilih dari tahap dokumen profil dan sedang dalam antrean kurasi.");
       } catch {}
+      const uploadedAt = new Date().toISOString();
       await writeDocsCookie(userId, {
         requirement_id: requirementId,
         nama_file: fileName,
         ukuran_kb: 1,
         status: "lengkap",
         catatan: "Dokumen dipilih dari tahap dokumen profil dan sedang dalam antrean kurasi.",
-        diperbarui_pada: new Date().toISOString(),
+        diperbarui_pada: uploadedAt,
       });
+      await recordActivity(userId, "document_uploaded", `Unggah berkas ${fileName}`, uploadedAt);
     }
   }
 }
@@ -1175,14 +1237,16 @@ export async function uploadDocumentAction(
       console.warn("Notice saveUserDocument fallback to cookie:", dbErr);
     }
 
+    const uploadedAt = new Date().toISOString();
     await writeDocsCookie(user.id, {
       requirement_id: requirementId,
       nama_file: fileName,
       ukuran_kb: ukuranKb,
       status: "lengkap",
       catatan: "Dokumen berhasil diunggah dan sedang dalam antrean kurasi.",
-      diperbarui_pada: new Date().toISOString(),
+      diperbarui_pada: uploadedAt,
     });
+    await recordActivity(user.id, "document_uploaded", `Unggah berkas ${fileName}`, uploadedAt);
 
     revalidatePath("/dashboard");
     revalidatePath("/checklist");
@@ -1392,6 +1456,11 @@ export async function selectPlatformAction(platformId: string): Promise<{ succes
   if (existingCookieProfile) {
     await writeProfileCookie({ ...existingCookieProfile, platform_tujuan_id: platformId, diperbarui_pada: new Date().toISOString() });
   }
+  try {
+    const { getPlatformById } = await import("./utils/db");
+    const plat = getPlatformById(platformId);
+    await recordActivity(user.id, "platform_selected", `Memilih ${plat?.nama || "penyelenggara"} sebagai tujuan penerbitan`);
+  } catch {}
 
   revalidatePath("/dashboard");
   revalidatePath("/matchmaking");
@@ -1556,6 +1625,7 @@ export async function triggerAiAssessmentAction(): Promise<{
     const ranAt = new Date().toISOString();
     result = buildAssessmentResult(user.id, profile, aggregatedDocs, ranAt);
     await writeAssessmentFlag(user.id, ranAt);
+    await recordActivity(user.id, "assessment_completed", `Penilaian AI selesai, skor ${result.skor}/100 (${result.kategori})`, ranAt);
   } catch (err) {
     console.warn("Notice penilaian AI gagal:", err);
     return { success: false, message: "Penilaian AI belum bisa dijalankan. Coba lagi sebentar." };
@@ -1639,7 +1709,14 @@ export async function getPendampinganPageDataAction(): Promise<AssistancePageDat
     pendingChecklistCount = syncedDocs.filter((d) => d.statusKurasi !== "Lengkap & Valid").length;
   } catch {}
 
-  const requests = isUnlocked ? getUserAssistanceRequests(user.id) : [];
+  const progress = await readProgress(user.id);
+  const dbRequests = isUnlocked ? getUserAssistanceRequests(user.id) : [];
+  const seenIds = new Set(dbRequests.map((r) => r.id));
+  const requests = isUnlocked
+    ? [...dbRequests, ...progress.assistance.filter((r) => !seenIds.has(r.id))].sort((a, b) =>
+        b.dibuat_pada.localeCompare(a.dibuat_pada)
+      )
+    : [];
   const defaultPlatformId =
     profile?.platform_tujuan_id && platforms.some((p) => p.id === profile?.platform_tujuan_id)
       ? profile.platform_tujuan_id
@@ -1737,6 +1814,17 @@ export async function submitAssistanceRequestAction(formData: FormData): Promise
       parsed.data.kebutuhan,
       parsed.data.catatan
     );
+    const progress = await readProgress(user.id);
+    progress.assistance = [saved, ...progress.assistance.filter((r) => r.id !== saved.id)].slice(0, 20);
+    progress.events = [
+      ...progress.events,
+      {
+        type: "assistance_requested" as const,
+        label: `Permintaan pendampingan ke ${targetPlatform.nama} dikirim`,
+        at: saved.dibuat_pada,
+      },
+    ].slice(-60);
+    await writeProgress(progress);
     revalidatePath("/pendampingan");
     revalidatePath("/dashboard");
     return {
@@ -1753,3 +1841,213 @@ export async function submitAssistanceRequestAction(formData: FormData): Promise
   }
 }
 
+
+// ==========================================
+// US-39 Report Penilaian AI, US-40 Sertifikat, US-41 Timeline
+// ==========================================
+
+/**
+ * Catat kunjungan tahap timeline dari client (halaman server tidak bisa
+ * menulis cookie). Hanya tipe kunjungan yang diterima dari client.
+ */
+export async function recordPageActivityAction(
+  type: "penyelenggara_list_viewed" | "matchmaking_viewed"
+): Promise<{ success: boolean }> {
+  const user = await getSessionUser();
+  if (!user) return { success: false };
+  const label =
+    type === "penyelenggara_list_viewed"
+      ? "Membuka daftar penyelenggara SCF"
+      : "Melihat hasil kecocokan penyelenggara";
+  await recordActivity(user.id, type, label);
+  return { success: true };
+}
+
+async function currentAssessment(userId: string): Promise<{
+  profile: BusinessProfileRecord | null;
+  docs: DocumentWithRequirement[];
+  hasAssessment: boolean;
+  assessment: AssessmentResultData | null;
+  isPremium: boolean;
+  tier: ServiceTierCode;
+}> {
+  const profile = await getProfileWithCookie(userId);
+  const docs = await syncDocsWithCookie(userId);
+  const has = await hasRunAssessment(userId);
+  const tier = await resolveEffectiveTier(userId);
+  let assessment: AssessmentResultData | null = null;
+  if (has) {
+    const timestamp = await effectiveStateTimestamp(userId, profile);
+    assessment = buildAssessmentResult(userId, profile, docs, timestamp);
+  }
+  return { profile, docs, hasAssessment: has, assessment, isPremium: isPaidTier(tier), tier };
+}
+
+/**
+ * US-39: Report detail penilaian AI. Rekomendasi rinci adalah fitur
+ * PREMIUM (F-32/F-39), jadi akun FREE tidak menerima isi report dari server.
+ */
+export async function getAssessmentReportAction(): Promise<{
+  hasAssessment: boolean;
+  isPremium: boolean;
+  report: AssessmentReportData | null;
+}> {
+  const user = await getSessionUser();
+  if (!user) return { hasAssessment: false, isPremium: false, report: null };
+  const { profile, docs, hasAssessment, assessment, isPremium } = await currentAssessment(user.id);
+  if (!hasAssessment || !assessment) return { hasAssessment: false, isPremium, report: null };
+  if (!isPremium) return { hasAssessment: true, isPremium: false, report: null };
+  return {
+    hasAssessment: true,
+    isPremium: true,
+    report: buildAssessmentReport({
+      pemilik: user.nama,
+      profile,
+      docs,
+      assessment,
+      dibuatPada: new Date().toISOString(),
+    }),
+  };
+}
+
+export async function getCertificatePageDataAction(): Promise<{
+  eligibility: CertificateEligibility;
+  certificate: CertificateRecord | null;
+  namaBisnis: string;
+} | null> {
+  const user = await getSessionUser();
+  if (!user) return null;
+  const { profile, docs, hasAssessment, assessment, isPremium } = await currentAssessment(user.id);
+  const progress = await readProgress(user.id);
+  return {
+    eligibility: checkCertificateEligibility({ isPremium, hasAssessment, assessment, docs, profile }),
+    certificate: progress.certificate,
+    namaBisnis: profile?.nama_bisnis || "",
+  };
+}
+
+/**
+ * US-40: Ajukan Sertifikat Kesiapan SCF. Syarat diperiksa ulang di server:
+ * paket PREMIUM+, profil lengkap, sudah discoring kategori Siap Mendaftar
+ * (skor >= 75), dan seluruh dokumen wajib lengkap & valid.
+ */
+export async function submitCertificateAction(): Promise<{
+  success: boolean;
+  message: string;
+  certificate?: CertificateRecord;
+  reasons?: CertificateEligibility["reasons"];
+}> {
+  const user = await getSessionUser();
+  if (!user) return { success: false, message: "Sesi Anda telah berakhir. Silakan masuk kembali." };
+  const progress = await readProgress(user.id);
+  if (progress.certificate) {
+    return {
+      success: true,
+      message: "Pengajuan sertifikat Anda sudah tercatat.",
+      certificate: progress.certificate,
+    };
+  }
+  const { profile, docs, hasAssessment, assessment, isPremium } = await currentAssessment(user.id);
+  const eligibility = checkCertificateEligibility({ isPremium, hasAssessment, assessment, docs, profile });
+  if (!eligibility.eligible || !assessment) {
+    return {
+      success: false,
+      message: "Pengajuan belum bisa dilakukan. Penuhi dulu syarat berikut:",
+      reasons: eligibility.reasons,
+    };
+  }
+  let platformTujuan: string | null = null;
+  if (profile?.platform_tujuan_id) {
+    try {
+      const { getPlatformById } = await import("./utils/db");
+      platformTujuan = getPlatformById(profile.platform_tujuan_id)?.nama || null;
+    } catch {}
+  }
+  const now = new Date();
+  const suffix = Math.random().toString(36).slice(2, 8).toUpperCase();
+  const certificate: CertificateRecord = {
+    nomor: `SCOUT-CERT-${now.getFullYear()}-${suffix}`,
+    status: "diajukan",
+    namaBisnis: profile?.nama_bisnis || user.nama,
+    skor: assessment.skor,
+    kategori: assessment.kategori,
+    diajukanPada: now.toISOString(),
+    diterbitkanPada: null,
+    platformTujuan,
+  };
+  progress.certificate = certificate;
+  progress.events = [
+    ...progress.events,
+    { type: "certificate_submitted" as const, label: `Pengajuan sertifikat ${certificate.nomor} dikirim`, at: certificate.diajukanPada },
+  ].slice(-60);
+  await writeProgress(progress);
+  revalidatePath("/sertifikat");
+  revalidatePath("/timeline");
+  return { success: true, message: "Pengajuan sertifikat berhasil dikirim.", certificate };
+}
+
+/**
+ * Verifikasi otomatis demo: diajukan -> diproses -> terbit.
+ * Dipanggil client halaman sertifikat; tiap tahap persisten di cookie.
+ */
+export async function advanceCertificateAction(): Promise<{
+  success: boolean;
+  certificate: CertificateRecord | null;
+}> {
+  const user = await getSessionUser();
+  if (!user) return { success: false, certificate: null };
+  const progress = await readProgress(user.id);
+  const cert = progress.certificate;
+  if (!cert) return { success: false, certificate: null };
+  if (cert.status === "terbit") return { success: true, certificate: cert };
+  if (cert.status === "diajukan") {
+    cert.status = "diproses";
+  } else {
+    cert.status = "terbit";
+    cert.diterbitkanPada = new Date().toISOString();
+    progress.events = [
+      ...progress.events,
+      { type: "certificate_issued" as const, label: `Sertifikat ${cert.nomor} terbit`, at: cert.diterbitkanPada },
+    ].slice(-60);
+  }
+  progress.certificate = cert;
+  await writeProgress(progress);
+  revalidatePath("/sertifikat");
+  revalidatePath("/timeline");
+  return { success: true, certificate: cert };
+}
+
+/** US-41: Timeline progress UKM mulai dari checklist dokumen. */
+export async function getTimelineAction(): Promise<{ stages: TimelineStage[] } | null> {
+  const user = await getSessionUser();
+  if (!user) return null;
+  const { profile, docs, hasAssessment, assessment, isPremium } = await currentAssessment(user.id);
+  const progress = await readProgress(user.id);
+  const { docs: cookieDocs } = await readDocsCookieState(user.id);
+  const docUploadedAt: Record<string, string> = {};
+  for (const [reqId, entry] of Object.entries(cookieDocs)) {
+    if (entry.diperbarui_pada) docUploadedAt[reqId] = entry.diperbarui_pada;
+  }
+  const eligibility = checkCertificateEligibility({ isPremium, hasAssessment, assessment, docs, profile });
+  let assistanceRequests: Array<{ platform_nama?: string; dibuat_pada: string; status: string }> =
+    progress.assistance;
+  if (assistanceRequests.length === 0) {
+    try {
+      const { getUserAssistanceRequests } = await import("./utils/db");
+      assistanceRequests = getUserAssistanceRequests(user.id);
+    } catch {}
+  }
+  return {
+    stages: buildTimeline({
+      docs,
+      docUploadedAt,
+      hasAssessment,
+      assessmentAt: await readAssessmentFlag(user.id),
+      events: progress.events,
+      platformTujuanId: profile?.platform_tujuan_id || null,
+      assistanceRequests,
+      certificate: progress.certificate,
+      certificateEligible: eligibility.eligible,
+    }),
+  };
+}

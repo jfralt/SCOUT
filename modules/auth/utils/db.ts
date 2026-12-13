@@ -1070,6 +1070,30 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
       versi_dasar_free: 0,
       urutan: 7,
     },
+    {
+      id: "fit-f39",
+      kode_fitur: "F-39",
+      nama_fitur: "Report detail penilaian AI (bisa diunduh)",
+      tingkat_penuh: "PREMIUM",
+      versi_dasar_free: 0,
+      urutan: 8,
+    },
+    {
+      id: "fit-f40",
+      kode_fitur: "F-40",
+      nama_fitur: "Pengajuan Sertifikat Kesiapan SCF",
+      tingkat_penuh: "PREMIUM",
+      versi_dasar_free: 0,
+      urutan: 9,
+    },
+    {
+      id: "fit-f41",
+      kode_fitur: "F-41",
+      nama_fitur: "Timeline progress UKM bertanggal",
+      tingkat_penuh: "FREE",
+      versi_dasar_free: 1,
+      urutan: 10,
+    },
   ];
 
   const upsertFeature = db.prepare(`

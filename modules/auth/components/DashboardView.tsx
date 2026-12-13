@@ -203,6 +203,8 @@ export default function DashboardView({
                 <Link href="/matchmaking" className="flex items-center justify-between rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>◇</span>Kecocokan SCF</span>{!isPremium && <span>🔒</span>}</Link>
                 <Link href="/profile" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>◎</span>Profil & Akun</Link>
                 <Link href="/pendampingan" className="flex items-center justify-between rounded-2xl px-4 py-3 text-slate-600 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>♡</span>Pendampingan</span>{isConsulting ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">Aktif</span> : <span>🔒</span>}</Link>
+                <Link href="/timeline" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>◷</span>Timeline Progress</Link>
+                <Link href="/sertifikat" className="flex items-center justify-between rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span className="flex items-center gap-3"><span>✦</span>Sertifikat Kesiapan</span>{!isPremium && <span>🔒</span>}</Link>
                 <Link href="/paket" className="flex items-center gap-3 rounded-2xl px-4 py-3 transition hover:bg-white hover:text-[#0D2063]"><span>▣</span>Paket Layanan</Link>
               </nav>
               <div className="rounded-3xl border border-blue-100 bg-blue-50 p-5 text-center">

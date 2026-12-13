@@ -2,6 +2,7 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/modules/auth/utils/session";
 import { getMyMatchmakingAction, MatchmakingView } from "@/modules/auth";
+import RecordActivity from "@/modules/auth/components/RecordActivity";
 
 export const metadata = {
   title: "Kecocokan Penyelenggara SCF - SCOUT",
@@ -20,6 +21,8 @@ export default async function MatchmakingPage() {
   }
 
   return (
+    <>
+    {result.isPremium && <RecordActivity type="matchmaking_viewed" />}
     <MatchmakingView
       user={user}
       isProfileComplete={result.isProfileComplete}
@@ -27,5 +30,6 @@ export default async function MatchmakingPage() {
       profile={result.profile}
       matchmaking={result.matchmaking}
     />
+    </>
   );
 }

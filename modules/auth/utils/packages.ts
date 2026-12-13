@@ -130,6 +130,24 @@ export const SCOUT_FEATURE_MATRIX: ScoutFeatureMatrixItem[] = [
     tingkatPenuh: "CONSULTING",
     versiDasarFree: false,
   },
+  {
+    kodeFitur: "F-39",
+    namaFitur: "Report detail penilaian AI (bisa diunduh)",
+    tingkatPenuh: "PREMIUM",
+    versiDasarFree: false,
+  },
+  {
+    kodeFitur: "F-40",
+    namaFitur: "Pengajuan Sertifikat Kesiapan SCF",
+    tingkatPenuh: "PREMIUM",
+    versiDasarFree: false,
+  },
+  {
+    kodeFitur: "F-41",
+    namaFitur: "Timeline progress UKM bertanggal",
+    tingkatPenuh: "FREE",
+    versiDasarFree: true,
+  },
 ];
 
 export function formatTierDisplayName(kode: ServiceTierCode): string {

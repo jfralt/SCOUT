@@ -352,3 +352,87 @@ export interface AssessmentResultData {
     rekomendasiAi: string;
   } | null;
 }
+
+// ==========================================
+// Report Penilaian AI, Sertifikat, Timeline (US-39/40/41)
+// ==========================================
+
+export type ScoutActivityType =
+  | "document_uploaded"
+  | "assessment_completed"
+  | "penyelenggara_list_viewed"
+  | "matchmaking_viewed"
+  | "platform_selected"
+  | "assistance_requested"
+  | "certificate_submitted"
+  | "certificate_issued"
+  | "report_generated";
+
+export interface ScoutActivityEvent {
+  type: ScoutActivityType;
+  at: string; // ISO timestamp kejadian sebenarnya
+  label: string;
+}
+
+export type CertificateStatus = "diajukan" | "diproses" | "terbit";
+
+export interface CertificateRecord {
+  nomor: string;
+  status: CertificateStatus;
+  namaBisnis: string;
+  skor: number;
+  kategori: string;
+  diajukanPada: string;
+  diterbitkanPada: string | null;
+  platformTujuan: string | null;
+}
+
+export interface CertificateEligibility {
+  eligible: boolean;
+  isPremium: boolean;
+  hasAssessment: boolean;
+  skor: number;
+  kategori: string;
+  dokumenWajibLengkap: number;
+  dokumenWajibTotal: number;
+  reasons: Array<{ text: string; href: string; cta: string }>;
+}
+
+export interface TimelineStageEvent {
+  label: string;
+  at: string | null; // null = data lama tanpa timestamp, jangan mengarang tanggal
+}
+
+export interface TimelineStage {
+  id: string;
+  judul: string;
+  deskripsi: string;
+  status: "selesai" | "berjalan" | "belum";
+  tanggal: string | null;
+  events: TimelineStageEvent[];
+  href: string;
+  cta: string;
+}
+
+export interface AssessmentReportData {
+  namaBisnis: string;
+  pemilik: string;
+  sektor: string;
+  badanHukum: string;
+  targetDana: number;
+  skor: number;
+  kategori: string;
+  penjelasanSkor: string;
+  aspek: AssessmentResultData["details"];
+  dokumen: Array<{
+    nama: string;
+    kategori: string;
+    wajib: boolean;
+    status: string;
+    namaFile: string | null;
+    catatan: string;
+  }>;
+  kekurangan: string[];
+  langkah: Array<{ judul: string; detail: string }>;
+  dibuatPada: string;
+}
