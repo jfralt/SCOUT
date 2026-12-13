@@ -95,6 +95,8 @@ export const config = {
     "/paket/:path*",
     "/pendampingan/:path*",
     "/template/:path*",
+    "/sertifikat/:path*",
+    "/timeline/:path*",
     "/api/templates/:path*",
   ],
 };
