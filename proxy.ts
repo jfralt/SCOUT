@@ -12,6 +12,8 @@ const PROTECTED_PAGE_PREFIXES = [
   "/paket",
   "/pendampingan",
   "/template",
+  "/sertifikat",
+  "/timeline",
 ];
 
 function isProtectedPage(pathname: string): boolean {
