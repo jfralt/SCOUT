@@ -17,13 +17,13 @@ export default function Visual3DComposition({ variant = "hero", className = "" }
   // 1. HERO VARIANT (Persis Desain Referensi Pengguna: Kluster Kapsul 3D + Floating Device + Lencana Regulasi)
   if (variant === "hero") {
     return (
-      <div className={`relative flex items-center justify-center select-none ${className}`}>
+      <div className={`relative w-full flex items-center justify-center select-none ${className}`}>
         {/* Glow backdrop lembut */}
         <div className="absolute -inset-4 bg-gradient-to-tr from-[#5170FF]/25 via-blue-400/10 to-indigo-600/20 rounded-full blur-3xl -z-10" />
 
         <svg
-          viewBox="0 0 460 400"
-          className="w-full max-w-[460px] h-auto drop-shadow-2xl animate-float-slow"
+          viewBox="10 46 446 340"
+          className="w-full max-w-[520px] lg:max-w-none lg:scale-[1.08] origin-center h-auto drop-shadow-2xl animate-float-slow"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
