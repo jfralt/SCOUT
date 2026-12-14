@@ -40,6 +40,7 @@ export default function Chatbot() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [providerLabel, setProviderLabel] = useState<string>("Panduan SCF & Layanan");
   const [quickQuestions, setQuickQuestions] = useState<string[]>(DEFAULT_QUICK_QUESTIONS);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const listEndRef = useRef<HTMLDivElement | null>(null);
@@ -80,10 +81,15 @@ export default function Chatbot() {
       const data = (await res.json()) as {
         success?: boolean;
         reply?: string;
+        providerLabel?: string;
         suggestedLinks?: ChatLink[];
         followUpQuestions?: string[];
         message?: string;
       };
+
+      if (data.providerLabel) {
+        setProviderLabel(data.providerLabel);
+      }
 
       const replyText =
         data.reply ||
@@ -138,7 +144,7 @@ export default function Chatbot() {
                 <p className="text-sm font-extrabold truncate">AI Customer Service SCOUT</p>
                 <p className="text-[11px] text-blue-100 flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>Online · Panduan SCF &amp; Layanan</span>
+                  <span className="truncate">Online · {providerLabel}</span>
                 </p>
               </div>
             </div>

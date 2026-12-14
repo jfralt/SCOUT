@@ -43,6 +43,7 @@ export default function CustomerServiceView({ user }: { user: UserProfile }) {
   ]);
   const [draft, setDraft] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [providerLabel, setProviderLabel] = useState<string>("siap membantu");
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -85,9 +86,14 @@ export default function CustomerServiceView({ user }: { user: UserProfile }) {
       });
       const data = (await res.json()) as {
         reply?: string;
+        providerLabel?: string;
         suggestedLinks?: ChatLink[];
         followUpQuestions?: string[];
       };
+
+      if (data.providerLabel) {
+        setProviderLabel(data.providerLabel);
+      }
 
       setMessages((prev) => [
         ...prev,
@@ -143,7 +149,7 @@ export default function CustomerServiceView({ user }: { user: UserProfile }) {
               </div>
               <div>
                 <h1 className="text-base font-black text-[#0D2063]">AI Customer Service SCOUT</h1>
-                <p className="text-xs text-emerald-600 font-semibold">Online · siap membantu</p>
+                <p className="text-xs text-emerald-600 font-semibold">Online · {providerLabel}</p>
               </div>
             </div>
             <Link

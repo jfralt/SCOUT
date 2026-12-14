@@ -15,14 +15,15 @@ export interface AiCsReplyResult {
   reply: string;
   suggestedLinks: AiCsSuggestedLink[];
   followUpQuestions: string[];
-  mode: "gemini" | "knowledge-engine";
+  mode: "gemini" | "openai" | "groq" | "openrouter" | "knowledge-engine";
+  providerLabel: string;
 }
 
 interface KnowledgeTopic {
   id: string;
   keywords: string[];
   weight: number;
-  buildReply: (q: string, userName?: string, tierLabel?: string) => Omit<AiCsReplyResult, "mode">;
+  buildReply: (q: string, userName?: string, tierLabel?: string) => Omit<AiCsReplyResult, "mode" | "providerLabel">;
 }
 
 const OJK_OPERATORS_SUMMARY =
@@ -304,6 +305,7 @@ export function generateLocalAiCsReply(
     return {
       ...bestTopic.buildReply(question, context?.userName, tierLabel),
       mode: "knowledge-engine",
+      providerLabel: "SCOUT Knowledge Engine",
     };
   }
 
@@ -321,6 +323,7 @@ export function generateLocalAiCsReply(
       "Dokumen apa yang perlu disiapkan untuk SCF?",
     ],
     mode: "knowledge-engine",
+    providerLabel: "SCOUT Knowledge Engine",
   };
 }
 
@@ -344,10 +347,108 @@ function buildGeminiSystemPrompt(userName?: string, tierLabel?: string): string 
   ].join("\n");
 }
 
+async function callOpenAiCompatibleProvider(params: {
+  url: string;
+  apiKey: string;
+  model: string;
+  systemPrompt: string;
+  history: AiCsHistoryMessage[];
+  question: string;
+  extraHeaders?: Record<string, string>;
+}): Promise<string | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 9000);
+  try {
+    const messages = [
+      { role: "system", content: params.systemPrompt },
+      ...params.history.slice(-8).map((m) => ({
+        role: m.from === "user" ? "user" : "assistant",
+        content: m.text,
+      })),
+      { role: "user", content: params.question },
+    ];
+
+    const response = await fetch(params.url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${params.apiKey}`,
+        ...(params.extraHeaders || {}),
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: params.model,
+        messages,
+        temperature: 0.4,
+        max_tokens: 500,
+      }),
+    });
+
+    if (!response.ok) return null;
+    const payload = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    return payload.choices?.[0]?.message?.content?.trim() || null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function callGeminiProvider(params: {
+  apiKey: string;
+  model: string;
+  systemPrompt: string;
+  history: AiCsHistoryMessage[];
+  question: string;
+}): Promise<string | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 9000);
+  try {
+    const contents = [
+      ...params.history.slice(-8).map((m) => ({
+        role: m.from === "user" ? "user" : "model",
+        parts: [{ text: m.text }],
+      })),
+      { role: "user", parts: [{ text: params.question }] },
+    ];
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent?key=${encodeURIComponent(params.apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: params.systemPrompt }],
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.4,
+            maxOutputTokens: 500,
+          },
+        }),
+      }
+    );
+
+    if (!response.ok) return null;
+    const payload = (await response.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    return payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /**
- * Menghasilkan respons AI Customer Service SCOUT.
- * Otomatis menggunakan Gemini API bila GEMINI_API_KEY tersedia,
- * dan fallback ke SCOUT Knowledge Engine bila offline / tanpa API key.
+ * Menghasilkan respons AI Customer Service SCOUT menggunakan model AI aktif
+ * (Gemini / Groq / OpenAI / OpenRouter via environment variable), dengan fallback
+ * otomatis ke SCOUT Knowledge Engine bila API key belum dikonfigurasi.
  */
 export async function generateAiCsReply(
   question: string,
@@ -355,72 +456,96 @@ export async function generateAiCsReply(
   context?: { userName?: string; userTier?: ServiceTierCode }
 ): Promise<AiCsReplyResult> {
   const localFallback = generateLocalAiCsReply(question, history, context);
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    return localFallback;
-  }
-
   const tierLabel = context?.userTier ? formatTierDisplayName(context.userTier) : undefined;
-  const recentHistory = history
-    .slice(-6)
-    .map((m) => `${m.from === "user" ? "Pengguna" : "CS SCOUT"}: ${m.text}`)
-    .join("\n");
+  const systemPrompt = buildGeminiSystemPrompt(context?.userName, tierLabel);
+  const modelOverride = process.env.SCOUT_AI_MODEL?.trim();
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 6500);
-
-  try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: buildGeminiSystemPrompt(context?.userName, tierLabel) }],
-          },
-          contents: [
-            {
-              role: "user",
-              parts: [
-                {
-                  text: recentHistory
-                    ? `Riwayat singkat:\n${recentHistory}\n\nPertanyaan terbaru:\n${question}`
-                    : question,
-                },
-              ],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.35,
-            maxOutputTokens: 360,
-          },
-        }),
-      }
-    );
-
-    if (!response.ok) {
-      return localFallback;
+  const geminiKey = (
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+    process.env.GOOGLE_API_KEY
+  )?.trim();
+  if (geminiKey) {
+    const aiText = await callGeminiProvider({
+      apiKey: geminiKey,
+      model: modelOverride || "gemini-2.5-flash",
+      systemPrompt,
+      history,
+      question,
+    });
+    if (aiText) {
+      return {
+        reply: aiText,
+        suggestedLinks: localFallback.suggestedLinks,
+        followUpQuestions: localFallback.followUpQuestions,
+        mode: "gemini",
+        providerLabel: "Gemini AI",
+      };
     }
-
-    const payload = (await response.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const aiText = payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (!aiText) {
-      return localFallback;
-    }
-
-    return {
-      reply: aiText,
-      suggestedLinks: localFallback.suggestedLinks,
-      followUpQuestions: localFallback.followUpQuestions,
-      mode: "gemini",
-    };
-  } catch {
-    return localFallback;
-  } finally {
-    clearTimeout(timeout);
   }
+
+  const groqKey = process.env.GROQ_API_KEY?.trim();
+  if (groqKey) {
+    const aiText = await callOpenAiCompatibleProvider({
+      url: "https://api.groq.com/openai/v1/chat/completions",
+      apiKey: groqKey,
+      model: modelOverride || "llama-3.3-70b-versatile",
+      systemPrompt,
+      history,
+      question,
+    });
+    if (aiText) {
+      return {
+        reply: aiText,
+        suggestedLinks: localFallback.suggestedLinks,
+        followUpQuestions: localFallback.followUpQuestions,
+        mode: "groq",
+        providerLabel: "Groq AI",
+      };
+    }
+  }
+
+  const openAiKey = process.env.OPENAI_API_KEY?.trim();
+  if (openAiKey) {
+    const aiText = await callOpenAiCompatibleProvider({
+      url: "https://api.openai.com/v1/chat/completions",
+      apiKey: openAiKey,
+      model: modelOverride || "gpt-4o-mini",
+      systemPrompt,
+      history,
+      question,
+    });
+    if (aiText) {
+      return {
+        reply: aiText,
+        suggestedLinks: localFallback.suggestedLinks,
+        followUpQuestions: localFallback.followUpQuestions,
+        mode: "openai",
+        providerLabel: "OpenAI",
+      };
+    }
+  }
+
+  const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
+  if (openRouterKey) {
+    const aiText = await callOpenAiCompatibleProvider({
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      apiKey: openRouterKey,
+      model: modelOverride || "google/gemini-2.5-flash",
+      systemPrompt,
+      history,
+      question,
+    });
+    if (aiText) {
+      return {
+        reply: aiText,
+        suggestedLinks: localFallback.suggestedLinks,
+        followUpQuestions: localFallback.followUpQuestions,
+        mode: "openrouter",
+        providerLabel: "OpenRouter AI",
+      };
+    }
+  }
+
+  return localFallback;
 }
