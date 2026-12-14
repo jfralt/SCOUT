@@ -1,7 +1,6 @@
 import React from "react";
 import Hero from "./Hero";
 import PricingSection from "./PricingSection";
-import CrowdfundingCategories from "./CrowdfundingCategories";
 import Features from "./Features";
 import HowItWorks from "./HowItWorks";
 import Testimonials from "./Testimonials";
@@ -24,9 +23,9 @@ import PencocokanSection from "./PencocokanSection";
  * 8. Konsultasikan Persiapan Efek (ContactSection)
  * 9. Siap Menembus (CTASection)
  *
- * Section yang tidak disebut client tidak dihapus: PricingSection dan
- * CrowdfundingCategories ditempatkan setelah Pencocokan Cerdas dan
- * sebelum Empat Langkah.
+ * PricingSection ditempatkan setelah Pencocokan Cerdas dan sebelum
+ * Empat Langkah. Section Kategori Industri UKM dihapus atas permintaan
+ * client 14 Des 2026.
  */
 export default function LandingPage() {
   return (
@@ -37,7 +36,6 @@ export default function LandingPage() {
       <Features />
       <PencocokanSection />
       <PricingSection />
-      <CrowdfundingCategories />
       <HowItWorks />
       <Testimonials />
       <FAQ />
