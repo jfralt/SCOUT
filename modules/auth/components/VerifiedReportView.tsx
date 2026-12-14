@@ -12,10 +12,6 @@ interface Props {
 export default function VerifiedReportView({ data }: Props) {
   const tierName = formatTierDisplayName(data.userTier);
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   return (
     <div className="min-h-screen bg-[#F0F4FA] text-slate-800 pb-16 font-sans">
       {/* Top Bar (disembunyikan saat cetak) */}
@@ -135,15 +131,8 @@ export default function VerifiedReportView({ data }: Props) {
                   href="/api/report/verified"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-bold shadow-sm transition cursor-pointer"
                 >
-                  <span>Unduh PDF Resmi</span>
+                  <span>Unduh Report &amp; Sertifikat PDF</span>
                 </a>
-                <button
-                  type="button"
-                  onClick={handlePrint}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-[#0D2063] transition cursor-pointer"
-                >
-                  Cetak Sertifikat
-                </button>
               </div>
             </div>
 
