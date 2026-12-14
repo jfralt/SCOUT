@@ -177,12 +177,17 @@ export default function Features() {
           </p>
         </div>
 
-        {/* Alternating Feature Rows (Persis Desain Halaman 1 PDF) */}
+        {/*
+          Pilar #02 (Diagnosa Kelayakan) tampil sebagai ReadinessScoreSection
+          dan Pilar #03 (Pencocokan Cerdas) sebagai PencocokanSection, sesuai
+          urutan landing page permintaan client 14 Des 2026. Section
+          Teknologi Modern ini hanya memuat Pilar #01.
+        */}
         <div className="space-y-16 lg:space-y-24">
           {FEATURES.map((feat, idx) =>
-            feat.pilarNumber === "02" ? null : (
+            feat.pilarNumber === "01" ? (
               <FeatureRow key={feat.pilarNumber} feat={feat} isReversed={idx % 2 === 1} />
-            ),
+            ) : null,
           )}
         </div>
 
