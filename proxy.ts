@@ -11,6 +11,8 @@ const PROTECTED_PAGE_PREFIXES = [
   "/privacy-consent",
   "/paket",
   "/pendampingan",
+  "/sertifikat",
+  "/bantuan",
   "/template",
 ];
 
@@ -50,7 +52,7 @@ function applyNoCacheHeaders(res: NextResponse): NextResponse {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/api/templates")) {
+  if (pathname.startsWith("/api/templates") || pathname.startsWith("/api/report")) {
     const token = request.cookies.get("scout_session")?.value;
     if (!hasValidSessionShape(token)) {
       return applyNoCacheHeaders(
@@ -92,7 +94,10 @@ export const config = {
     "/privacy-consent/:path*",
     "/paket/:path*",
     "/pendampingan/:path*",
+    "/sertifikat/:path*",
+    "/bantuan/:path*",
     "/template/:path*",
     "/api/templates/:path*",
+    "/api/report/:path*",
   ],
 };

@@ -1071,12 +1071,20 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
       urutan: 8,
     },
     {
+      id: "fit-cert",
+      kode_fitur: "F-38-CERT",
+      nama_fitur: "Sertifikat & Laporan Kesiapan Terverifikasi SCOUT (Skor AI & Kecocokan SCF)",
+      tingkat_penuh: "CONSULTING",
+      versi_dasar_free: 0,
+      urutan: 9,
+    },
+    {
       id: "fit-fs",
       kode_fitur: "F-38-FS",
       nama_fitur: "Pendampingan menyeluruh & koordinasi penyelenggara",
       tingkat_penuh: "FULL_SERVICE",
       versi_dasar_free: 0,
-      urutan: 9,
+      urutan: 10,
     },
   ];
 

@@ -137,6 +137,12 @@ export const SCOUT_FEATURE_MATRIX: ScoutFeatureMatrixItem[] = [
     versiDasarFree: false,
   },
   {
+    kodeFitur: "F-38-CERT",
+    namaFitur: "Sertifikat & Laporan Kesiapan Terverifikasi SCOUT (Skor AI & Kecocokan SCF)",
+    tingkatPenuh: "CONSULTING",
+    versiDasarFree: false,
+  },
+  {
     kodeFitur: "F-38-FS",
     namaFitur: "Pendampingan menyeluruh & koordinasi penyelenggara",
     tingkatPenuh: "FULL_SERVICE",

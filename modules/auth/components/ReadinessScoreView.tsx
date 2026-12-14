@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { UserProfile } from "../types";
+import type { ServiceTierCode, UserProfile } from "../types";
+import VerifiedCertificateBanner from "./VerifiedCertificateBanner";
 
 export interface AssessmentDetailItem {
   id: string;
@@ -16,6 +17,8 @@ export interface AssessmentDetailItem {
 interface ReadinessScoreViewProps {
   user?: UserProfile;
   isPremium?: boolean;
+  userTier?: ServiceTierCode;
+  isConsultingOrHigher?: boolean;
   assessment: {
     skor: number;
     kategori: string;
@@ -30,6 +33,8 @@ interface ReadinessScoreViewProps {
 
 export default function ReadinessScoreView({
   isPremium = false,
+  userTier = "FREE",
+  isConsultingOrHigher = false,
   assessment,
 }: ReadinessScoreViewProps) {
   const [selectedDetail, setSelectedDetail] = useState<AssessmentDetailItem | null>(null);
@@ -306,6 +311,13 @@ export default function ReadinessScoreView({
           </div>
 
         </div>
+
+        {/* Sertifikat & Laporan Terverifikasi SCOUT (USP CONSULTING & FULL-SERVICE) */}
+        <VerifiedCertificateBanner
+          isConsultingOrHigher={isConsultingOrHigher}
+          userTier={userTier}
+          contextLabel="Hasil Penilaian AI"
+        />
 
         {/* Action Button: Lanjutkan Pendaftaran -> (Persis Mockup US-32) */}
         <div className="pt-2 flex justify-center">

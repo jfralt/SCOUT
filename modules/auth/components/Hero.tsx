@@ -51,9 +51,9 @@ export default function Hero() {
 
             {/* Main Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.12] text-slate-900">
-              Akselerasi Penggalangan Dana UKM Melalui{" "}
+              Matangkan Dokumen Bisnis,{" "}
               <span className="text-[#5170FF] relative inline-block">
-                Securities Crowdfunding
+                Siap Raih Pendanaan SCF
                 <svg
                   className="absolute -bottom-1 left-0 w-full h-2 text-[#5170FF]/30 -z-10"
                   viewBox="0 0 100 10"

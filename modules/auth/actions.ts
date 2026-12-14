@@ -48,6 +48,7 @@ import {
   PaketPageData,
   AssistancePageData,
   AssistanceRequestRecord,
+  VerifiedReportData,
 } from "./types";
 
 /**
@@ -1116,6 +1117,8 @@ export async function getMyDashboardDataAction(): Promise<{
 export async function getMyMatchmakingAction(): Promise<{
   isProfileComplete: boolean;
   isPremium: boolean;
+  userTier: ServiceTierCode;
+  isConsultingOrHigher: boolean;
   profile: BusinessProfileRecord | null;
   matchmaking: MatchmakingPlatformResult[];
 } | null> {
@@ -1135,12 +1138,16 @@ export async function getMyMatchmakingAction(): Promise<{
   );
 
   const tier = await getEffectiveTier(user.id);
+  const { isConsultingOrHigherTier } = await import("./utils/db");
   const isPremium = isPaidTier(tier);
+  const isConsultingOrHigher = isConsultingOrHigherTier(tier);
   const matchmaking = isProfileComplete && isPremium ? calculatePlatformMatchmaking(profile) : [];
 
   return {
     isProfileComplete,
     isPremium,
+    userTier: tier,
+    isConsultingOrHigher,
     profile,
     matchmaking,
   };
@@ -1402,16 +1409,30 @@ export async function triggerAiAssessmentAction(): Promise<{
 export async function getMyAssessmentResultAction(): Promise<{
   hasAssessment: boolean;
   isPremium: boolean;
+  userTier: ServiceTierCode;
+  isConsultingOrHigher: boolean;
   assessment: AssessmentResultData | null;
 }> {
   const user = await getSessionUser();
   if (!user) {
-    return { hasAssessment: false, isPremium: false, assessment: null };
+    return {
+      hasAssessment: false,
+      isPremium: false,
+      userTier: "FREE",
+      isConsultingOrHigher: false,
+      assessment: null,
+    };
   }
 
-  const { getLatestUserAssessment, runAiDocumentAssessment, isAtLeastPremiumTier } = await import("./utils/db");
+  const {
+    getLatestUserAssessment,
+    runAiDocumentAssessment,
+    isAtLeastPremiumTier,
+    isConsultingOrHigherTier,
+  } = await import("./utils/db");
   const tier = await resolveEffectiveTier(user.id);
   const isPremium = isAtLeastPremiumTier(tier);
+  const isConsultingOrHigher = isConsultingOrHigherTier(tier);
 
   let assessment: AssessmentResultData | null = null;
   try {
@@ -1428,6 +1449,8 @@ export async function getMyAssessmentResultAction(): Promise<{
   return {
     hasAssessment: Boolean(assessment),
     isPremium,
+    userTier: tier,
+    isConsultingOrHigher,
     assessment: sanitizeAssessmentForTier(assessment, isPremium),
   };
 }
@@ -1575,5 +1598,78 @@ export async function submitAssistanceRequestAction(formData: FormData): Promise
       message: "Permintaan gagal disimpan. Silakan coba lagi.",
     };
   }
+}
+
+/**
+ * Server Action: Ambil Data Sertifikat & Laporan Kesiapan Terverifikasi SCOUT
+ * Khusus pengguna paket CONSULTING dan FULL-SERVICE (USP SCOUT).
+ */
+export async function getVerifiedReportDataAction(): Promise<VerifiedReportData | null> {
+  const user = await getSessionUser();
+  if (!user) return null;
+
+  const { isConsultingOrHigherTier } = await import("./utils/db");
+  const { buildCertificateIdentifiers } = await import("./utils/verified-report");
+
+  const userTier = await resolveEffectiveTier(user.id);
+  const isUnlocked = isConsultingOrHigherTier(userTier);
+
+  const profile = await getProfileWithCookie(user.id);
+  const isProfileComplete = Boolean(
+    profile &&
+    profile.badan_hukum &&
+    profile.sektor &&
+    profile.kebutuhan_dana > 0 &&
+    profile.kondisi_dokumen
+  );
+
+  const docs = await syncDocsWithCookie(user.id);
+  const total = docs.length;
+  const lengkap = docs.filter((d) => d.statusKurasi === "Lengkap & Valid").length;
+  const revisi = docs.filter((d) => d.statusKurasi === "Perlu Revisi").length;
+  const belumUnggah = Math.max(0, total - lengkap - revisi);
+
+  let assessment: AssessmentResultData | null = null;
+  try {
+    assessment = getLatestUserAssessment(user.id);
+    const latestDocTime = getUserDocuments(user.id).reduce(
+      (max, d) => (d.diperbarui_pada && d.diperbarui_pada > max ? d.diperbarui_pada : max),
+      ""
+    );
+    if (assessment && latestDocTime && latestDocTime > assessment.selesaiPada) {
+      assessment = runAiDocumentAssessment(user.id);
+    }
+  } catch {
+    assessment = null;
+  }
+
+  const hasAssessment = Boolean(assessment);
+  const topMatchmaking =
+    isUnlocked && isProfileComplete ? calculatePlatformMatchmaking(profile).slice(0, 5) : [];
+
+  const identifiers =
+    isUnlocked && assessment
+      ? buildCertificateIdentifiers(user.id, assessment.id, assessment.selesaiPada || assessment.dibuatPada)
+      : { certificateNo: "", verificationHash: "", issuedAtLabel: "" };
+
+  return {
+    certificateNo: identifiers.certificateNo,
+    issuedAtLabel: identifiers.issuedAtLabel,
+    verificationHash: identifiers.verificationHash,
+    user,
+    userTier,
+    isUnlocked,
+    isProfileComplete,
+    hasAssessment,
+    profile,
+    assessment: isUnlocked ? assessment : null,
+    topMatchmaking,
+    documentSummary: {
+      total,
+      lengkap,
+      revisi,
+      belumUnggah,
+    },
+  };
 }
 

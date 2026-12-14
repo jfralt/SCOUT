@@ -24,6 +24,8 @@ export default async function MatchmakingPage() {
       user={user}
       isProfileComplete={result.isProfileComplete}
       isPremium={result.isPremium}
+      userTier={result.userTier}
+      isConsultingOrHigher={result.isConsultingOrHigher}
       profile={result.profile}
       matchmaking={result.matchmaking}
     />

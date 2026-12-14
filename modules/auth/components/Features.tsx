@@ -63,24 +63,9 @@ const FEATURES = [
 
 export default function Features() {
   return (
-    <section id="fitur" className="py-20 px-4 sm:px-6 lg:px-8 bg-transparent scroll-mt-16">
+    <section id="fitur" className="py-16 px-4 sm:px-6 lg:px-8 bg-transparent scroll-mt-16">
       <div className="mx-auto max-w-7xl">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-20">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/90 px-4 py-1.5 text-xs font-bold text-[#5170FF] mb-3 shadow-xs backdrop-blur-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#5170FF]" />
-            Tiga Solusi Inti SCOUT
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
-            Teknologi Modern Mempersiapkan <span className="text-[#5170FF]">Penerbitan Efek</span>
-          </h2>
-          <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
-            Dirancang khusus untuk memandu pelaku UKM melewati kurasi due diligence yang rumit menjadi langkah-langkah persiapan yang transparan dan terukur.
-          </p>
-        </div>
-
-        {/* Alternating Feature Rows (Persis Desain Halaman 1 PDF) */}
+        {/* Alternating Feature Rows */}
         <div className="space-y-16 lg:space-y-24">
           {FEATURES.map((feat, idx) => {
             const isReversed = idx % 2 === 1;

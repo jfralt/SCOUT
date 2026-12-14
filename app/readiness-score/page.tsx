@@ -15,7 +15,8 @@ export default async function ReadinessScorePage() {
     redirect("/login");
   }
 
-  const { isPremium, assessment } = await getMyAssessmentResultAction();
+  const { isPremium, userTier, isConsultingOrHigher, assessment } =
+    await getMyAssessmentResultAction();
   if (!assessment) {
     redirect("/assessment");
   }
@@ -24,6 +25,8 @@ export default async function ReadinessScorePage() {
     <ReadinessScoreView
       user={user}
       isPremium={isPremium}
+      userTier={userTier}
+      isConsultingOrHigher={isConsultingOrHigher}
       assessment={assessment}
     />
   );

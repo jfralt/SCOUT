@@ -344,3 +344,23 @@ export interface AssessmentResultData {
     rekomendasiAi: string;
   } | null;
 }
+
+export interface VerifiedReportData {
+  certificateNo: string;
+  issuedAtLabel: string;
+  verificationHash: string;
+  user: UserProfile;
+  userTier: ServiceTierCode;
+  isUnlocked: boolean;
+  isProfileComplete: boolean;
+  hasAssessment: boolean;
+  profile: BusinessProfileRecord | null;
+  assessment: AssessmentResultData | null;
+  topMatchmaking: MatchmakingPlatformResult[];
+  documentSummary: {
+    total: number;
+    lengkap: number;
+    revisi: number;
+    belumUnggah: number;
+  };
+}

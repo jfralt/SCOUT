@@ -2,12 +2,20 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { UserProfile, BusinessProfileRecord, MatchmakingPlatformResult } from "../types";
+import type {
+  UserProfile,
+  BusinessProfileRecord,
+  MatchmakingPlatformResult,
+  ServiceTierCode,
+} from "../types";
+import VerifiedCertificateBanner from "./VerifiedCertificateBanner";
 
 interface Props {
   user: UserProfile;
   isProfileComplete: boolean;
   isPremium?: boolean;
+  userTier?: ServiceTierCode;
+  isConsultingOrHigher?: boolean;
   profile: BusinessProfileRecord | null;
   matchmaking: MatchmakingPlatformResult[];
 }
@@ -16,6 +24,8 @@ export default function MatchmakingView({
   user,
   isProfileComplete,
   isPremium = false,
+  userTier = "FREE",
+  isConsultingOrHigher = false,
   profile,
   matchmaking,
 }: Props) {
@@ -243,6 +253,13 @@ export default function MatchmakingView({
                 </div>
               ))}
             </div>
+
+            {/* Sertifikat & Laporan Terverifikasi SCOUT (USP CONSULTING & FULL-SERVICE) */}
+            <VerifiedCertificateBanner
+              isConsultingOrHigher={isConsultingOrHigher}
+              userTier={userTier}
+              contextLabel="Hasil Kecocokan Penyelenggara SCF"
+            />
 
             {/* Tombol Aksi Bawah: W-KC.4 */}
             <div className="pt-4 flex flex-col sm:flex-row gap-3">
