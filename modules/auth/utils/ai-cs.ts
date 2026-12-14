@@ -403,46 +403,62 @@ async function callGeminiProvider(params: {
   history: AiCsHistoryMessage[];
   question: string;
 }): Promise<string | null> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
-  try {
-    const contents = [
-      ...params.history.slice(-8).map((m) => ({
-        role: m.from === "user" ? "user" : "model",
-        parts: [{ text: m.text }],
-      })),
-      { role: "user", parts: [{ text: params.question }] },
-    ];
+  const contents = [
+    ...params.history.slice(-8).map((m) => ({
+      role: m.from === "user" ? "user" : "model",
+      parts: [{ text: m.text }],
+    })),
+    { role: "user", parts: [{ text: params.question }] },
+  ];
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent?key=${encodeURIComponent(params.apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: params.systemPrompt }],
-          },
-          contents,
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 500,
-          },
-        }),
-      }
+  const requestBody = JSON.stringify({
+    systemInstruction: {
+      parts: [{ text: params.systemPrompt }],
+    },
+    contents,
+    generationConfig: {
+      temperature: 0.4,
+      maxOutputTokens: 500,
+    },
+  });
+
+  const endpoints = [
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent`,
+  ];
+  if (params.apiKey.startsWith("AQ.")) {
+    endpoints.push(
+      `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(params.model)}:generateContent?key=${encodeURIComponent(params.apiKey)}`
     );
-
-    if (!response.ok) return null;
-    const payload = (await response.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    return payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timeout);
   }
+
+  for (const url of endpoints) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 9000);
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": params.apiKey,
+        },
+        signal: controller.signal,
+        body: requestBody,
+      });
+
+      if (!response.ok) continue;
+      const payload = (await response.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const text = payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (text) return text;
+    } catch {
+      // Coba endpoint berikutnya bila tersedia
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  return null;
 }
 
 /**
