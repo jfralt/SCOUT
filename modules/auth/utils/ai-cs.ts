@@ -422,28 +422,26 @@ async function callGeminiProvider(params: {
     },
   });
 
-  const endpoints = [
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent`,
-  ];
-  if (params.apiKey.startsWith("AQ.")) {
-    endpoints.push(
-      `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(params.model)}:generateContent?key=${encodeURIComponent(params.apiKey)}`
-    );
-  }
+  const candidateModels = Array.from(
+    new Set([params.model, "gemini-3.5-flash-lite", "gemini-flash-latest"])
+  );
 
-  for (const url of endpoints) {
+  for (const modelName of candidateModels) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 9000);
+    const timeout = setTimeout(() => controller.abort(), 6500);
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": params.apiKey,
-        },
-        signal: controller.signal,
-        body: requestBody,
-      });
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": params.apiKey,
+          },
+          signal: controller.signal,
+          body: requestBody,
+        }
+      );
 
       if (!response.ok) continue;
       const payload = (await response.json()) as {
@@ -452,7 +450,7 @@ async function callGeminiProvider(params: {
       const text = payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
       if (text) return text;
     } catch {
-      // Coba endpoint berikutnya bila tersedia
+      // Coba model cadangan berikutnya bila terjadi timeout/error
     } finally {
       clearTimeout(timeout);
     }
@@ -484,7 +482,7 @@ export async function generateAiCsReply(
   if (geminiKey) {
     const aiText = await callGeminiProvider({
       apiKey: geminiKey,
-      model: modelOverride || "gemini-2.5-flash",
+      model: modelOverride || "gemini-3.5-flash-lite",
       systemPrompt,
       history,
       question,
