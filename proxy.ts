@@ -14,6 +14,9 @@ const PROTECTED_PAGE_PREFIXES = [
   "/sertifikat",
   "/bantuan",
   "/template",
+  "/sertifikat",
+  "/laporan-terverifikasi",
+  "/timeline",
 ];
 
 function isProtectedPage(pathname: string): boolean {
@@ -97,6 +100,9 @@ export const config = {
     "/sertifikat/:path*",
     "/bantuan/:path*",
     "/template/:path*",
+    "/sertifikat/:path*",
+    "/laporan-terverifikasi/:path*",
+    "/timeline/:path*",
     "/api/templates/:path*",
     "/api/report/:path*",
   ],

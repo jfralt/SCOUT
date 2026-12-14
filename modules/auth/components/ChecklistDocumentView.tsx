@@ -3,11 +3,11 @@
 import React, { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  getTemplatePreviewAction,
+import { getTemplatePreviewAction,
   logoutAction,
   selectPlatformAction,
 } from "../actions";
+import ScoutLoader from "./ScoutLoader";
 import type {
   DocumentTemplatePreviewData,
   DocumentWithRequirement,
@@ -594,7 +594,7 @@ export default function ChecklistDocumentView({
                           >
                             {downloadState === "downloading" ? (
                               <>
-                                <span className="inline-block w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                                <ScoutLoader variant="dots" tone="light" />
                                 <span>Mengunduh...</span>
                               </>
                             ) : (
@@ -760,7 +760,7 @@ export default function ChecklistDocumentView({
 
             {previewLoading && (
               <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs text-slate-500">
-                <div className="w-7 h-7 border-3 border-blue-200 border-t-[#5170FF] rounded-full animate-spin" />
+                <ScoutLoader size="sm" />
                 <span>Memuat contoh dokumen...</span>
               </div>
             )}

@@ -147,7 +147,7 @@ export default function CustomerServiceView({ user }: { user: UserProfile }) {
               </div>
             </div>
             <Link
-              href="/sertifikat"
+              href="/laporan-terverifikasi"
               className="hidden sm:inline-flex items-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-[#5170FF] hover:bg-blue-100 transition"
             >
               Sertifikat Terverifikasi →

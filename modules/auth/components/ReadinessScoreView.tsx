@@ -319,6 +319,28 @@ export default function ReadinessScoreView({
           contextLabel="Hasil Penilaian AI"
         />
 
+        {/* Report detail, sertifikat, timeline (US-39/40/41) */}
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/readiness-score/report"
+            className="py-3.5 px-6 rounded-2xl bg-[#5170FF] hover:bg-blue-600 text-white text-sm font-semibold flex items-center gap-2 shadow-lg transition-all"
+          >
+            <span>Generate Report Detail{isPremium ? "" : " 🔒"}</span>
+          </Link>
+          <Link
+            href="/sertifikat"
+            className="py-3.5 px-6 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold flex items-center gap-2 transition-all"
+          >
+            <span>Pengajuan Sertifikat{isPremium ? "" : " 🔒"}</span>
+          </Link>
+          <Link
+            href="/timeline"
+            className="py-3.5 px-6 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold flex items-center gap-2 transition-all"
+          >
+            <span>Timeline Progress</span>
+          </Link>
+        </div>
+
         {/* Action Button: Lanjutkan Pendaftaran -> (Persis Mockup US-32) */}
         <div className="pt-2 flex justify-center">
           <Link

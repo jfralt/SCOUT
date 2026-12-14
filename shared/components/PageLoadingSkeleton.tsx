@@ -1,4 +1,5 @@
 import React from "react";
+import ScoutLoader from "@/modules/auth/components/ScoutLoader";
 
 interface PageLoadingSkeletonProps {
   title?: string;
@@ -24,10 +25,7 @@ export default function PageLoadingSkeleton({ title = "Memuat..." }: PageLoading
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
         <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="w-5 h-5 rounded-full border-2 border-blue-200 border-t-[#5170FF] animate-spin motion-reduce:animate-none"
-          />
+          <ScoutLoader size="sm" />
           <span className="text-sm font-bold text-[#0D2063]">{title}</span>
         </div>
 

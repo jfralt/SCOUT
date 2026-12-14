@@ -14,6 +14,7 @@ export { default as BusinessProfileWizard } from "./components/BusinessProfileWi
 // Dashboard & Document Tracking Components
 export { default as DashboardView } from "./components/DashboardView";
 export { default as DocumentModal } from "./components/DocumentModal";
+export { default as ScoutLoader } from "./components/ScoutLoader";
 
 // Matchmaking Components (US-05 / US-35)
 export { default as MatchmakingView } from "./components/MatchmakingView";
@@ -56,3 +57,10 @@ export * from "./utils/validation";
 export * from "./utils/session";
 export * from "./utils/hash";
 export * from "./utils/db";
+
+// US-39/40/41 Report, Sertifikat, Timeline
+export { default as AssessmentReportView } from "./components/AssessmentReportView";
+export { default as CertificateView } from "./components/CertificateView";
+export { default as TimelineView } from "./components/TimelineView";
+export { default as RecordActivity } from "./components/RecordActivity";
+export * from "./utils/progress";

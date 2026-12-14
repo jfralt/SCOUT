@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { triggerAiAssessmentAction } from "../actions";
+import ScoutLoader from "./ScoutLoader";
 
 export default function AssessmentLoadingView() {
   const router = useRouter();
@@ -175,12 +176,8 @@ export default function AssessmentLoadingView() {
               {/* Animasi Lingkaran Progres Tengah */}
               <div className="py-6 flex flex-col items-center justify-center text-center">
                 <div className="relative w-36 h-36 flex items-center justify-center">
-                  {/* Lingkaran Berputar */}
+                  {/* Lingkaran Statis (tanpa putaran) */}
                   <div className="absolute inset-0 rounded-full border-4 border-blue-100" />
-                  <div
-                    className="absolute inset-0 rounded-full border-4 border-[#5170FF] border-t-transparent animate-spin"
-                    style={{ animationDuration: "1.5s" }}
-                  />
                   {/* Ikon Dokumen Tengah */}
                   <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#5170FF] flex items-center justify-center shadow-inner">
                     <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -190,6 +187,9 @@ export default function AssessmentLoadingView() {
                 </div>
 
                 <div className="mt-5 space-y-1">
+                  <div className="flex justify-center pb-1">
+                    <ScoutLoader size="md" />
+                  </div>
                   <div className="text-base font-extrabold text-[#0D2063]">Sedang Menganalisis ({progress}%)...</div>
                   <div className="text-xs text-slate-500">Proses ini hanya membutuhkan beberapa saat</div>
                   <div className="text-[11px] text-[#5170FF] font-semibold pt-1">{statusText}</div>

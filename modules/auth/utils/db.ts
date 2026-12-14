@@ -135,6 +135,10 @@ export function getDatabase(): DatabaseSync {
       sektor TEXT NOT NULL,
       kebutuhan_dana REAL NOT NULL,
       kondisi_dokumen TEXT NOT NULL,
+      lokasi_bisnis TEXT DEFAULT '',
+      link_maps TEXT,
+      foto_bisnis TEXT,
+      target_pasar TEXT DEFAULT '',
       jenis_efek TEXT DEFAULT 'SAHAM',
       jangka_waktu_bulan INTEGER DEFAULT 12,
       tujuan_pendanaan TEXT DEFAULT 'Pengembangan Usaha',
@@ -154,6 +158,10 @@ export function getDatabase(): DatabaseSync {
     const bpInfo = db.prepare("PRAGMA table_info(business_profiles)").all() as Array<{ name: string }>;
     const bpCols = bpInfo.map((col) => col.name);
     const bpColumns: Record<string, string> = {
+      lokasi_bisnis: "TEXT DEFAULT ''",
+      link_maps: "TEXT",
+      foto_bisnis: "TEXT",
+      target_pasar: "TEXT DEFAULT ''",
       jenis_efek: "TEXT DEFAULT 'SAHAM'",
       jangka_waktu_bulan: "INTEGER DEFAULT 12",
       tujuan_pendanaan: "TEXT DEFAULT 'Pengembangan Usaha'",
@@ -919,30 +927,30 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
     {
       id: "tpl-neraca-lr",
       requirement_id: "req-neraca-lr",
-      nama_file: "Templat_Laporan_Neraca_Laba_Rugi_SCOUT.pdf",
-      lokasi_file: "/private-templates/templat-neraca-laba-rugi.pdf",
-      diperbarui_pada: now,
+      nama_file: "TEMPLATE_NERACA_LABA_RUGI_SCOUT.xlsx",
+      lokasi_file: "/private-templates/TEMPLATE_NERACA_LABA_RUGI_SCOUT.xlsx",
+      diperbarui_pada: "2026-12-08T16:00:00.000Z",
     },
     {
       id: "tpl-arus-kas",
       requirement_id: "req-arus-kas",
-      nama_file: "Templat_Laporan_Arus_Kas_SCOUT.pdf",
-      lokasi_file: "/private-templates/templat-arus-kas.pdf",
-      diperbarui_pada: now,
+      nama_file: "TEMPLATE_ARUS_KAS.xlsx",
+      lokasi_file: "/private-templates/TEMPLATE_ARUS_KAS.xlsx",
+      diperbarui_pada: "2026-12-08T16:00:00.000Z",
     },
     {
       id: "tpl-prospektus",
       requirement_id: "req-prospektus",
-      nama_file: "Templat_Prospektus_Usaha_SCF_SCOUT.pdf",
-      lokasi_file: "/private-templates/templat-prospektus-usaha.pdf",
-      diperbarui_pada: now,
+      nama_file: "TEMPLATE_PROFIL_PERUSAHAAN_DAN_PROSPEKTUS.xlsx",
+      lokasi_file: "/private-templates/TEMPLATE_PROFIL_PERUSAHAAN_DAN_PROSPEKTUS.xlsx",
+      diperbarui_pada: "2026-12-08T16:00:00.000Z",
     },
     {
       id: "tpl-rencana-dana",
       requirement_id: "req-rencana-dana",
-      nama_file: "Templat_Rencana_Penggunaan_Dana_SCF.pdf",
-      lokasi_file: "/private-templates/templat-rencana-penggunaan-dana.pdf",
-      diperbarui_pada: now,
+      nama_file: "TEMPLATE_RENCANA_PENGGUNAAN_DANA_SCOUT.xlsx",
+      lokasi_file: "/private-templates/TEMPLATE_RENCANA_PENGGUNAAN_DANA_SCOUT.xlsx",
+      diperbarui_pada: "2026-12-08T16:00:00.000Z",
     },
   ];
 
@@ -1027,7 +1035,7 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
       kode_fitur: "F-06",
       nama_fitur: "AI Document Assessment (Penilaian dokumen terperinci)",
       tingkat_penuh: "PREMIUM",
-      versi_dasar_free: 0,
+      versi_dasar_free: 1,
       urutan: 3,
     },
     {
@@ -1055,20 +1063,28 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
       urutan: 6,
     },
     {
-      id: "fit-c1",
-      kode_fitur: "F-38-C1",
-      nama_fitur: "Persiapan, peninjauan & perbaikan oleh konsultan",
+      id: "fit-f38",
+      kode_fitur: "F-38",
+      nama_fitur: "Pendampingan konsultan profesional",
       tingkat_penuh: "CONSULTING",
       versi_dasar_free: 0,
       urutan: 7,
     },
     {
-      id: "fit-c2",
-      kode_fitur: "F-11",
-      nama_fitur: "Pendampingan onboarding (Assisted onboarding)",
-      tingkat_penuh: "CONSULTING",
+      id: "fit-f39",
+      kode_fitur: "F-39",
+      nama_fitur: "Report detail penilaian AI (bisa diunduh)",
+      tingkat_penuh: "PREMIUM",
       versi_dasar_free: 0,
       urutan: 8,
+    },
+    {
+      id: "fit-f40",
+      kode_fitur: "F-40",
+      nama_fitur: "Pengajuan Sertifikat Kesiapan SCF",
+      tingkat_penuh: "PREMIUM",
+      versi_dasar_free: 0,
+      urutan: 9,
     },
     {
       id: "fit-cert",
@@ -1076,7 +1092,7 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
       nama_fitur: "Sertifikat & Laporan Kesiapan Terverifikasi SCOUT (Skor AI & Kecocokan SCF)",
       tingkat_penuh: "CONSULTING",
       versi_dasar_free: 0,
-      urutan: 9,
+      urutan: 10,
     },
     {
       id: "fit-fs",
@@ -1084,7 +1100,15 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
       nama_fitur: "Pendampingan menyeluruh & koordinasi penyelenggara",
       tingkat_penuh: "FULL_SERVICE",
       versi_dasar_free: 0,
-      urutan: 10,
+      urutan: 11,
+    },
+    {
+      id: "fit-f41",
+      kode_fitur: "F-41",
+      nama_fitur: "Timeline progress UKM bertanggal",
+      tingkat_penuh: "FREE",
+      versi_dasar_free: 1,
+      urutan: 12,
     },
   ];
 
@@ -1099,8 +1123,11 @@ function seedTemplatesAndPackages(db: DatabaseSync): void {
   `);
 
   // Bersihkan kode lama F-38-C2 jika sebelumnya pernah terseed sebelum diganti menjadi F-11
+  // Bersihkan juga tiga baris pendampingan lama (F-38-C1, F-11, F-38-FS) yang
+  // digabung jadi satu baris "Pendampingan konsultan profesional" (F-38) 8 Des 2026
   try {
     db.prepare("DELETE FROM fitur_tingkat WHERE kode_fitur = 'F-38-C2'").run();
+    db.prepare("DELETE FROM fitur_tingkat WHERE kode_fitur IN ('F-38-C1', 'F-11', 'F-38-FS')").run();
   } catch {}
 
   for (const f of defaultFeatures) {
@@ -1357,6 +1384,10 @@ export function saveBusinessProfile(
     sektor: string;
     kebutuhan_dana: number;
     kondisi_dokumen: string;
+    lokasi_bisnis?: string;
+    link_maps?: string | null;
+    foto_bisnis?: string | null;
+    target_pasar?: string;
     jenis_efek?: string;
     jangka_waktu_bulan?: number;
     tujuan_pendanaan?: string;
@@ -1379,6 +1410,10 @@ export function saveBusinessProfile(
         sektor = ?,
         kebutuhan_dana = ?,
         kondisi_dokumen = ?,
+        lokasi_bisnis = ?,
+        link_maps = ?,
+        foto_bisnis = ?,
+        target_pasar = ?,
         jenis_efek = ?,
         jangka_waktu_bulan = ?,
         tujuan_pendanaan = ?,
@@ -1396,6 +1431,10 @@ export function saveBusinessProfile(
       data.sektor || "",
       data.kebutuhan_dana || 0,
       data.kondisi_dokumen || "",
+      data.lokasi_bisnis || "",
+      data.link_maps || null,
+      data.foto_bisnis || null,
+      data.target_pasar || "",
       data.jenis_efek || "SAHAM",
       data.jangka_waktu_bulan || 12,
       data.tujuan_pendanaan || "Pengembangan Usaha",
@@ -1410,6 +1449,10 @@ export function saveBusinessProfile(
     return {
       ...existing,
       ...data,
+      lokasi_bisnis: data.lokasi_bisnis || "",
+      link_maps: data.link_maps || null,
+      foto_bisnis: data.foto_bisnis || null,
+      target_pasar: data.target_pasar || "",
       jenis_efek: data.jenis_efek || "SAHAM",
       jangka_waktu_bulan: data.jangka_waktu_bulan || 12,
       tujuan_pendanaan: data.tujuan_pendanaan || "Pengembangan Usaha",
@@ -1425,9 +1468,9 @@ export function saveBusinessProfile(
   const insert = db.prepare(`
     INSERT INTO business_profiles (
       id, user_id, nama_bisnis, badan_hukum, sektor, kebutuhan_dana,
-      kondisi_dokumen, jenis_efek, jangka_waktu_bulan, tujuan_pendanaan, rencana_penggunaan,
+      kondisi_dokumen, lokasi_bisnis, link_maps, foto_bisnis, target_pasar, jenis_efek, jangka_waktu_bulan, tujuan_pendanaan, rencana_penggunaan,
       penjelasan_penggunaan, dokumen_pendukung_url, status_draf, diperbarui_pada
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   insert.run(
@@ -1438,6 +1481,10 @@ export function saveBusinessProfile(
     data.sektor || "",
     data.kebutuhan_dana || 0,
     data.kondisi_dokumen || "",
+    data.lokasi_bisnis || "",
+    data.link_maps || null,
+    data.foto_bisnis || null,
+    data.target_pasar || "",
     data.jenis_efek || "SAHAM",
     data.jangka_waktu_bulan || 12,
     data.tujuan_pendanaan || "Pengembangan Usaha",
@@ -1456,6 +1503,10 @@ export function saveBusinessProfile(
     sektor: data.sektor || "",
     kebutuhan_dana: data.kebutuhan_dana || 0,
     kondisi_dokumen: data.kondisi_dokumen || "",
+    lokasi_bisnis: data.lokasi_bisnis || "",
+    link_maps: data.link_maps || null,
+    foto_bisnis: data.foto_bisnis || null,
+    target_pasar: data.target_pasar || "",
     jenis_efek: data.jenis_efek || "SAHAM",
     jangka_waktu_bulan: data.jangka_waktu_bulan || 12,
     tujuan_pendanaan: data.tujuan_pendanaan || "Pengembangan Usaha",
@@ -1841,6 +1892,81 @@ export function computeReadinessScore(
   }, 0);
   const docScore = Math.round((points / total) * 75);
   return Math.max(0, Math.min(100, profileScore + docScore));
+}
+
+/**
+ * Bangun hasil penilaian AI secara deterministik dari profil + dokumen efektif.
+ * Fungsi murni: input sama selalu menghasilkan skor dan detail yang sama,
+ * di instance serverless mana pun. Dipakai dashboard, halaman penilaian,
+ * dan readiness score agar tidak ada lagi skor yang berubah sendiri.
+ */
+export function buildAssessmentResult(
+  userId: string,
+  profile: BusinessProfileRecord | null,
+  aggregatedDocs: DocumentWithRequirement[],
+  timestamp: string
+): AssessmentResultData {
+  const totalScore = computeReadinessScore(profile, aggregatedDocs);
+
+  const catScore = (docs: DocumentWithRequirement[]) => {
+    if (docs.length === 0) return 0;
+    const points = docs.reduce((sum, d) => sum + (d.statusKurasi === "Lengkap & Valid" ? 1 : d.statusKurasi === "Perlu Revisi" ? 0.4 : 0), 0);
+    return Math.round((points / docs.length) * 100);
+  };
+  const catDetail = (nama: string, docs: DocumentWithRequirement[]) => {
+    const skor = catScore(docs);
+    const uploaded = docs.filter((d) => d.uploaded).length;
+    const sesuai = skor >= 75;
+    return {
+      id: `detail-${nama.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      namaKategori: nama,
+      skorDokumen: skor,
+      statusDokumen: (sesuai ? "Sesuai" : "Perlu Diperbaiki") as "Sesuai" | "Perlu Diperbaiki",
+      temuan: sesuai
+        ? "Dokumen kategori ini sudah terunggah dan sesuai format awal."
+        : uploaded > 0
+          ? "Sebagian dokumen kategori ini sudah terunggah, sisanya masih perlu dilengkapi."
+          : "Dokumen kategori ini belum diunggah.",
+      saran: sesuai
+        ? "Pertahankan dokumen kategori ini tetap terkini."
+        : "Unggah dokumen kategori ini agar skor kesiapan naik.",
+    };
+  };
+  const profileComplete = Boolean(profile && profile.nama_bisnis && profile.badan_hukum && profile.sektor && profile.kebutuhan_dana > 0 && !profile.status_draf);
+  const details = [
+    {
+      id: "detail-profil-usaha",
+      namaKategori: "Profil Usaha",
+      skorDokumen: profileComplete ? 100 : profile ? 40 : 0,
+      statusDokumen: (profileComplete ? "Sesuai" : "Perlu Diperbaiki") as "Sesuai" | "Perlu Diperbaiki",
+      temuan: profileComplete ? "Profil usaha sudah lengkap." : "Profil usaha belum lengkap.",
+      saran: profileComplete ? "Pertahankan profil usaha terkini." : "Lengkapi profil usaha dan target pendanaan.",
+    },
+    catDetail("Legalitas Usaha", aggregatedDocs.filter((d) => d.kategori === "Legalitas")),
+    catDetail("Rencana Usaha", aggregatedDocs.filter((d) => d.kategori === "Prospektus" || d.nama.toLowerCase().includes("rencana") || d.nama.toLowerCase().includes("prospektus"))),
+    catDetail("Laporan Keuangan", aggregatedDocs.filter((d) => d.kategori === "Keuangan")),
+  ];
+  const revDoc = [...details].sort((a, b) => a.skorDokumen - b.skorDokumen).find((d) => d.statusDokumen === "Perlu Diperbaiki");
+
+  return {
+    id: `assessment-${userId}`,
+    userId,
+    platformId: profile?.platform_tujuan_id ?? null,
+    status: "selesai",
+    skor: totalScore,
+    kategori: totalScore >= 75 ? "Siap Mendaftar" : totalScore >= 50 ? "Butuh Perbaikan" : "Belum Siap",
+    statusTinjauan: "Siap Mendaftar",
+    dibuatPada: timestamp,
+    selesaiPada: timestamp,
+    details,
+    needsRevisionDoc: revDoc
+      ? {
+          namaKategori: revDoc.namaKategori,
+          keterangan: revDoc.temuan,
+          rekomendasiAi: revDoc.saran,
+        }
+      : null,
+  };
 }
 
 export function computeDashboardMetrics(

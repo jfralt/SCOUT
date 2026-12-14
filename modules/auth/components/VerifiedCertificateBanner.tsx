@@ -57,7 +57,7 @@ export default function VerifiedCertificateBanner({
           {isConsultingOrHigher ? (
             <>
               <Link
-                href="/sertifikat"
+                href="/laporan-terverifikasi"
                 className="px-5 py-3 rounded-xl bg-[#0D2063] hover:bg-[#081545] text-white text-xs font-bold transition shadow-xs"
               >
                 Lihat Sertifikat

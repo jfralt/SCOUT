@@ -4,6 +4,7 @@ import { getSessionUser } from "@/modules/auth/utils/session";
 import { redirect } from "next/navigation";
 import PenyelenggaraListView from "@/modules/auth/components/PenyelenggaraListView";
 import { getMyTierAction } from "@/modules/auth/actions";
+import RecordActivity from "@/modules/auth/components/RecordActivity";
 
 export const metadata: Metadata = {
   title: "Daftar Penyelenggara SCF Indonesia Berizin OJK - SCOUT",
@@ -34,5 +35,5 @@ export default async function PenyelenggaraPage() {
         diperbarui_pada: platform.diperbarui_pada,
         dibuat_pada: platform.dibuat_pada,
       }));
-  return <PenyelenggaraListView platforms={visiblePlatforms} isPremium={isPremium} />;
+  return (<><RecordActivity type="penyelenggara_list_viewed" /><PenyelenggaraListView platforms={visiblePlatforms} isPremium={isPremium} /></>);
 }

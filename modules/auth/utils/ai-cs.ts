@@ -56,7 +56,7 @@ const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
       reply:
         "Sertifikat & Laporan Kesiapan Terverifikasi SCOUT adalah fitur eksklusif bagi pengguna paket CONSULTING dan FULL-SERVICE. Dokumen ini terbit setelah profil usaha & Asesmen AI selesai, berisi nomor sertifikat & kode verifikasi SCOUT, SCF Readiness Score (0–100), ringkasan kelengkapan berkas, serta rekomendasi top penyelenggara SCF OJK beserta tingkat kompatibilitasnya — dapat dilihat maupun diunduh dalam PDF (bersifat indikatif pra-kurasi, bukan jaminan lolos kurasi final).",
       suggestedLinks: [
-        { label: "Buka Sertifikat SCF", href: "/sertifikat" },
+        { label: "Buka Laporan Terverifikasi", href: "/laporan-terverifikasi" },
         { label: tierLabel === "CONSULTING" || tierLabel === "FULL-SERVICE" ? "Lihat Hasil AI" : "Upgrade ke CONSULTING+", href: tierLabel === "CONSULTING" || tierLabel === "FULL-SERVICE" ? "/readiness-score" : "/paket" },
       ],
       followUpQuestions: [
@@ -93,7 +93,7 @@ const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
         reply: `SCOUT menyediakan 4 tingkat layanan: ${summary}. Sertifikat & Laporan Terverifikasi serta Pendampingan Onboarding terbuka khusus mulai paket CONSULTING & FULL-SERVICE. Catatan: pembayaran nyata belum tersedia, proses upgrade di platform ini bersifat simulasi tanpa transaksi uang asli.`,
         suggestedLinks: [
           { label: "Lihat Halaman Paket", href: "/paket" },
-          { label: "Sertifikat Terverifikasi", href: "/sertifikat" },
+          { label: "Laporan Terverifikasi", href: "/laporan-terverifikasi" },
         ],
         followUpQuestions: [
           "Apa keunggulan paket PREMIUM dibanding FREE?",
@@ -329,7 +329,7 @@ function buildGeminiSystemPrompt(userName?: string, tierLabel?: string): string 
     "Anda adalah AI Customer Service resmi platform SCOUT (Pendamping Pra-Kurasi Securities Crowdfunding untuk UKM di Indonesia).",
     "Jawab selalu dalam Bahasa Indonesia yang formal, ramah, ringkas (maksimal 4-5 kalimat), akurat, dan mudah dipahami pelaku UKM.",
     "FAKTA WAJIB SCOUT (dilarang mengarang di luar fakta ini):",
-    "1. Fitur Inti: Document Tracking (/checklist), AI Document Assessment dengan SCF Readiness Score 0-100 (/assessment & /readiness-score), Platform Matchmaking 18 penyelenggara OJK (/matchmaking), Pendampingan Onboarding (/pendampingan), dan Sertifikat & Laporan Terverifikasi (/sertifikat).",
+    "1. Fitur Inti: Document Tracking (/checklist), AI Document Assessment dengan SCF Readiness Score 0-100 (/assessment & /readiness-score), Platform Matchmaking 18 penyelenggara OJK (/matchmaking), Pendampingan Onboarding (/pendampingan), dan Sertifikat & Laporan Terverifikasi (/laporan-terverifikasi).",
     "2. 4 Paket Layanan:",
     "   - FREE: Rp0 (checklist & skor dasar, info umum 18 penyelenggara).",
     "   - PREMIUM: Rp3 juta/tahun (± Rp250 ribu/bulan) — AI assessment rinci, rekomendasi perbaikan, matchmaking penuh, templat & contoh PDF dokumen.",

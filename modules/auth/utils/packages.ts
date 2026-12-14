@@ -104,7 +104,7 @@ export const SCOUT_FEATURE_MATRIX: ScoutFeatureMatrixItem[] = [
     kodeFitur: "F-06",
     namaFitur: "AI Document Assessment (Penilaian dokumen terperinci)",
     tingkatPenuh: "PREMIUM",
-    versiDasarFree: false,
+    versiDasarFree: true,
   },
   {
     kodeFitur: "F-32",
@@ -125,15 +125,21 @@ export const SCOUT_FEATURE_MATRIX: ScoutFeatureMatrixItem[] = [
     versiDasarFree: false,
   },
   {
-    kodeFitur: "F-38-C1",
-    namaFitur: "Persiapan, peninjauan & perbaikan oleh konsultan",
+    kodeFitur: "F-38",
+    namaFitur: "Pendampingan konsultan profesional",
     tingkatPenuh: "CONSULTING",
     versiDasarFree: false,
   },
   {
-    kodeFitur: "F-11",
-    namaFitur: "Pendampingan onboarding (Assisted onboarding)",
-    tingkatPenuh: "CONSULTING",
+    kodeFitur: "F-39",
+    namaFitur: "Report detail penilaian AI (bisa diunduh)",
+    tingkatPenuh: "PREMIUM",
+    versiDasarFree: false,
+  },
+  {
+    kodeFitur: "F-40",
+    namaFitur: "Pengajuan Sertifikat Kesiapan SCF",
+    tingkatPenuh: "PREMIUM",
     versiDasarFree: false,
   },
   {
@@ -147,6 +153,12 @@ export const SCOUT_FEATURE_MATRIX: ScoutFeatureMatrixItem[] = [
     namaFitur: "Pendampingan menyeluruh & koordinasi penyelenggara",
     tingkatPenuh: "FULL_SERVICE",
     versiDasarFree: false,
+  },
+  {
+    kodeFitur: "F-41",
+    namaFitur: "Timeline progress UKM bertanggal",
+    tingkatPenuh: "FREE",
+    versiDasarFree: true,
   },
 ];
 
